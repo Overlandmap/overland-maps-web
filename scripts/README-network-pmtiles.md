@@ -20,7 +20,10 @@ brew install tippecanoe
 
 The defaults read `combined-segmented.json`, `countries-10m.geojson` and
 `public/data/border-posts.geojson`, and write `segments-nodes.pmtiles` plus
-`segments-nodes.pmtiles.report.json`. Override paths and zoom levels as needed:
+`segments-nodes.pmtiles.report.json`, and `segments-nodes.pmtiles.tracks.json`.
+The track index contains the full source-coordinate bounds and integer-kilometre
+length used to zoom to and describe each track on the map. Deploy the matching index alongside its archive. Override
+paths and zoom levels as needed:
 
 ```sh
 /tmp/overland-routes-venv/bin/python scripts/create_network_pmtiles.py \
@@ -50,7 +53,14 @@ country data and border-post data are never overwritten.
 | `mode` | `land`, `ferry`, or `shipping`. A first track name starting with `Shipping ` sets `shipping` (case insensitive). |
 | `representation` | `line` normally; `point` for a segment too small to represent as a line at the maximum zoom. |
 | `length_m` | Segment length in metres, including any connections to border posts. |
+| `segment_length_km` | Segment length in kilometres, rounded to the nearest integer. |
+| `track_length_km` | Full length of the first referenced track in kilometres, rounded to the nearest integer. |
 | `start_node`, `end_node` | Endpoint node IDs. |
+
+Track lengths sum the lengths of every segment traversal across all track parts,
+including repeated traversals, before rounding. Shared segment features use their
+first track reference for `track_length_km`; the companion index holds lengths
+for all tracks.
 
 Country associations are **recalculated** for the tiles from the selected
 polygons using the segmenter's point sampling and 10% minimum share of the

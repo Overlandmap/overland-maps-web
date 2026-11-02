@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from create_network_pmtiles import build_archive, node_feature, segment_feature, load_network
+from create_network_pmtiles import build_archive, node_feature, segment_feature, load_network, build_track_index, track_lengths_km
 from segment_routes import metres
 from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports
 
@@ -35,6 +35,40 @@ class NetworkPMTilesTests(unittest.TestCase):
         self.assertNotIn("country", props)
         segment["countries"] = ["NPL"]
         self.assertEqual(segment_feature(segment)["properties"]["country_code"], "NPL")
+
+    def test_track_lengths_count_each_traversal_and_use_primary_track(self):
+        segments = [{"id": "a", "coordinates": [[0, 0], [1, 0]], "length_m": 1400,
+                     "countries": [], "mode": "land", "start_node": "x", "end_node": "y"},
+                    {"id": "b", "coordinates": [[1, 0], [2, 0]], "length_m": 1100,
+                     "countries": [], "mode": "land", "start_node": "y", "end_node": "z"}]
+        network = {"segments": segments, "routes": [
+            {"id": "r1", "name": "First", "parts": [{"segments": [
+                {"segment_id": "a", "direction": "forward"}, {"segment_id": "b", "direction": "forward"},
+                {"segment_id": "a", "direction": "reverse"}]}]},
+            {"id": "r2", "name": "Second", "parts": [{"segments": [{"segment_id": "a", "direction": "forward"}]}]}]}
+        lengths = track_lengths_km(network)
+        self.assertEqual(lengths, {"r1": 4, "r2": 1})
+        refs = track_references(network)
+        props = segment_feature(segments[0], references=refs, track_lengths=lengths)["properties"]
+        self.assertEqual(props["segment_length_km"], 1)
+        self.assertEqual(props["track_length_km"], 4)
+        self.assertEqual(build_track_index(segments, refs, lengths)["tracks"]["r2"]["length_km"], 1)
+
+    def test_track_index_includes_all_shared_segments_and_full_bounds(self):
+        segments = [{"id": "a", "coordinates": [[1, 2], [3, 4]]}, {"id": "b", "coordinates": [[-1, 3], [2, 5]]}]
+        refs = {"a": [{"track_id": "t", "track_name": "Track"}, {"track_id": "u", "track_name": "Shared"}],
+                "b": [{"track_id": "t", "track_name": "Track"}]}
+        tracks = build_track_index(segments, refs)["tracks"]
+        self.assertEqual(tracks["t"]["bbox"], [-1, 2, 3, 5])
+        self.assertEqual(tracks["t"]["segment_ids"], ["a", "b"])
+        self.assertEqual(tracks["u"]["segment_ids"], ["a"])
+
+    def test_segment_open_status_is_preserved_when_present(self):
+        segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": [],
+                   "mode": "land", "length_m": 1, "start_node": "a", "end_node": "b", "is_open": 0}
+        self.assertEqual(segment_feature(segment)["properties"]["is_open"], 0)
+        segment["is_open"] = 2
+        self.assertEqual(segment_feature(segment)["properties"]["is_open"], 2)
 
     def test_shipping_track_sets_mode_and_strips_prefix(self):
         segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": ["AAA"],
@@ -150,6 +184,10 @@ class NetworkPMTilesTests(unittest.TestCase):
             report = build_archive(p / "network.json", p / "countries.geojson", p / "posts.geojson", output, max_zoom=2)
             self.assertEqual((p / "network.json").read_bytes(), original)
             self.assertEqual(report["layers"], {"segments": 2, "nodes": 1})
+            index = json.loads(Path(str(output) + ".tracks.json").read_text())
+            self.assertEqual(index["tracks"]["r"]["segment_ids"], ["segment-1", "segment-tiny"])
+            self.assertEqual(index["archive_sha256"], report["archive_sha256"])
+            self.assertEqual(index["tracks"]["r"]["length_km"], round((segment["length_m"] + tiny["length_m"]) / 1000))
             self.assertEqual(report["linked_waypoints"], 1)
             self.assertEqual(report["classification"]["changed_segment_count"], 2)
             self.assertEqual([s["id"] for s in report["point_represented_segments"]], ["segment-tiny"])
@@ -169,6 +207,8 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual(point_props["node-1"]["border_post"], "post-1")
             self.assertEqual(point_props["node-1"]["name"], "Test crossing")
             self.assertNotIn("node-2", point_props)
+            self.assertEqual(props["segment_length_km"], round(segment["length_m"] / 1000))
+            self.assertEqual(props["track_length_km"], index["tracks"]["r"]["length_km"])
             self.assertEqual(props["name"], "Test track")
             self.assertEqual(props["index"], 0)
 

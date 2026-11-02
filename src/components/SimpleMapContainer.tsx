@@ -7,11 +7,14 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useLanguage } from '../contexts/LanguageContext'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
-import { getTranslatedLabel, getTranslatedMonths } from '../lib/i18n'
+import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels } from '../lib/i18n'
 import { COLOR_SCHEMES } from '../lib/color-expressions'
 import LegendExplanationPopup from './LegendExplanationPopup'
 import ColorSchemeHelpPopup from './ColorSchemeHelpPopup'
 import AppStoreButtons from './AppStoreButtons'
+import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, routeStatus, firstTrackId, setHighlightedTrack, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
+import { getCountryByADM0A3 } from '../lib/data-loader'
+import { getTranslatedCountryName } from '../lib/i18n'
 
 /**
  * Get the border post layer configuration
@@ -119,6 +122,14 @@ export default function SimpleMapContainer({
   const [isLoaded, setIsLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showBorderPosts, setShowBorderPosts] = useState(true)
+  const [showRoutes, setShowRoutes] = useState(true)
+  const showRoutesRef = useRef(true)
+  showRoutesRef.current = showRoutes && colorScheme === 'overlanding'
+  const selectedRouteRef = useRef<string | null>(null)
+  const selectedRouteLengthRef = useRef<number | null>(null)
+  const languageRef = useRef(language)
+  languageRef.current = language
+  const routePopupRef = useRef<maplibregl.Popup | null>(null)
   const [selectedMonth, setSelectedMonth] = useState<number>(0) // 0 = January, 11 = December
   const [climateDataType, setClimateDataType] = useState<'temperature' | 'precipitation'>('temperature')
   const [showLegend, setShowLegend] = useState(() => {
@@ -282,6 +293,9 @@ export default function SimpleMapContainer({
       selectedCountryIdRef.current = null
       selectedZoneIdRef.current = null
       selectedItineraryIdRef.current = null
+      selectedRouteRef.current = null
+      selectedRouteLengthRef.current = null
+      setHighlightedTrack(map.current, null)
       
       // Clear border highlights
       if (map.current.getLayer('border-highlight')) {
@@ -666,6 +680,97 @@ export default function SimpleMapContainer({
       return
     }
 
+    // Route segments take precedence over area fills. Only the segments source
+    // layer is rendered, so border-post and port waypoints remain hidden.
+    const routeFeature = features.find(f => f.source === ROUTE_SOURCE && f.sourceLayer === 'segments')
+    if (routeFeature) {
+      const properties = routeFeature.properties || {}
+      const popupLanguage = languageRef.current
+      const labels = getRoutePopupLabels(popupLanguage)
+      const content = document.createElement('div')
+      const title = document.createElement('strong')
+      title.textContent = String(properties.name || labels.unnamed)
+      const status = document.createElement('div')
+      status.textContent = `${labels.status}: ${routeStatus(properties.is_open, popupLanguage)}`
+      content.append(title, status)
+      const segmentLength = segmentLengthKm(properties)
+      if (segmentLength !== null) {
+        const length = document.createElement('div')
+        length.textContent = `${labels.length}: ${segmentLength.toLocaleString(popupLanguage)} km`
+        content.append(length)
+      }
+      const trackId = firstTrackId(properties.tracks)
+      const trackLength = optionalLengthKm(properties.track_length_km)
+      const routeLength = document.createElement('div')
+      const displayRouteLength = (value: number | null) => {
+        if (value !== null) routeLength.textContent = `${labels.routeLength}: ${value.toLocaleString(popupLanguage)} km`
+      }
+      if (trackId && selectedRouteRef.current === trackId) {
+        displayRouteLength(trackLength ?? selectedRouteLengthRef.current)
+      }
+      content.append(routeLength)
+      const countryCodes = String(properties.country_code || properties.countries || '')
+        .split(',').map(code => code.trim()).filter(Boolean)
+      if (countryCodes.length) {
+        const country = document.createElement('div')
+        country.textContent = `${labels.country}: ${countryCodes.join(', ')}`
+        content.append(country)
+        Promise.all(countryCodes.map(async code => {
+          const record = await getCountryByADM0A3(code)
+          return record ? getTranslatedCountryName(record, popupLanguage) : code
+        })).then(names => { country.textContent = `${labels.country}: ${names.join(', ')}` })
+          .catch(() => { /* Retain the country codes if lookup fails. */ })
+      }
+      if (trackId) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = labels.showRoute
+        button.className = 'mt-2 rounded bg-blue-600 px-2 py-1 text-white hover:bg-blue-700'
+        button.addEventListener('click', async () => {
+          if (!map.current) return
+          clearAllHighlights()
+          selectedRouteRef.current = trackId
+          selectedRouteLengthRef.current = trackLength
+          displayRouteLength(trackLength)
+          setHighlightedTrack(map.current, trackId)
+          button.disabled = true
+          button.textContent = labels.findingRoute
+          try {
+            const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+            const routeUrl = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
+            const indexUrl = process.env.NEXT_PUBLIC_ROUTES_TRACKS_URL || `${routeUrl}.tracks.json`
+            const response = await fetch(indexUrl)
+            if (!response.ok) throw new Error(`Track index returned ${response.status}`)
+            const index = await response.json()
+            const track = index.tracks?.[trackId]
+            const indexedLength = optionalLengthKm(track?.length_km)
+            if (selectedRouteRef.current === trackId && indexedLength !== null) {
+              selectedRouteLengthRef.current = trackLength ?? indexedLength
+              displayRouteLength(selectedRouteLengthRef.current)
+            }
+            const bounds = track?.bbox
+            if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) {
+              throw new Error('Track bounds are unavailable')
+            }
+            if (map.current && selectedRouteRef.current === trackId) {
+              map.current.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: 60, maxZoom: 12 })
+            }
+            button.textContent = labels.showRoute
+          } catch (error) {
+            console.error('Unable to zoom to route track:', error)
+            button.textContent = labels.boundsUnavailable
+          } finally {
+            button.disabled = false
+          }
+        })
+        content.append(button)
+      }
+      routePopupRef.current?.remove()
+      routePopupRef.current = new maplibregl.Popup({ closeButton: true })
+        .setLngLat(e.lngLat).setDOMContent(content).addTo(map.current)
+      return
+    }
+
     // Look for zone features SECOND (high priority - restricted areas)
     const zoneFeature = features.find(f => f.source === 'country-border' && f.sourceLayer === 'zones')
     if (zoneFeature) {
@@ -958,7 +1063,7 @@ export default function SimpleMapContainer({
           console.log(`📍 Position restored after climate style load`)
         }
       })
-      map.current.setStyle(climateStyleUrl)
+      setRouteAwareStyle(map.current, climateStyleUrl)
     } else if (previousScheme === 'climate') {
       // Save current map position before switching style
       const currentCenter = map.current.getCenter()
@@ -1329,7 +1434,7 @@ export default function SimpleMapContainer({
       }
       
       map.current.once('styledata', handleStyleLoad)
-      map.current.setStyle(styleUrl)
+      setRouteAwareStyle(map.current, styleUrl)
     } else {
       // Just update colors for overlanding/carnet switch (no style reload needed)
       console.log('🎨 Updating colors only (no style reload)')
@@ -1372,7 +1477,7 @@ export default function SimpleMapContainer({
           map.current.setZoom(currentZoom)
         }
       })
-      map.current.setStyle(climateStyleUrl)
+      setRouteAwareStyle(map.current, climateStyleUrl)
     } else {
       // For overlanding/carnet, we need to reload basemap and re-add all custom layers
       const basemapLangSuffix = supportedLanguages.includes(language) && language !== 'en' ? `-${language}` : ''
@@ -1735,7 +1840,7 @@ export default function SimpleMapContainer({
       }
       
       map.current.once('styledata', handleLanguageStyleLoad)
-      map.current.setStyle(styleUrl)
+      setRouteAwareStyle(map.current, styleUrl)
     }
   }, [language, isLoaded, colorScheme, generateOverlandingColorExpression, updateMapColors])
 
@@ -2045,6 +2150,14 @@ export default function SimpleMapContainer({
     }
   }, [colorScheme, isLoaded, updateMapColors])
 
+  useEffect(() => {
+    const visible = showRoutes && colorScheme === 'overlanding'
+    if (!map.current) return
+    for (const id of ROUTE_LAYER_IDS) {
+      if (map.current.getLayer(id)) map.current.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
+    }
+    if (!visible) routePopupRef.current?.remove()
+  }, [showRoutes, colorScheme, isLoaded])
   // Set initial legend visibility based on screen size (only if no saved preference)
   useEffect(() => {
     if (initialLegendSetRef.current) return
@@ -2111,6 +2224,15 @@ export default function SimpleMapContainer({
         zoom: 2,
         maxZoom: 18
       })
+
+      const routeMap = map.current
+      const installRoutes = () => {
+        const routeUrl = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
+        addRouteLayers(routeMap, routeUrl, showRoutesRef.current, selectedRouteRef.current)
+        // Other map overlays may be installed after style.load.
+        routeMap.once('idle', () => orderRouteLayers(routeMap))
+      }
+      routeMap.on('style.load', installRoutes)
 
       map.current.addControl(new maplibregl.NavigationControl(), 'top-right')
 
@@ -2716,7 +2838,7 @@ export default function SimpleMapContainer({
           map.current.on('click', handleMapClick)
 
           // Add cursor pointer for clickable layers
-          const clickableLayers = ['country', 'border', 'border_post', 'zones', 'itinerary']
+          const clickableLayers = ['country', 'border', 'border_post', 'zones', 'itinerary', ...ROUTE_LAYER_IDS]
 
           clickableLayers.forEach(layerId => {
             // Change cursor to pointer when hovering over clickable features
@@ -2733,6 +2855,10 @@ export default function SimpleMapContainer({
       })
 
       map.current.on('error', (e) => {
+        if ((e as any).sourceId === ROUTE_SOURCE) {
+          console.error('Failed to load route segments:', e)
+          return
+        }
         console.error('❌ Map error:', e)
         setError(e.error?.message || 'Map failed to load')
       })
@@ -2808,6 +2934,12 @@ export default function SimpleMapContainer({
       {showLegend && (
         <div className="absolute top-20 left-16 bg-white bg-opacity-95 rounded-lg shadow-lg z-10 max-w-sm">
           <div className="p-3">
+          {colorScheme === 'overlanding' && (
+            <label className="flex items-center gap-2 mb-3 text-sm text-gray-800 cursor-pointer">
+              <input type="checkbox" checked={showRoutes} onChange={event => setShowRoutes(event.target.checked)} />
+              <span>Show routes</span>
+            </label>
+          )}
           {/* Color Scheme Selector */}
           <div className="mb-4">
             <div className="flex space-x-1 mb-3">

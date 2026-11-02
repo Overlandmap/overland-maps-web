@@ -25,6 +25,50 @@ export const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'en'
 
+export interface RoutePopupLabels {
+  unnamed: string
+  status: string
+  country: string
+  length: string
+  routeLength: string
+  showRoute: string
+  findingRoute: string
+  boundsUnavailable: string
+  open: string
+  closed: string
+  bilateral: string
+  restricted: string
+  unknown: string
+}
+
+const ROUTE_POPUP_TRANSLATIONS: Record<SupportedLanguage, RoutePopupLabels> = {
+  en: { unnamed: 'Unnamed segment', status: 'Status', country: 'Country', length: 'Length', routeLength: 'Route length', showRoute: 'Show route',
+    findingRoute: 'Finding route…', boundsUnavailable: 'Route bounds unavailable — retry',
+    open: 'Open', closed: 'Closed', bilateral: 'Bilateral', restricted: 'Restricted', unknown: 'Unknown' },
+  de: { unnamed: 'Unbenannter Abschnitt', status: 'Status', country: 'Land', length: 'Länge', routeLength: 'Routenlänge', showRoute: 'Route anzeigen',
+    findingRoute: 'Route wird gesucht…', boundsUnavailable: 'Routenausdehnung nicht verfügbar — erneut versuchen',
+    open: 'Offen', closed: 'Geschlossen', bilateral: 'Bilateral', restricted: 'Eingeschränkt', unknown: 'Unbekannt' },
+  es: { unnamed: 'Tramo sin nombre', status: 'Estado', country: 'País', length: 'Longitud', routeLength: 'Longitud de la ruta', showRoute: 'Mostrar ruta',
+    findingRoute: 'Buscando ruta…', boundsUnavailable: 'Extensión de la ruta no disponible — reintentar',
+    open: 'Abierto', closed: 'Cerrado', bilateral: 'Bilateral', restricted: 'Restringido', unknown: 'Desconocido' },
+  fr: { unnamed: 'Segment sans nom', status: 'Statut', country: 'Pays', length: 'Longueur', routeLength: 'Longueur de l’itinéraire', showRoute: 'Afficher l’itinéraire',
+    findingRoute: 'Recherche de l’itinéraire…', boundsUnavailable: 'Étendue de l’itinéraire indisponible — réessayer',
+    open: 'Ouvert', closed: 'Fermé', bilateral: 'Bilatéral', restricted: 'Restreint', unknown: 'Inconnu' },
+  it: { unnamed: 'Tratto senza nome', status: 'Stato', country: 'Paese', length: 'Lunghezza', routeLength: 'Lunghezza del percorso', showRoute: 'Mostra percorso',
+    findingRoute: 'Ricerca del percorso…', boundsUnavailable: 'Estensione del percorso non disponibile — riprova',
+    open: 'Aperto', closed: 'Chiuso', bilateral: 'Bilaterale', restricted: 'Limitato', unknown: 'Sconosciuto' },
+  nl: { unnamed: 'Naamloos segment', status: 'Status', country: 'Land', length: 'Lengte', routeLength: 'Routelengte', showRoute: 'Route tonen',
+    findingRoute: 'Route zoeken…', boundsUnavailable: 'Routegebied niet beschikbaar — opnieuw proberen',
+    open: 'Open', closed: 'Gesloten', bilateral: 'Bilateraal', restricted: 'Beperkt', unknown: 'Onbekend' },
+  ru: { unnamed: 'Участок без названия', status: 'Статус', country: 'Страна', length: 'Длина', routeLength: 'Длина маршрута', showRoute: 'Показать маршрут',
+    findingRoute: 'Поиск маршрута…', boundsUnavailable: 'Границы маршрута недоступны — повторить',
+    open: 'Открыто', closed: 'Закрыто', bilateral: 'Двусторонний', restricted: 'Ограничено', unknown: 'Неизвестно' }
+}
+
+export function getRoutePopupLabels(language: SupportedLanguage = DEFAULT_LANGUAGE): RoutePopupLabels {
+  return ROUTE_POPUP_TRANSLATIONS[language] || ROUTE_POPUP_TRANSLATIONS[DEFAULT_LANGUAGE]
+}
+
 /**
  * Get translated country name from country data
  */

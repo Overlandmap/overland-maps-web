@@ -88,6 +88,49 @@ def reclassify_countries(network, country_path):
     }
 
 
+def rounded_km(metres):
+    if not isinstance(metres, (int, float)) or not math.isfinite(metres) or metres < 0:
+        raise ValueError(f"Invalid segment length: {metres}")
+    return math.floor(metres / 1000 + 0.5)
+
+
+def track_lengths_km(network):
+    """Sum every traversal across all track parts before rounding to kilometres."""
+    segments = {segment["id"]: segment for segment in network["segments"]}
+    lengths = {}
+    for route in network.get("routes", []):
+        total = 0.0
+        for part in route.get("parts", []):
+            for entry in part.get("segments", []):
+                segment_id = entry["segment_id"]
+                if segment_id not in segments:
+                    raise ValueError(f"Track {route['id']} references missing segment {segment_id}")
+                length = segments[segment_id]["length_m"]
+                rounded_km(length)  # Validate even when the total is otherwise finite.
+                total += length
+        lengths[route["id"]] = rounded_km(total)
+    return lengths
+
+
+def build_track_index(segments, references, track_lengths=None):
+    """Index original coordinates, including segments too small at lower zooms."""
+    tracks = {}
+    for segment in segments:
+        coords = segment["coordinates"]
+        bounds = [min(p[0] for p in coords), min(p[1] for p in coords),
+                  max(p[0] for p in coords), max(p[1] for p in coords)]
+        for ref in references[segment["id"]]:
+            item = tracks.setdefault(ref["track_id"], {"name": ref["track_name"], "segment_ids": [], "bbox": bounds[:]})
+            if segment["id"] not in item["segment_ids"]:
+                item["segment_ids"].append(segment["id"])
+            item["bbox"] = [min(item["bbox"][0], bounds[0]), min(item["bbox"][1], bounds[1]),
+                            max(item["bbox"][2], bounds[2]), max(item["bbox"][3], bounds[3])]
+    if track_lengths is not None:
+        for track_id, item in tracks.items():
+            item["length_km"] = track_lengths[track_id]
+    return {"version": 1, "bounds_source": "input segment coordinates", "tracks": tracks}
+
+
 def projected_cells(coordinates, max_zoom):
     """Return tile-grid coordinates at max zoom using floor and round rules."""
     scale = 2 ** min(max_zoom + 12, 32)
@@ -109,7 +152,7 @@ def projected_cells(coordinates, max_zoom):
     return floors, rounds
 
 
-def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None):
+def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None, track_lengths=None):
     countries = segment.get("countries", [])
     if not isinstance(countries, list) or not all(isinstance(c, str) and c for c in countries):
         raise ValueError(f"Invalid country list on segment {segment.get('id')}")
@@ -129,10 +172,15 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None)
     properties = {
         "id": segment["id"], "countries": ",".join(countries), "country_count": len(countries),
         "mode": mode, "length_m": round(segment["length_m"], 3),
+        "segment_length_km": rounded_km(segment["length_m"]),
         "start_node": segment["start_node"], "end_node": segment["end_node"],
         "representation": "point" if as_point else "line",
     }
+    if segment.get("is_open") is not None:
+        properties["is_open"] = segment["is_open"]
     if refs:
+        if track_lengths is not None:
+            properties["track_length_km"] = track_lengths[refs[0]["track_id"]]
         properties["name"] = track_name[len("Shipping "):] if shipping else (ferry_name(track_name) if mode == "ferry" else track_name)
         if segment.get("mode") != "ferry":
             properties["index"] = refs[0]["index"]
@@ -185,9 +233,10 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
     if output_path.resolve() in {network_path.resolve(), country_path.resolve(), posts_path.resolve()}:
         raise ValueError("Output must differ from each input")
     report_path = Path(str(output_path) + ".report.json")
-    if report_path.resolve() in {network_path.resolve(), country_path.resolve(), posts_path.resolve()}:
+    index_path = Path(str(output_path) + ".tracks.json")
+    if any(path.resolve() in {network_path.resolve(), country_path.resolve(), posts_path.resolve()} for path in (report_path, index_path)):
         raise ValueError("Output report must differ from each input")
-    if not force and (output_path.exists() or report_path.exists()):
+    if not force and (output_path.exists() or report_path.exists() or index_path.exists()):
         raise FileExistsError(f"Output already exists: {output_path} or {report_path}; use --force to replace it")
     tippecanoe = shutil.which("tippecanoe")
     if not tippecanoe:
@@ -218,6 +267,7 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         raise ValueError(f"Border-post records missing for {len(missing_posts)} node(s): {', '.join(missing_posts[:10])}")
 
     references = track_references(network)
+    track_lengths = track_lengths_km(network)
     missing_refs = [s["id"] for s in segments if s["id"] not in references]
     if missing_refs:
         raise ValueError(f"Segments without track references: {missing_refs[:10]}")
@@ -245,7 +295,7 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
 
         def segment_features():
             for segment in segments:
-                feature = segment_feature(segment, max_zoom, references, ferry_countries)
+                feature = segment_feature(segment, max_zoom, references, ferry_countries, track_lengths)
                 if feature["geometry"]["type"] == "Point":
                     point_segments.append({"id": segment["id"], "length_m": segment["length_m"]})
                 yield feature
@@ -289,10 +339,15 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
             "archive_sha256": sha256(archive),
             "archive_validation": "pmtiles verify passed" if verifier else "PMTiles header checked; pmtiles verifier unavailable",
         }
+        index = build_track_index(segments, references, track_lengths)
+        index["archive_sha256"] = report["archive_sha256"]
+        staged_index = temp / "tracks.json"
+        staged_index.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         staged_report = temp / "report.json"
         staged_report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         os.replace(archive, output_path)
         os.replace(staged_report, report_path)
+        os.replace(staged_index, index_path)
     print(f"Wrote {output_path}: {len(segments)} segments, {len(exported_nodes)} nodes, {report['linked_waypoints']} linked waypoints; "
           f"{len(point_segments)} sub-pixel segments represented as points", flush=True)
     return report

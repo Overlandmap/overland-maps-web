@@ -1,0 +1,131 @@
+import type maplibregl from 'maplibre-gl'
+import { getRoutePopupLabels, type SupportedLanguage } from './i18n'
+
+export const ROUTE_SOURCE = 'route-segments'
+export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-outline-points', 'route-highlight', 'route-highlight-ferry', 'route-highlight-shipping', 'route-highlight-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points'] as const
+
+export function routeStatus(value: unknown, language: SupportedLanguage = 'en'): string {
+  const labels = getRoutePopupLabels(language)
+  if (value === null || value === undefined || value === '') return labels.unknown
+  switch (Number(value)) {
+    case 2: return labels.open
+    case 1: return labels.bilateral
+    case 0: return labels.closed
+    case 3: return labels.restricted
+    default: return labels.unknown
+  }
+}
+
+/** Read the current kilometre field, with a fallback for older archives. */
+export function segmentLengthKm(properties: Record<string, unknown>): number | null {
+  const kilometres = properties.segment_length_km
+  if (typeof kilometres === 'number' && Number.isFinite(kilometres) && kilometres >= 0) return kilometres
+  const metres = properties.length_m
+  return typeof metres === 'number' && Number.isFinite(metres) && metres >= 0 ? Math.round(metres / 1000) : null
+}
+
+export function optionalLengthKm(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
+}
+
+/** Add only the segment layer: nodes in the same archive are never displayed. */
+export function trackFilter(trackId: string | null): maplibregl.ExpressionSpecification {
+  return trackId
+    ? ['in', `"track_id":${JSON.stringify(trackId)}`, ['coalesce', ['get', 'tracks'], '']]
+    : ['==', ['get', 'id'], '']
+}
+
+function landColor(trackId: string | null): maplibregl.ExpressionSpecification {
+  return ['case', trackFilter(trackId), '#000000', '#ffffff']
+}
+
+function pointColor(trackId: string | null): maplibregl.ExpressionSpecification {
+  return ['case', ['in', ['get', 'mode'], ['literal', ['ferry', 'shipping']]], '#2563eb', landColor(trackId)]
+}
+
+function routeSize(base: number): maplibregl.ExpressionSpecification {
+  return ['interpolate', ['linear'], ['zoom'],
+    1, base / 3,
+    4, base / 2,
+    5, base,
+    6, base,
+    10, base * 2]
+}
+
+export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolean, trackId: string | null = null): void {
+  if (!map.getSource(ROUTE_SOURCE)) {
+    map.addSource(ROUTE_SOURCE, { type: 'vector', url: `pmtiles://${url}` })
+  }
+  const layout = { visibility: visible ? 'visible' : 'none' } as const
+  const base = { source: ROUTE_SOURCE, 'source-layer': 'segments' } as const
+  // Land has a black outline; selection replaces it with a white outline.
+  // Dash lengths are scaled because MapLibre measures them in line widths.
+  const highlighted = (mode: string): maplibregl.ExpressionSpecification =>
+    ['all', ['==', ['get', 'mode'], mode], trackFilter(trackId)]
+  const layers: maplibregl.LayerSpecification[] = [
+    { ...base, id: 'route-land-outline', type: 'line', filter: ['==', ['get', 'mode'], 'land'],
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#000000', 'line-width': routeSize(7) } },
+    { ...base, id: 'route-land-outline-points', type: 'circle',
+      filter: ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'mode'], 'land']], layout,
+      paint: { 'circle-color': '#000000', 'circle-radius': routeSize(5) } },
+    { ...base, id: 'route-highlight', type: 'line', filter: highlighted('land'),
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': routeSize(7) } },
+    { ...base, id: 'route-highlight-ferry', type: 'line', filter: highlighted('ferry'),
+      layout: { ...layout, 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': '#000000', 'line-width': routeSize(7), 'line-dasharray': [9 / 7, 6 / 7] } },
+    { ...base, id: 'route-highlight-shipping', type: 'line', filter: highlighted('shipping'),
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#000000', 'line-width': routeSize(7), 'line-dasharray': [0.6 / 7, 6 / 7] } },
+    { ...base, id: 'route-highlight-points', type: 'circle',
+      filter: ['all', ['==', ['geometry-type'], 'Point'], trackFilter(trackId)], layout,
+      paint: { 'circle-color': ['case', ['==', ['get', 'mode'], 'land'], '#ffffff', '#000000'], 'circle-radius': routeSize(5) } },
+    { ...base, id: 'route-land', type: 'line', filter: ['==', ['get', 'mode'], 'land'],
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': landColor(trackId), 'line-width': routeSize(3) } },
+    { ...base, id: 'route-ferry', type: 'line', filter: ['==', ['get', 'mode'], 'ferry'],
+      layout: { ...layout, 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': '#2563eb', 'line-width': routeSize(3), 'line-dasharray': [3, 2] } },
+    { ...base, id: 'route-shipping', type: 'line', filter: ['==', ['get', 'mode'], 'shipping'],
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#2563eb', 'line-width': routeSize(3), 'line-dasharray': [0.2, 2] } },
+    { ...base, id: 'route-segment-points', type: 'circle',
+      filter: ['==', ['geometry-type'], 'Point'], layout,
+      paint: { 'circle-color': pointColor(trackId), 'circle-radius': routeSize(3) } }
+  ]
+  for (const layer of layers) {
+    if (!map.getLayer(layer.id)) map.addLayer(layer)
+    else map.setLayoutProperty(layer.id, 'visibility', layout.visibility)
+  }
+}
+
+/** Style diffs can remove custom layers without firing style.load. */
+export function setRouteAwareStyle(map: maplibregl.Map, styleUrl: string): void {
+  map.setStyle(styleUrl, { diff: false })
+}
+
+export function orderRouteLayers(map: maplibregl.Map): void {
+  const before = map.getLayer('border_post') ? 'border_post' : undefined
+  for (const id of ROUTE_LAYER_IDS) {
+    if (map.getLayer(id)) map.moveLayer(id, before)
+  }
+}
+
+export function setHighlightedTrack(map: maplibregl.Map, trackId: string | null): void {
+  if (map.getLayer('route-land')) map.setPaintProperty('route-land', 'line-color', landColor(trackId))
+  if (map.getLayer('route-segment-points')) map.setPaintProperty('route-segment-points', 'circle-color', pointColor(trackId))
+  for (const [id, mode] of [['route-highlight', 'land'], ['route-highlight-ferry', 'ferry'], ['route-highlight-shipping', 'shipping']]) {
+    if (map.getLayer(id)) map.setFilter(id, ['all', ['==', ['get', 'mode'], mode], trackFilter(trackId)])
+  }
+  if (map.getLayer('route-highlight-points')) {
+    map.setFilter('route-highlight-points', ['all', ['==', ['geometry-type'], 'Point'], trackFilter(trackId)])
+  }
+}
+
+export function firstTrackId(value: unknown): string | null {
+  try {
+    const refs = typeof value === 'string' ? JSON.parse(value) : value
+    return Array.isArray(refs) && typeof refs[0]?.track_id === 'string' ? refs[0].track_id : null
+  } catch { return null }
+}
