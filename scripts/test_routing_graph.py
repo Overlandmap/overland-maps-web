@@ -1,0 +1,43 @@
+import base64
+import gzip
+import json
+import unittest
+
+from create_routing_graph import create_graph
+
+
+class RoutingGraphTests(unittest.TestCase):
+    def fixture(self):
+        segment = {'id': 's', 'coordinates': [[1, 2], [1.1, 2.1]], 'mode': 'land', 'countries': ['AAA'],
+                   'length_m': 100, 'start_node': 'a', 'end_node': 'b'}
+        nodes = [{'id': 'a', 'coordinate': [1, 2], 'connections': [{'segment_id': 's', 'end': 'start'}]},
+                 {'id': 'b', 'coordinate': [1.1001, 2.1], 'connections': [{'segment_id': 's', 'end': 'end'}]}]
+        route = {'id': 'r', 'name': 'Example', 'parts': [{'segments': [{'segment_id': 's', 'direction': 'reverse'}]}]}
+        return {'segments': [segment], 'nodes': nodes, 'routes': [route]}
+
+    def test_geometry_is_lossless_and_directions_connect_both_ends(self):
+        source = self.fixture()
+        graph = create_graph(source, '1234567890' * 7, [])
+        edge = graph['segments'][0]
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(''.join(edge['geometry_chunks'])))), source['segments'][0]['coordinates'])
+        self.assertEqual(edge['data']['directionality'], 'unknown')
+        self.assertEqual(edge['data']['observed_directions'], ['reverse'])
+        self.assertGreater(edge['data']['end_connector_m'], 1)
+        self.assertGreater(edge['data']['routing_length_m'], edge['data']['length_m'])
+        self.assertEqual(graph['nodes'][0]['data']['connections'][0]['direction'], 'forward')
+        self.assertEqual(graph['nodes'][1]['data']['connections'][0]['direction'], 'reverse')
+        self.assertEqual(graph['nodes'][1]['data']['connections'][0]['other_node_id'], 'a')
+
+    def test_inconsistent_connections_are_rejected(self):
+        source = self.fixture()
+        source['nodes'][0]['connections'] = []
+        with self.assertRaisesRegex(ValueError, 'connections do not match'):
+            create_graph(source, '1234567890' * 7, [])
+
+    def test_report_must_match_source(self):
+        with self.assertRaisesRegex(ValueError, 'different network'):
+            create_graph(self.fixture(), 'abc', [], {'input_network': {'sha256': 'other'}})
+
+
+if __name__ == '__main__':
+    unittest.main()

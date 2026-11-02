@@ -1,0 +1,116 @@
+# Route network PMTiles
+
+`create_network_pmtiles.py` converts a segmented network JSON into a PMTiles
+archive with separate `segments` and `nodes` vector layers. It reads border
+post names from the local GeoJSON export and country polygons from
+`countries-10m.geojson`. The input must be the segmented **JSON** file, not
+the companion GPX; the JSON contains the route and node metadata used by the
+exporter. For example, use `--input combined-segmented.json`. 
+
+The script needs the Python dependencies used by the segmentation script and a
+version of [Tippecanoe](https://github.com/felt/tippecanoe) that writes PMTiles.
+From the project root, for example:
+
+```sh
+python3 -m venv /tmp/overland-routes-venv
+/tmp/overland-routes-venv/bin/python -m pip install -r scripts/requirements-route-segmentation.txt
+brew install tippecanoe
+/tmp/overland-routes-venv/bin/python scripts/create_network_pmtiles.py
+```
+
+The defaults read `combined-segmented.json`, `countries-10m.geojson` and
+`public/data/border-posts.geojson`, and write `segments-nodes.pmtiles` plus
+`segments-nodes.pmtiles.report.json`. Override paths and zoom levels as needed:
+
+```sh
+/tmp/overland-routes-venv/bin/python scripts/create_network_pmtiles.py \
+  --input combined-segmented.json \
+  --countries countries-10m.geojson \
+  --border-posts public/data/border-posts.geojson \
+  --output segments-nodes.pmtiles --min-zoom 0 --max-zoom 14
+```
+
+Use `--force` to replace an existing archive and its report. The input network,
+country data and border-post data are never overwritten.
+
+## Layers and properties
+
+### `segments` — LineString or Point
+
+| Property | Meaning |
+| --- | --- |
+| `id` | Stable segment ID from the input network. |
+| `name` | First track name; the `Ferry ` or `Shipping ` prefix is removed. |
+| `index` | Zero-based position in the first land track, counting across parts. |
+| `tracks` | JSON string containing every track ID, name, zero-based index, part index and direction for this segment. |
+| `country_code` | `ADM0_A3` code when exactly one country qualifies. |
+| `countries` | Comma-separated qualifying codes for land, or the two ferry endpoint codes in first-track order (including duplicates). |
+| `country_count` | Number of qualifying country codes. |
+| `country_1`, `country_2`, … | Individual qualifying country codes, useful for filters on multi-country segments. |
+| `mode` | `land`, `ferry`, or `shipping`. A first track name starting with `Shipping ` sets `shipping` (case insensitive). |
+| `representation` | `line` normally; `point` for a segment too small to represent as a line at the maximum zoom. |
+| `length_m` | Segment length in metres, including any connections to border posts. |
+| `start_node`, `end_node` | Endpoint node IDs. |
+
+Country associations are **recalculated** for the tiles from the selected
+polygons using the segmenter's point sampling and 10% minimum share of the
+full segment length. Codes come from each polygon's `ADM0_A3` field. This means
+an older network JSON generated with 50m polygons can be exported with the new
+10m labels without changing its geometry. The input JSON and its companion GPX
+are not changed; rerun the segmentation script separately if those files
+should also carry the new country labels. The report records the hashes of the
+network, polygons and border-post files and how many country lists changed.
+
+### `nodes` — Point
+
+| Property | Meaning |
+| --- | --- |
+| `id` | Node ID from the input network. |
+| `type` | `border_post` or `port`. Other nodes are omitted. |
+| `border_post` | Linked border-post document ID, for border posts. |
+| `name` | Border-post name or nearest OpenStreetMap city name for a port. |
+| `is_open` | Status from the border-post record, for border posts. |
+
+Border posts take precedence over ports. Port names are looked up using the
+Overpass API's OpenStreetMap nodes tagged `place=city`, selecting the nearest
+city by geodesic distance. The results, including their distance, are cached in
+`port-city-cache.json`; use `--port-cache` to change that path or
+`--overpass-url` to select an Overpass server. An internet connection is needed
+for ports absent from the cache. If Overpass is unavailable, use
+`--geocoder nominatim --port-cache port-city-nominatim-cache.json` for reverse
+geocoding instead. Nominatim returns a nearby indexed address, so its settlement
+name is approximate and can be a town or village rather than the nearest city.
+Alternatively set `MAPBOX_ACCESS_TOKEN` in the environment and use
+`--geocoder mapbox --port-cache port-city-mapbox-cache.json`. Mapbox requests
+use permanent geocoding because their results are stored in the cache and
+archive. [Mapbox requires geocoding responses to be used with a Mapbox map](https://docs.mapbox.com/api/search/geocoding/#geocoding-api-pricing). Mapbox returns a place containing or near the queried point, which is
+not guaranteed to be the geographically nearest city. For offshore terminals
+with no nearby result, the script tries the relevant endpoint from the ferry
+track name as a forward-search hint, and records the lookup method in the
+report. The separate caches avoid mixing lookup methods. OpenStreetMap data
+© OpenStreetMap contributors.
+
+Ferry endpoint countries use the polygon containing the endpoint, or the nearest
+polygon when the endpoint is offshore. Endpoint IDs on segments can refer to
+nodes omitted from the tiles. The report includes the port lookup results and
+the distance to each inferred ferry endpoint country.
+
+The default archive covers zooms 0–14. Points are retained at all zooms, and
+the maximum zoom keeps the input line detail subject to vector-tile coordinate
+quantization and clipping at tile edges. Lower zooms use normal line
+simplification for display. No feature dropping or tile-size limits are enabled.
+If a segment collapses to a single grid cell at maximum zoom, it is stored as
+a Point feature in the `segments` layer with the same ID, length, country
+fields and `representation=point`. This prevents very short segments from
+disappearing. To display them, add a circle/symbol style for Point features in
+the `segments` layer in addition to the usual line style. The report lists
+these segment IDs and lengths. Keep the source GPX or JSON for the original
+coordinates.
+
+Coordinates outside Web Mercator's latitude range (approximately
+−85.0511° to +85.0511°) are rejected because they cannot be represented
+faithfully in these tiles.
+
+The report includes source and archive SHA-256 hashes, counts and zoom levels.
+When the `pmtiles` CLI is on `PATH`, the archive structure is verified before
+the output is replaced; otherwise, the PMTiles header is checked.

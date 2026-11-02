@@ -1,0 +1,177 @@
+"""Validate PMTiles properties using a small real archive when tools exist."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+from create_network_pmtiles import build_archive, node_feature, segment_feature, load_network
+from segment_routes import metres
+from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports
+
+
+class NetworkPMTilesTests(unittest.TestCase):
+    def test_gpx_input_explains_json_requirement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "network.gpx"
+            path.write_text('<?xml version="1.0"?><gpx/>')
+            with self.assertRaisesRegex(ValueError, r'GPX/XML;.*--input .*network\.json'):
+                load_network(path)
+
+    def test_invalid_json_includes_line_and_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "network.json"
+            path.write_text('{bad}')
+            with self.assertRaisesRegex(ValueError, r'Invalid segmented network JSON.*line 1, column 2'):
+                load_network(path)
+
+    def test_segment_properties_preserve_all_country_codes(self):
+        segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": ["CHN", "NPL"],
+                   "mode": "land", "length_m": 100, "start_node": "a", "end_node": "b"}
+        props = segment_feature(segment)["properties"]
+        self.assertEqual(props["countries"], "CHN,NPL")
+        self.assertEqual((props["country_1"], props["country_2"]), ("CHN", "NPL"))
+        self.assertNotIn("country", props)
+        segment["countries"] = ["NPL"]
+        self.assertEqual(segment_feature(segment)["properties"]["country_code"], "NPL")
+
+    def test_shipping_track_sets_mode_and_strips_prefix(self):
+        segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": ["AAA"],
+                   "mode": "land", "length_m": 100, "start_node": "a", "end_node": "b"}
+        refs = {"s": [{"track_id": "r1", "track_name": "Shipping Singapore - Tokyo", "index": 2, "direction": "forward"},
+                      {"track_id": "r2", "track_name": "Another track", "index": 0, "direction": "reverse"}]}
+        props = segment_feature(segment, references=refs)["properties"]
+        self.assertEqual(props["mode"], "shipping")
+        self.assertEqual(props["name"], "Singapore - Tokyo")
+        self.assertEqual(props["index"], 2)
+        self.assertEqual(props["country_code"], "AAA")
+        self.assertEqual(len(json.loads(props["tracks"])), 2)
+        refs["s"][0]["track_name"] = "shipping Lowercase"
+        self.assertEqual(segment_feature(segment, references=refs)["properties"]["name"], "Lowercase")
+        refs["s"][0]["track_name"] = "Shippington"
+        self.assertEqual(segment_feature(segment, references=refs)["properties"]["mode"], "land")
+
+    def test_nodes_include_border_posts_and_ports_only(self):
+        node = {"id": "node-1", "coordinate": [1, 2], "border_post_id": "post-1"}
+        props = node_feature(node, {"post-1": {"name": "Crossing name", "is_open": 0}},
+                             {"node-1": {"name": "City"}})["properties"]
+        self.assertEqual(props, {"id": "node-1", "type": "border_post", "border_post": "post-1", "name": "Crossing name", "is_open": 0})
+        node["border_post_id"] = None
+        self.assertIsNone(node_feature(node, {}))
+        self.assertEqual(node_feature(node, {}, {"node-1": {"name": "City"}})["properties"]["type"], "port")
+
+    def test_shared_track_references_and_ferry_direction(self):
+        network = {"routes": [{"id": "r1", "name": "Ferry Example", "parts": [{"segments": [{"segment_id": "s", "direction": "reverse"}]}]},
+                              {"id": "r2", "name": "Ferry Other", "parts": [{"segments": [{"segment_id": "s", "direction": "forward"}]}]}]}
+        refs = track_references(network)
+        segment = {"id": "s", "coordinates": [[0, 0], [3, 0]], "countries": [], "mode": "ferry", "length_m": 1, "start_node": "a", "end_node": "b"}
+        countries = [{"type": "Feature", "properties": {"ADM0_A3": code}, "geometry": {"type": "Polygon", "coordinates": [[[left, -1], [right, -1], [right, 1], [left, 1], [left, -1]]]}} for code, left, right in (("AAA", -1, 1), ("BBB", 2, 4))]
+        endpoint_codes, _ = ferry_country_codes([segment], countries, refs)
+        props = segment_feature(segment, references=refs, ferry_countries=endpoint_codes)["properties"]
+        self.assertEqual(props["name"], "Example")
+        self.assertEqual(props["countries"], "BBB,AAA")
+        self.assertEqual(len(json.loads(props["tracks"])), 2)
+        self.assertEqual(json.loads(props["tracks"])[0]["direction"], "reverse")
+
+    def test_ferry_terminals_exclude_intermediate_segment_nodes(self):
+        network = {"segments": [{"id": "a", "start_node": "first", "end_node": "middle"},
+                                {"id": "b", "start_node": "last", "end_node": "middle"}],
+                   "routes": [{"mode": "ferry", "name": "Ferry Alpha - Beta", "parts": [{"segments": [
+                       {"segment_id": "a", "direction": "forward"}, {"segment_id": "b", "direction": "reverse"}]}]}]}
+        self.assertEqual(ferry_terminal_hints(network), {"first": "Alpha", "last": "Beta"})
+
+    def test_mapbox_reuses_its_permanent_cache_without_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "mapbox.json"
+            coords = [10, 20]
+            path.write_text(json.dumps({"provider": "Mapbox permanent reverse geocoding", "entries": {
+                city_cache_key(coords): {"name": "Port city"}}}))
+            result = mapbox_geocode_ports([{"id": "port", "coordinate": coords}], path, "token")
+            self.assertEqual(result["port"]["name"], "Port city")
+
+    def test_cached_port_city_needs_no_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "cities.json"
+            coords = [10, 20]
+            path.write_text(json.dumps({"entries": {city_cache_key(coords): {"name": "Cached city", "distance_m": 123}}}))
+            result = lookup_port_cities([{"id": "port", "coordinate": coords}], path, "http://invalid")
+            self.assertEqual(result["port"]["name"], "Cached city")
+
+    def test_subpixel_segment_is_a_point_with_its_original_id_and_length(self):
+        segment = {"id": "tiny", "coordinates": [[0, 0], [0.00000001, 0]], "countries": ["ABC"],
+                   "mode": "land", "length_m": 0.001, "start_node": "a", "end_node": "b"}
+        feature = segment_feature(segment, max_zoom=14)
+        self.assertEqual(feature["geometry"]["type"], "Point")
+        self.assertEqual(feature["properties"]["representation"], "point")
+        self.assertEqual(feature["properties"]["id"], "tiny")
+        self.assertEqual(feature["properties"]["length_m"], 0.001)
+        self.assertEqual(feature["properties"]["country_code"], "ABC")
+
+    def test_invalid_coordinate_after_first_two_points_is_rejected(self):
+        segment = {"id": "bad", "coordinates": [[0, 0], [1, 1], [2, 89]], "countries": [],
+                   "mode": "land", "length_m": 1, "start_node": "a", "end_node": "b"}
+        with self.assertRaisesRegex(ValueError, "outside the Web Mercator range"):
+            segment_feature(segment)
+
+    def test_existing_archive_is_not_overwritten_without_force(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output.pmtiles"
+            output.write_bytes(b"existing")
+            with self.assertRaises(FileExistsError):
+                build_archive("network.json", "countries.geojson", "posts.geojson", output)
+            self.assertEqual(output.read_bytes(), b"existing")
+
+    @unittest.skipUnless(shutil.which("tippecanoe") and shutil.which("tippecanoe-decode"), "tippecanoe tools unavailable")
+    def test_archive_contains_reclassified_segments_and_named_post_nodes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)
+            countries = {"type": "FeatureCollection", "features": []}
+            for code, left, right in (("AAA", -1, 1), ("BBB", 1, 5)):
+                countries["features"].append({"type": "Feature", "properties": {"ADM0_A3": code},
+                    "geometry": {"type": "Polygon", "coordinates": [[[left, -1], [right, -1], [right, 1], [left, 1], [left, -1]]]}})
+            posts = {"type": "FeatureCollection", "features": [{"type": "Feature",
+                "properties": {"id": "post-1", "name": "Test crossing"},
+                "geometry": {"type": "Point", "coordinates": [0, 0]}}]}
+            segment = {"id": "segment-1", "coordinates": [[0, 0], [4, 1]], "countries": ["OLD"],
+                       "country": "OLD", "mode": "land", "length_m": metres((0, 0), (4, 1)),
+                       "start_node": "node-1", "end_node": "node-2"}
+            tiny = {"id": "segment-tiny", "coordinates": [[4, 1], [4.00000001, 1]], "countries": [],
+                    "country": None, "mode": "land", "length_m": metres((4, 1), (4.00000001, 1)),
+                    "start_node": "node-2", "end_node": "node-3"}
+            nodes = [{"id": "node-1", "coordinate": [0, 0], "border_post_id": "post-1", "connections": [{"segment_id": "segment-1", "end": "start"}]},
+                     {"id": "node-2", "coordinate": [4, 1], "border_post_id": None, "connections": [{"segment_id": "segment-1", "end": "end"}, {"segment_id": "segment-tiny", "end": "start"}]},
+                     {"id": "node-3", "coordinate": [4.00000001, 1], "border_post_id": None, "connections": [{"segment_id": "segment-tiny", "end": "end"}]}]
+            network = {"segments": [segment, tiny], "nodes": nodes, "routes": [{"id": "r", "name": "Test track", "parts": [{"segments": [{"segment_id": "segment-1", "direction": "forward"}, {"segment_id": "segment-tiny", "direction": "forward"}]}]}], "report": {"sources": {}}}
+            for name, data in (("network.json", network), ("countries.geojson", countries), ("posts.geojson", posts)):
+                (p / name).write_text(json.dumps(data))
+            original = (p / "network.json").read_bytes()
+            output = p / "network.pmtiles"
+            report = build_archive(p / "network.json", p / "countries.geojson", p / "posts.geojson", output, max_zoom=2)
+            self.assertEqual((p / "network.json").read_bytes(), original)
+            self.assertEqual(report["layers"], {"segments": 2, "nodes": 1})
+            self.assertEqual(report["linked_waypoints"], 1)
+            self.assertEqual(report["classification"]["changed_segment_count"], 2)
+            self.assertEqual([s["id"] for s in report["point_represented_segments"]], ["segment-tiny"])
+            decoded = subprocess.run(["tippecanoe-decode", str(output), "0", "0", "0"],
+                                     capture_output=True, text=True, check=True)
+            layers = {layer["properties"]["layer"]: layer["features"] for layer in json.loads(decoded.stdout)["features"]}
+            self.assertEqual(set(layers), {"segments", "nodes"})
+            segments = {feature["properties"]["id"]: feature for feature in layers["segments"]}
+            self.assertEqual(set(segments), {"segment-1", "segment-tiny"})
+            self.assertEqual(segments["segment-tiny"]["geometry"]["type"], "Point")
+            self.assertEqual(segments["segment-tiny"]["properties"]["representation"], "point")
+            props = segments["segment-1"]["properties"]
+            self.assertEqual(props["id"], "segment-1")
+            self.assertEqual(props["countries"], "AAA,BBB")
+            self.assertEqual((props["country_1"], props["country_2"]), ("AAA", "BBB"))
+            point_props = {f["properties"]["id"]: f["properties"] for f in layers["nodes"]}
+            self.assertEqual(point_props["node-1"]["border_post"], "post-1")
+            self.assertEqual(point_props["node-1"]["name"], "Test crossing")
+            self.assertNotIn("node-2", point_props)
+            self.assertEqual(props["name"], "Test track")
+            self.assertEqual(props["index"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
