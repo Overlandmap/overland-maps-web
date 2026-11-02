@@ -13,25 +13,9 @@ const nextConfig = {
   assetPrefix: basePath,
   basePath: basePath,
   
-  // Custom webpack configuration for build-time data generation
-  webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    // Only run data generation during server-side build (not for client)
-    if (isServer && !dev) {
-      // Add a plugin to run data generation before the build completes
-      config.plugins.push(
-        new webpack.DefinePlugin({
-          'process.env.BUILD_TIME': JSON.stringify(new Date().toISOString()),
-        })
-      )
-    }
-    
-    return config
-  },
-  
-  // Environment variables to expose to the client
-  env: {
-    BUILD_TIME: process.env.BUILD_TIME || new Date().toISOString(),
-  },
+  // Keep exported pages stable across rebuilds. Hashed assets still change
+  // when their contents change.
+  generateBuildId: async () => 'overlanding-maps',
 }
 
 module.exports = nextConfig
