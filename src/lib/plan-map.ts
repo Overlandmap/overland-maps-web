@@ -89,12 +89,12 @@ function segmentDistance(px: number, py: number, ax: number, ay: number, bx: num
   return Math.hypot(px - ax - ratio * dx, py - ay - ratio * dy)
 }
 
-/** Query nearby tiles, then measure screen distance rather than the query box alone. */
-export function closestRenderedSegment(map: maplibregl.Map, x: number, y: number, tolerance = 50): string | null {
+/** Find the nearest segment among the features rendered in the current view. */
+export function closestRenderedSegment(map: maplibregl.Map, x: number, y: number): string | null {
   const layers = PICK_LAYERS.filter(id => map.getLayer(id))
   if (!layers.length) return null
-  const features = map.queryRenderedFeatures([[x - tolerance, y - tolerance], [x + tolerance, y + tolerance]], { layers })
-  let best: string | null = null, distance = tolerance
+  const features = map.queryRenderedFeatures({ layers })
+  let best: string | null = null, distance = Infinity
   for (const feature of features) {
     const id = feature.properties?.id
     if (typeof id !== 'string' || !id) continue

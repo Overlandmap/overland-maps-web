@@ -10,7 +10,7 @@ export interface IndexedGraph { segments: Map<string, PlannerSegment>; adjacency
 
 /** Routing preference only; physical distances remain in length_m. */
 export function segmentRoutingCost(segment: PlannerSegment): number {
-  return segment.length_m * (segment.mode === 'ferry' ? 2 : 1)
+  return segment.length_m * (segment.mode === 'shipping' ? 3 : segment.mode === 'ferry' ? 2 : 1)
 }
 
 export function indexPlannerGraph(graph: PlannerGraph): IndexedGraph {

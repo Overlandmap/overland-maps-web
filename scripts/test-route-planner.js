@@ -150,7 +150,7 @@ const map = {
 }
 assert.equal(closestRenderedSegment(map, 50, 1), 'line')
 assert.equal(closestRenderedSegment(map, 50, 9), 'near')
-assert.equal(closestRenderedSegment(map, 200, 200), null)
+assert.equal(closestRenderedSegment(map, 200, 200), 'line')
 syncPlanLayers(map, ['a', 'b'], true)
 assert.equal(map.getLayer('planned-route').paint['line-color'], '#ff0000')
 const redWidth = expression.createExpression(map.getLayer('planned-route').paint['line-width']).value

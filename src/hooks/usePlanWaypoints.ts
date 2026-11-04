@@ -37,7 +37,7 @@ export function usePlanWaypoints(mapRef: RefObject<maplibregl.Map | null>, loade
     }
     const restorePan = () => { if (gesture?.pan) map.dragPan.enable() }
     const hitMarker = (event: Event) => event.target instanceof Element && !!event.target.closest('[data-plan-waypoint]')
-    const pick = (point: { x: number; y: number }) => closestRenderedSegment(map, point.x, point.y, 50)
+    const pick = (point: { x: number; y: number }) => closestRenderedSegment(map, point.x, point.y)
     const click = (event: maplibregl.MapMouseEvent) => {
       if (Date.now() < suppressedUntil.current || gesture?.moved || hitMarker(event.originalEvent)) return
       const segmentId = pick(event.point)

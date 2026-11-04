@@ -54,15 +54,15 @@ Module._load = function(name, parent, main) {
 const { usePlanWaypoints } = require('../src/hooks/usePlanWaypoints')
 Module._load = originalLoad
 const map = new Events()
-let pan = true, redHit = false
+let pan = true, redHit = false, segmentsVisible = true
 map.dragPan = { isEnabled: () => pan, enable: () => { pan = true }, disable: () => { pan = false } }
 map.getLayer = () => ({})
 map.getCanvas = () => ({ clientWidth: 500, clientHeight: 300, getBoundingClientRect: () => ({ left: 0, top: 0 }) })
 map.project = value => Array.isArray(value) ? { x: value[0], y: value[1] } : { x: value.lng, y: value.lat }
 map.unproject = ([lng, lat]) => ({ lng, lat, wrap() { return this } })
-map.queryRenderedFeatures = (_, options) => options.layers.includes('planned-route')
+map.queryRenderedFeatures = (geometry, options) => (options || geometry).layers.includes('planned-route')
   ? redHit ? [{ properties: { id: 'a' } }] : []
-  : [{ properties: { id: 'a' }, geometry: { type: 'LineString', coordinates: [[0, 0], [100, 0]] } }]
+  : segmentsVisible ? [{ properties: { id: 'a' }, geometry: { type: 'LineString', coordinates: [[0, 0], [100, 0]] } }] : []
 const ref = { current: map }, calls = [], removed = []
 let cancelled = 0
 let controls = { route: null, onEdit: (edit, preview = false) => { calls.push({ edit, preview }); return true },
@@ -76,7 +76,7 @@ assert.equal(calls.length, 1)
 assert.equal(calls[0].edit.type, 'append')
 assert.deepEqual(calls[0].edit.coordinate, [20, 49])
 map.fire('click', event(20, 51))
-assert.equal(calls.length, 1, 'Ignore clicks farther than 50 pixels')
+assert.equal(calls.length, 2, 'Accept clicks farther than 50 pixels')
 controls = { ...controls, route: { id: 'r', segmentIds: ['a'], waypoints: [
   { id: 'w1', coordinate: [20, 10], segmentId: 'a', segmentIndex: 0 },
   { id: 'w2', coordinate: [40, 10], segmentId: 'a', segmentIndex: 0 },
@@ -86,7 +86,7 @@ render()
 assert.deepEqual(markers.map(marker => marker.getElement().querySelector('[data-flag]').attributes.fill), ['#22c55e', '#ffffff', '#ef4444'])
 assert.deepEqual(markers.map(marker => marker.getElement().querySelector('[data-number]').textContent), ['1', '2', '3'])
 map.fire('click', event(20, 10, markers[0].getElement()))
-assert.equal(calls.length, 1, 'A marker click must not append a waypoint')
+assert.equal(calls.length, 2, 'A marker click must not append a waypoint')
 markers[1].getElement().fire('contextmenu', { preventDefault() {}, stopPropagation() {} })
 assert.deepEqual(removed, ['w2'])
 const marker = markers[0]
@@ -97,10 +97,12 @@ marker.fire('dragend')
 assert.equal(calls.at(-1).preview, false)
 assert.equal(calls.at(-1).edit.waypointId, 'w1')
 const count = calls.length
+segmentsVisible = false
 marker.fire('dragstart'); marker.setLngLat([30, 80]); marker.fire('drag'); flush(); marker.fire('dragend')
 assert.equal(calls.length, count, 'Invalid marker drops must not commit edits')
 assert.deepEqual(marker.coordinate, [20, 10])
 assert.equal(cancelled, 1)
+segmentsVisible = true
 now += 1000
 redHit = true
 const down = event(30, 0)
@@ -124,11 +126,13 @@ map.fire('mousedown', event(30, 0, new Element(), true))
 assert.equal(pan, true, 'Shift-drag must remain available for panning over the route')
 map.fire('mousedown', event(30, 0))
 window.fire('mousemove', { clientX: 40, clientY: 20, preventDefault() {} })
+segmentsVisible = false
 window.fire('mouseup', { clientX: 40, clientY: 80 })
 flush()
 assert.equal(calls.length, afterDrag, 'An invalid drop cancels even a pending animation-frame preview')
 assert.equal(pan, true)
 assert.equal(cancelled, 2)
+segmentsVisible = true
 map.fire('mousedown', event(30, 0))
 render(false)
 assert.equal(pan, true, 'Leaving plan mode restores pan even during a segment drag')
