@@ -1,0 +1,66 @@
+// TS_NODE_PROJECT=scripts/tsconfig.json node -r ts-node/register/transpile-only scripts/test-routing-restrictions.js
+const assert = require('node:assert/strict')
+const { indexPlannerGraph, routeIsConnected } = require('../src/lib/route-planner')
+const { editRouteWaypoint, replanWithRestrictions, removeRouteWaypoint } = require('../src/lib/waypoint-routing')
+const { blockedCountryReason, DEFAULT_ROUTING_RESTRICTIONS } = require('../src/lib/routing-restrictions')
+const { planRoutingLabels } = require('../src/lib/plan-routing-i18n')
+const { SUPPORTED_LANGUAGES } = require('../src/lib/i18n')
+const { planLabels } = require('../src/lib/plan-i18n')
+
+const safe = DEFAULT_ROUTING_RESTRICTIONS
+const all = { avoidUnsafe: false, avoidRestricted: false }
+const allowUnsafe = { avoidUnsafe: false, avoidRestricted: true }
+const allowRestricted = { avoidUnsafe: true, avoidRestricted: false }
+const edge = (id, start_node, end_node, length_m, overlanding) => ({ id, start_node, end_node, length_m, overlanding })
+const graph = indexPlannerGraph({ segments: [
+  edge('start', 'A', 'B', 1, 3), edge('finish', 'D', 'E', 1, 3),
+  edge('unsafe', 'B', 'C', 1, 1), edge('forbidden', 'C', 'D', 1, 0),
+  edge('restricted', 'B', 'D', 5, 2), edge('safe-one', 'B', 'F', 10, 3), edge('safe-two', 'F', 'D', 10, 3)
+] })
+const empty = { id: 'r', name: 'Trip', segmentIds: [], startNode: null, endNode: null, waypoints: [] }
+const edit = (route, id, segment, filters) => editRouteWaypoint(route, {
+  type: 'append', waypointId: id, segmentId: segment, coordinate: [0, 0]
+}, graph, filters)
+const first = edit(empty, 'w1', 'start', safe)
+const route = edit(first, 'w2', 'finish', safe)
+assert.deepEqual(route.segmentIds, ['start', 'safe-one', 'safe-two', 'finish'])
+assert(routeIsConnected(route, graph))
+assert.deepEqual(edit(first, 'w2', 'finish', allowUnsafe).segmentIds, ['start', 'unsafe', 'forbidden', 'finish'])
+assert.deepEqual(edit(first, 'w2', 'finish', allowRestricted).segmentIds, ['start', 'restricted', 'finish'])
+assert.equal(edit(first, 'bad', 'unsafe', safe), null)
+assert.equal(edit(empty, 'bad', 'forbidden', safe), null)
+assert.equal(edit(empty, 'bad', 'restricted', safe), null)
+assert(edit(empty, 'ok', 'forbidden', allowUnsafe))
+assert(edit(empty, 'ok', 'restricted', allowRestricted))
+assert.equal(blockedCountryReason({ overlanding: 0 }, safe), 'forbidden')
+assert.equal(blockedCountryReason({ overlanding: 1 }, safe), 'unsafe')
+assert.equal(blockedCountryReason({ overlanding: 2 }, safe), 'restricted')
+assert.equal(blockedCountryReason({ overlanding: 3 }, safe), null)
+assert.equal(blockedCountryReason({ countries: [] }, safe), null)
+const mixed = { countries: ['BAD', 'LIMITED'], overlanding: 0 }
+const statuses = new Map([['BAD', 0], ['LIMITED', 2]])
+assert.equal(blockedCountryReason(mixed, allowUnsafe, statuses), 'restricted')
+assert.equal(blockedCountryReason(mixed, allowRestricted, statuses), 'forbidden')
+assert.equal(blockedCountryReason(mixed, all, statuses), null)
+assert.equal(blockedCountryReason({ countries: ['NOW_OPEN'], overlanding: 1 }, safe, new Map([['NOW_OPEN', 3]])), null)
+
+const unsafeRoute = edit(first, 'w2', 'finish', all)
+assert.deepEqual(replanWithRestrictions(unsafeRoute, graph, safe).segmentIds, route.segmentIds)
+// Reusing an existing leg cannot preserve a now-excluded shortcut.
+assert.deepEqual(edit(unsafeRoute, 'same-finish', 'finish', safe).segmentIds, route.segmentIds)
+const forbiddenAnchor = edit(empty, 'w1', 'forbidden', all)
+assert.equal(replanWithRestrictions(forbiddenAnchor, graph, safe), null)
+assert.deepEqual(removeRouteWaypoint(forbiddenAnchor, 'w1', graph, safe).segmentIds, [])
+assert.deepEqual(forbiddenAnchor.segmentIds, ['forbidden'], 'A failed replan must preserve the saved trip')
+const onlyUnsafe = indexPlannerGraph({ segments: [edge('a', 'A', 'B', 1, 3), edge('bad', 'B', 'C', 1, 0), edge('c', 'C', 'D', 1, 3)] })
+const one = editRouteWaypoint(empty, { type: 'append', waypointId: 'one', segmentId: 'a', coordinate: [0, 0] }, onlyUnsafe, safe)
+assert.equal(editRouteWaypoint(one, { type: 'append', waypointId: 'two', segmentId: 'c', coordinate: [0, 0] }, onlyUnsafe, safe), null)
+assert.equal(planLabels('en').mode, 'Plan your overland trip')
+for (const { code } of SUPPORTED_LANGUAGES) {
+  const labels = planRoutingLabels(code)
+  for (const value of Object.values(labels)) {
+    if (typeof value === 'string') assert(value.length > 0)
+    else for (const reason of ['unsafe', 'restricted', 'forbidden']) assert(value[reason]?.length > 0)
+  }
+}
+console.log('Default country exclusions, safe detours, mixed-country filters, replanning, blocked anchors and localized prompt checks passed')

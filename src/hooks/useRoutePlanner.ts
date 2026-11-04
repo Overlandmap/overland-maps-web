@@ -1,0 +1,262 @@
+'use client'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { indexPlannerGraph, routeIsConnected, updateRouteDistances, migratePlannedRoutes, type IndexedGraph, type PlannedRoute, type PlannerGraph } from '../lib/route-planner'
+import { editRouteWaypoint, initializeRouteWaypoints, removeRouteWaypoint, trimRouteSegment, replanWithRestrictions, replanRouteEndpoints, type WaypointEdit } from '../lib/waypoint-routing'
+import { readPlannedRoutes, writePlannedRoutes, removePlannedRoute } from '../lib/route-storage'
+import { RouteHistory } from '../lib/route-history'
+import { blockedCountryReason, DEFAULT_ROUTING_RESTRICTIONS, segmentAllowed, type RoutingRestrictions, type BlockedCountryReason } from '../lib/routing-restrictions'
+import { loadCountryData } from '../lib/data-loader'
+import { planRoutingLabels } from '../lib/plan-routing-i18n'
+import type { SupportedLanguage } from '../lib/i18n'
+import { RouteGeometryStore, trimRouteGeometry } from '../lib/route-geometry'
+import { usePlanRouteGeometry } from './usePlanRouteGeometry'
+
+const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
+const distanceKey = (route: PlannedRoute) => JSON.stringify([route.segmentIds, route.startNode, route.endNode,
+  route.waypoints?.[0], route.waypoints?.[route.waypoints.length - 1]])
+
+export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 'en') {
+  const strings = planRoutingLabels(language)
+  const [routes, setRoutes] = useState<PlannedRoute[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const [canUndo, setCanUndo] = useState(false)
+  const [preview, setPreview] = useState<PlannedRoute | null>(null)
+  const [restrictions, setRestrictions] = useState<RoutingRestrictions>({ ...DEFAULT_ROUTING_RESTRICTIONS })
+  const restrictionsRef = useRef(restrictions)
+  restrictionsRef.current = restrictions
+  const [blockedRequest, setBlockedRequest] = useState<{ reason: BlockedCountryReason; edit: WaypointEdit; routeId: string | null } | null>(null)
+  const graph = useRef<IndexedGraph | null>(null)
+  const geometryStore = useRef<RouteGeometryStore | null>(null)
+  const pendingEndpointOptimization = useRef<string | null>(null)
+  const routesRef = useRef<PlannedRoute[]>([])
+  const activeRef = useRef<string | null>(null)
+  const history = useRef(new RouteHistory())
+  const loaded = useRef(false)
+
+  useEffect(() => {
+    try {
+      const parsed = readPlannedRoutes(localStorage)
+      routesRef.current = parsed
+      setRoutes(parsed)
+      if (parsed.length) { activeRef.current = parsed[0].id; setActiveId(parsed[0].id) }
+    } catch (err) {
+      console.error('Could not load saved routes:', err)
+      setError('Saved routes could not be read. They have not been overwritten.')
+      return
+    }
+    loaded.current = true
+    setSaved(true)
+  }, [])
+
+  // Non-user updates (migration and undo) pass no action and do not add history.
+  const update = useCallback((next: PlannedRoute[], nextActiveId: string | null, action?: string) => {
+    if (!loaded.current) return
+    setPreview(null)
+    if (action) {
+      history.current.record({ routes: routesRef.current, activeId: activeRef.current }, action)
+      setCanUndo(history.current.canUndo)
+    }
+    const withDistances = next.map(route => {
+      if (!route.segmentIds.length) return route.distance_m === 0 ? route : { ...route, distance_m: 0 }
+      const first = geometryStore.current?.peek(route.segmentIds[0])
+      const last = geometryStore.current?.peek(route.segmentIds[route.segmentIds.length - 1])
+      if (graph.current && first && last && route.waypoints?.length) {
+        try {
+          const measured = trimRouteGeometry(route, graph.current, new Map([[route.segmentIds[0], first], [route.segmentIds[route.segmentIds.length - 1], last]])).distance_m
+          return route.distance_m === measured ? route : { ...route, distance_m: measured }
+        } catch { /* Preserve the route even if its geometry is unavailable. */ }
+      }
+      const previous = routesRef.current.find(item => item.id === route.id)
+      if (previous && distanceKey(previous) === distanceKey(route) && previous.distance_m !== undefined) {
+        return route.distance_m === previous.distance_m ? route : { ...route, distance_m: previous.distance_m }
+      }
+      const { distance_m: _unmeasured, ...unmeasured } = route
+      return unmeasured
+    })
+    routesRef.current = withDistances
+    activeRef.current = nextActiveId
+    setRoutes(withDistances)
+    setActiveId(nextActiveId)
+    try { writePlannedRoutes(localStorage, withDistances); setSaved(true) }
+    catch (err) { console.error('Could not save route:', err); setSaved(false); setError('Could not save routes on this device.') }
+  }, [])
+
+  useEffect(() => {
+    if (!enabled || graph.current) return
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+    const archive = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
+    const graphUrl = process.env.NEXT_PUBLIC_ROUTES_GRAPH_URL || `${archive}.graph.json`
+    const tracksUrl = process.env.NEXT_PUBLIC_ROUTES_TRACKS_URL || `${archive}.tracks.json`
+    const controller = new AbortController()
+    setReady(false)
+    if (loaded.current) setError(null)
+    Promise.all([
+      fetch(graphUrl, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Graph HTTP ${response.status}`); return response.json() as Promise<PlannerGraph> }),
+      fetch(tracksUrl, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Track index HTTP ${response.status}`); return response.json() }),
+      loadCountryData().catch(() => null)
+    ]).then(([data, tracks, countryData]) => {
+      if (data.archive_sha256 && tracks.archive_sha256 && data.archive_sha256 !== tracks.archive_sha256) throw new Error('Route graph does not match the displayed archive index')
+      graph.current = indexPlannerGraph(data)
+      geometryStore.current = data.geometry_sha256 ? new RouteGeometryStore(
+        process.env.NEXT_PUBLIC_ROUTES_GEOMETRY_URL || `${archive}.geometry`, data.geometry_sha256) : null
+      pendingEndpointOptimization.current = activeRef.current
+      if (countryData) {
+        const statuses = new Map<string, number>()
+        countryData.countries.forEach(country => {
+          const status = country.parameters?.overlanding
+          if (typeof status !== 'number') return
+          for (const code of [country.id, country.parameters?.adm0_a3, country.iso_a3]) {
+            if (typeof code === 'string') statuses.set(code.trim().toUpperCase(), status)
+          }
+        })
+        graph.current.countryStatuses = statuses
+      }
+      // Populate totals for legacy saved routes and refresh them if the graph changed.
+      const refreshed = updateRouteDistances(migratePlannedRoutes(routesRef.current, graph.current)
+        .map(route => initializeRouteWaypoints(route, graph.current!)), graph.current)
+      if (loaded.current && refreshed.some((route, index) => route !== routesRef.current[index])) update(refreshed, activeRef.current)
+      setReady(true)
+    }).catch(err => {
+      if (err.name !== 'AbortError') { console.error('Could not load route graph:', err); setError('Could not load the route graph. Check the archive and its graph file.') }
+    })
+    return () => controller.abort()
+  }, [enabled, update])
+
+  const selectRoute = useCallback((id: string) => {
+    pendingEndpointOptimization.current = id
+    setBlockedRequest(null)
+    setPreview(null)
+    history.current.finishAction()
+    activeRef.current = id; setActiveId(id); setError(null)
+  }, [])
+  const newRoute = useCallback(() => {
+    if (!loaded.current) return
+    setBlockedRequest(null)
+    const route: PlannedRoute = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [] }
+    setError(null)
+    update([...routesRef.current, route], route.id, 'create')
+  }, [update])
+  const deleteRoute = useCallback((id: string) => {
+    if (!loaded.current || !routesRef.current.some(route => route.id === id)) return
+    setBlockedRequest(null)
+    const next = removePlannedRoute(routesRef.current, activeRef.current, id)
+    setError(null)
+    update(next.routes, next.activeId, 'delete')
+  }, [update])
+  const rename = useCallback((id: string, name: string) => {
+    const route = routesRef.current.find(item => item.id === id)
+    if (!route || route.name === name) return
+    update(routesRef.current.map(item => item.id === id ? { ...item, name } : item), activeRef.current, `rename:${id}`)
+  }, [update])
+  const finishRename = useCallback(() => { history.current.finishAction() }, [])
+  const undo = useCallback(() => {
+    setBlockedRequest(null)
+    const snapshot = history.current.undo()
+    setCanUndo(history.current.canUndo)
+    if (!snapshot) return
+    setError(null)
+    update(snapshot.routes, snapshot.activeId)
+  }, [update])
+  const editWaypoint = useCallback((edit: WaypointEdit, previewOnly = false): boolean => {
+    if (!graph.current || !loaded.current) return false
+    const selected = graph.current.segments.get(edit.segmentId)
+    if (!selected) return false
+    const reason = blockedCountryReason(selected, restrictionsRef.current, graph.current.countryStatuses)
+    if (reason) {
+      if (!previewOnly) setBlockedRequest({ reason, edit, routeId: activeRef.current })
+      return false
+    }
+    let route = routesRef.current.find(item => item.id === activeRef.current)
+    if (!route) route = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [] }
+    if (!routeIsConnected(route, graph.current)) { setError('This saved route does not match the current segment graph.'); return false }
+    const edited = editRouteWaypoint(route, edit, graph.current, restrictionsRef.current)
+    if (!edited) { if (!previewOnly) setError(strings.noConnection); return false }
+    setError(null)
+    if (previewOnly) { setPreview(edited); return true }
+    const endpointIds = [edited.segmentIds[0], edited.segmentIds[edited.segmentIds.length - 1]]
+    if (endpointIds.some(id => id && !graph.current!.geometries?.has(id))) pendingEndpointOptimization.current = route.id
+    const exists = routesRef.current.some(item => item.id === route!.id)
+    update(exists ? routesRef.current.map(item => item.id === route!.id ? edited : item) : [...routesRef.current, edited], route.id, 'waypoints')
+    return true
+  }, [update, strings])
+  const cancelPreview = useCallback(() => setPreview(null), [])
+  const removeWaypoint = useCallback((id: string) => {
+    const route = routesRef.current.find(item => item.id === activeRef.current)
+    if (!route || !graph.current) return
+    const edited = removeRouteWaypoint(route, id, graph.current, restrictionsRef.current)
+    if (!edited) { setError('No connection between the remaining waypoints was found.'); return }
+    setError(null)
+    update(routesRef.current.map(item => item.id === route.id ? edited : item), route.id, 'waypoint-delete')
+  }, [update])
+  const removeEndSegment = useCallback((end: 'start' | 'end') => {
+    const route = routesRef.current.find(item => item.id === activeRef.current)
+    if (!route || !graph.current) return
+    const edited = trimRouteSegment(route, end, graph.current)
+    if (!edited) { setError('The routing graph needs segment endpoint coordinates to trim this route.'); return }
+    setError(null)
+    update(routesRef.current.map(item => item.id === route.id ? edited : item), route.id, 'segment-delete')
+  }, [update])
+  const changeRestrictions = useCallback((next: RoutingRestrictions, replan = true) => {
+    restrictionsRef.current = next
+    setRestrictions(next)
+    setPreview(null)
+    setBlockedRequest(null)
+    setError(null)
+    const route = routesRef.current.find(item => item.id === activeRef.current)
+    if (!replan || !route || !graph.current) return
+    const planned = replanWithRestrictions(route, graph.current, next)
+    if (planned) update(routesRef.current.map(item => item.id === route.id ? planned : item), route.id)
+  }, [update])
+  const confirmBlockedCountry = useCallback(() => {
+    if (!blockedRequest || blockedRequest.routeId !== activeRef.current) { setBlockedRequest(null); return }
+    const next = { ...restrictionsRef.current,
+      ...(blockedRequest.reason === 'restricted' ? { avoidRestricted: false } : { avoidUnsafe: false }) }
+    changeRestrictions(next, false)
+    editWaypoint(blockedRequest.edit)
+  }, [blockedRequest, changeRestrictions, editWaypoint])
+  const dismissBlockedCountry = useCallback(() => setBlockedRequest(null), [])
+  useEffect(() => { if (!enabled) { setBlockedRequest(null); setPreview(null) } }, [enabled])
+  useEffect(() => {
+    if (!ready || !graph.current) return
+    const route = routesRef.current.find(item => item.id === activeRef.current)
+    if (!route || route.segmentIds.every(id => segmentAllowed(graph.current!, id, restrictionsRef.current))) return
+    const planned = replanWithRestrictions(route, graph.current, restrictionsRef.current)
+    if (planned) update(routesRef.current.map(item => item.id === route.id ? planned : item), route.id)
+  }, [activeId, ready, update])
+  const activeRoute = preview || routes.find(route => route.id === activeId) || null
+  const policyConflict = !!(graph.current && activeRoute?.segmentIds.some(id => !segmentAllowed(graph.current!, id, restrictions)))
+  const displayedRoutes = preview ? routes.map(route => route.id === preview.id ? preview : route) : routes
+  const geometry = usePlanRouteGeometry(enabled, ready, activeRoute, graph.current, geometryStore.current)
+  const distanceMetres = activeRoute ? geometry.trimmed?.distance_m ?? null : null
+  useEffect(() => {
+    if (!geometry.trimmed || !activeRoute || preview || !graph.current || pendingEndpointOptimization.current !== activeRoute.id) return
+    pendingEndpointOptimization.current = null
+    const replanned = replanRouteEndpoints(activeRoute, graph.current, restrictionsRef.current)
+    if (!replanned) return
+    const signature = (route: PlannedRoute) => JSON.stringify([route.segmentIds, route.startNode, route.endNode,
+      route.waypoints?.map(point => [point.segmentIndex, point.direction])])
+    if (signature(replanned) !== signature(activeRoute)) {
+      update(routesRef.current.map(route => route.id === activeRoute.id ? replanned : route), activeRoute.id)
+    }
+  }, [activeRoute, preview, geometry.revision, geometry.trimmed?.distance_m, update])
+  useEffect(() => {
+    if (!geometry.trimmed || !activeRoute || preview || !loaded.current) return
+    const current = routesRef.current.find(route => route.id === activeRoute.id)
+    if (current !== activeRoute || current.distance_m === geometry.trimmed.distance_m) return
+    const next = routesRef.current.map(route => route.id === current.id ? { ...route, distance_m: geometry.trimmed!.distance_m } : route)
+    routesRef.current = next
+    setRoutes(next)
+    try { writePlannedRoutes(localStorage, next); setSaved(true) }
+    catch (error) { console.error('Could not save route distance:', error); setSaved(false) }
+  }, [activeRoute, preview, geometry.trimmed?.distance_m])
+  const segmentInfo = (id: string) => graph.current?.segments.get(id)
+  const borderPostForNode = (id: string) => graph.current?.borderPostNodes?.get(id) || id
+  return { routes: displayedRoutes, activeId, activeRoute, distanceMetres, canUndo, segmentInfo, borderPostForNode,
+    restrictions, changeRestrictions, blockedRequest, confirmBlockedCountry, dismissBlockedCountry, policyConflict,
+    trimmedRoute: geometry.trimmed, geometryLoading: geometry.loading, geometryError: geometry.error,
+    ready, error, saved, selectRoute, newRoute, deleteRoute, rename, finishRename, undo,
+    editWaypoint, cancelPreview, removeWaypoint, removeEndSegment }
+}

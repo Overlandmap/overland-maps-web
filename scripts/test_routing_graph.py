@@ -17,10 +17,13 @@ class RoutingGraphTests(unittest.TestCase):
 
     def test_geometry_is_lossless_and_directions_connect_both_ends(self):
         source = self.fixture()
+        source['segments'][0]['overlanding'] = 0
         graph = create_graph(source, '1234567890' * 7, [])
         edge = graph['segments'][0]
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(''.join(edge['geometry_chunks'])))), source['segments'][0]['coordinates'])
         self.assertEqual(edge['data']['directionality'], 'unknown')
+        self.assertEqual(edge['data']['overlanding'], 0)
+        self.assertEqual(graph['nodes'][0]['data']['geohash'], 's02equ0')
         self.assertEqual(edge['data']['observed_directions'], ['reverse'])
         self.assertGreater(edge['data']['end_connector_m'], 1)
         self.assertGreater(edge['data']['routing_length_m'], edge['data']['length_m'])
@@ -37,6 +40,17 @@ class RoutingGraphTests(unittest.TestCase):
     def test_report_must_match_source(self):
         with self.assertRaisesRegex(ValueError, 'different network'):
             create_graph(self.fixture(), 'abc', [], {'input_network': {'sha256': 'other'}})
+
+    def test_node_can_reference_a_border_post_without_changing_its_identity(self):
+        source = self.fixture()
+        source['nodes'][0]['border_post_id'] = 'post-id'
+        posts = [{'properties': {'id': 'post-id', 'name': 'Crossing', 'is_open': 2}}]
+        graph = create_graph(source, '1234567890' * 7, posts)
+        node = graph['nodes'][0]
+        self.assertEqual(node['id'], 'a')
+        self.assertEqual(node['data']['border_post_id'], 'post-id')
+        self.assertEqual(node['data']['location'], {'longitude': 1, 'latitude': 2})
+        self.assertEqual(graph['segments'][0]['data']['start_node_id'], 'a')
 
 
 if __name__ == '__main__':

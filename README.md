@@ -231,3 +231,98 @@ Contributions are welcome! Please ensure your code follows the project's ESLint 
 ## License
 
 [Your License Here]
+
+
+### Route segments
+
+The map reads `public/routes.pmtiles` (the `segments` layer) by default. When
+the exporter writes `routes.pmtiles` in the project root, `npm run dev` and
+`npm run build` automatically copy a newer archive and its matching `.tracks.json`
+and `.graph.json` companions into `public/`. The sync validates their checksums
+and keeps a public archive that is newer than the root export. To bypass the
+copy, export directly to `public/routes.pmtiles` with `--output`.
+
+```sh
+python3 scripts/create_network_pmtiles.py --input combined-segmented.json --output routes.pmtiles
+npm run dev
+```
+
+PMTiles files are ignored by Git, so deploy this file alongside the site, or
+set `NEXT_PUBLIC_ROUTES_PMTILES_URL` at build time to an accessible archive
+URL. The server must support HTTP range requests and CORS when hosted on a
+different origin. Land segments are white with a black outline; clicking a segment highlights it
+in black, while selecting its whole track inverts its colors. Ferries and
+shipping segments are blue, with dashed and dotted lines respectively; selected
+ferry and shipping tracks have a black outline. Missing status appears as Unknown in the popup. The exporter includes
+`is_open` when present in the source segment; the current archive has no segment
+status values.
+The routes and their legend switch are shown in Overlanding mode. The popup
+uses the `.tracks.json` companion to zoom to a track and show its length, and
+its tile metadata to highlight all of that track’s segments. Segment lengths
+appear in the popup. The exporter generates the companion
+from the original coordinates. Deploy it with its matching archive, or set
+`NEXT_PUBLIC_ROUTES_TRACKS_URL` to its URL. The companion supplied for the
+existing archive was reconstructed from zoom-12 and zoom-14 tiles, so its
+bounds are approximate.
+
+
+### Plan your overland trip
+
+On the map, select **Plan your overland trip** in the navigation bar. Click within 50 pixels
+of a segment to place a waypoint flag at the clicked location. Each click adds
+another waypoint and the shortest connection from the previous one. The first
+flag is green, the last red, and intermediate flags white. The second waypoint
+establishes travel direction. The first and last segments stop at the points
+closest to the corresponding flags; their displayed and saved distances use
+only the portions travelled. A route with a single flag has zero distance until
+another flag is added.
+
+Drag a flag to recalculate its neighboring connections, or drag the red route
+to insert a waypoint. Other route legs retain their existing segments.
+Right-click a flag to remove it. Invalid drops leave the saved route intact.
+Drag elsewhere or hold Shift to pan over the route; scroll to zoom.
+
+The side panel lists the ordered waypoints and segments, their lengths, and the
+total distance. It lets you delete waypoints, trim the first or last segment,
+and select, create, rename or delete routes. Trimming moves the endpoint flag
+to the new end. Undo reverses each completed edit; a drag is one undo action.
+Routes, waypoint coordinates and total distances are saved in the browser's
+local storage on this device. Undo history lasts for the current page session.
+Leaving trip planning hides the planned route and restores
+the previous map mode and camera view.
+
+The tool strip above the map contains Undo and two country filters. Both start
+on: **Unsafe countries** excludes unsafe and forbidden countries (overlanding
+statuses 1 and 0), and **Restricted access countries** excludes status 2. Turning
+a switch off allows that category. The filters apply to waypoint anchors and
+all connecting segments, including every associated country on multi-country
+segments. Countryless sections remain available.
+
+Clicking an excluded segment opens a localized confirmation. Allowing crossing
+turns off the corresponding filter and retries the click; cancelling keeps the
+trip unchanged. Changing filters recalculates the active trip. If no compliant
+route exists, the saved trip is preserved, its route line is hidden, and the
+panel explains the conflict. Filter settings reset to both exclusions on when
+the page is reloaded.
+
+Consecutive land segments in the same country share one tile with their
+cumulative distance. Tiles show localized country names in overlanding-status
+colors and a carnet icon where required; hover for the status. Ferry and shipping
+tiles show their route name instead of country badges, with the mode prefix
+removed. Ferries have a ferry icon. Shipping has an airplane icon and omits its
+distance. Select a tile to highlight its segments on the map. Border posts at
+route transitions appear between tiles with their crossing status. Select a
+country or border-post name to open its usual details; select elsewhere on a
+route tile to highlight its segments. Waypoints remain listed inside their
+country or transport tile.
+
+The planner treats segments as traversable in both directions because the
+source tracks do not specify one-way restrictions. Shortest-path searches count
+ferries at twice their physical distance to prefer land alternatives; displayed
+and saved distances retain their actual lengths. Shipping has no extra penalty.
+The PMTiles exporter writes
+a `.graph.json` companion matching the archive; deploy it with the archive and
+`.tracks.json`, or configure `NEXT_PUBLIC_ROUTES_GRAPH_URL`. Disconnected parts of the graph cannot be connected by the planner.
+The graph includes segment endpoint coordinates for flag placement on older
+saved routes and endpoint trimming. Older routes retain their existing path;
+their first and last segments become their initial waypoint anchors.

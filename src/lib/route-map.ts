@@ -1,20 +1,7 @@
 import type maplibregl from 'maplibre-gl'
-import { getRoutePopupLabels, type SupportedLanguage } from './i18n'
 
 export const ROUTE_SOURCE = 'route-segments'
-export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-outline-points', 'route-highlight', 'route-highlight-ferry', 'route-highlight-shipping', 'route-highlight-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points'] as const
-
-export function routeStatus(value: unknown, language: SupportedLanguage = 'en'): string {
-  const labels = getRoutePopupLabels(language)
-  if (value === null || value === undefined || value === '') return labels.unknown
-  switch (Number(value)) {
-    case 2: return labels.open
-    case 1: return labels.bilateral
-    case 0: return labels.closed
-    case 3: return labels.restricted
-    default: return labels.unknown
-  }
-}
+export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-outline-points', 'route-highlight', 'route-highlight-ferry', 'route-highlight-shipping', 'route-highlight-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points', 'route-segment-selected', 'route-segment-selected-point'] as const
 
 /** Read the current kilometre field, with a fallback for older archives. */
 export function segmentLengthKm(properties: Record<string, unknown>): number | null {
@@ -52,7 +39,7 @@ function routeSize(base: number): maplibregl.ExpressionSpecification {
     10, base * 2]
 }
 
-export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolean, trackId: string | null = null): void {
+export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolean, trackId: string | null = null, segmentId: string | null = null): void {
   if (!map.getSource(ROUTE_SOURCE)) {
     map.addSource(ROUTE_SOURCE, { type: 'vector', url: `pmtiles://${url}` })
   }
@@ -92,7 +79,14 @@ export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolea
       paint: { 'line-color': '#2563eb', 'line-width': routeSize(3), 'line-dasharray': [0.2, 2] } },
     { ...base, id: 'route-segment-points', type: 'circle',
       filter: ['==', ['geometry-type'], 'Point'], layout,
-      paint: { 'circle-color': pointColor(trackId), 'circle-radius': routeSize(3) } }
+      paint: { 'circle-color': pointColor(trackId), 'circle-radius': routeSize(3) } },
+    { ...base, id: 'route-segment-selected', type: 'line',
+      filter: ['==', ['get', 'id'], segmentId || ''],
+      layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#000000', 'line-width': routeSize(7) } },
+    { ...base, id: 'route-segment-selected-point', type: 'circle',
+      filter: ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'id'], segmentId || '']], layout,
+      paint: { 'circle-color': '#000000', 'circle-radius': routeSize(5) } }
   ]
   for (const layer of layers) {
     if (!map.getLayer(layer.id)) map.addLayer(layer)
@@ -110,6 +104,10 @@ export function orderRouteLayers(map: maplibregl.Map): void {
   for (const id of ROUTE_LAYER_IDS) {
     if (map.getLayer(id)) map.moveLayer(id, before)
   }
+  // The user's planned route remains above every other overlay.
+  for (const id of ['planned-route', 'planned-route-points']) {
+    if (map.getLayer(id)) map.moveLayer(id)
+  }
 }
 
 export function setHighlightedTrack(map: maplibregl.Map, trackId: string | null): void {
@@ -120,6 +118,14 @@ export function setHighlightedTrack(map: maplibregl.Map, trackId: string | null)
   }
   if (map.getLayer('route-highlight-points')) {
     map.setFilter('route-highlight-points', ['all', ['==', ['geometry-type'], 'Point'], trackFilter(trackId)])
+  }
+}
+
+export function setHighlightedSegment(map: maplibregl.Map, segmentId: string | null): void {
+  const filter: maplibregl.ExpressionSpecification = ['==', ['get', 'id'], segmentId || '']
+  if (map.getLayer('route-segment-selected')) map.setFilter('route-segment-selected', filter)
+  if (map.getLayer('route-segment-selected-point')) {
+    map.setFilter('route-segment-selected-point', ['all', ['==', ['geometry-type'], 'Point'], filter])
   }
 }
 

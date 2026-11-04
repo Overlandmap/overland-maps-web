@@ -11,6 +11,7 @@ from pathlib import Path
 from pyproj import Geod
 
 from create_network_pmtiles import sha256
+from network_geohash import geohash
 from network_tile_enrichment import track_references, ferry_name
 
 CHUNK_SIZE = 196608  # Base64 characters; multiple of four and comfortably below Firestore's document limit.
@@ -94,6 +95,8 @@ def create_graph(network, source_hash, post_features, tile_report=None):
             'geometry_encoding': 'gzip-base64-json-lon-lat', 'geometry_chunk_count': len(chunks),
             'geometry_coordinate_count': len(coords), 'geometry_sha256': hashlib.sha256(raw_geometry).hexdigest(),
         }
+        if s.get('overlanding') is not None:
+            data['overlanding'] = s['overlanding']
         edges.append({'id': sid, 'data': data, 'geometry_chunks': chunks})
         for side, node_id, other, direction in (('start', start, end, 'forward'), ('end', end, start, 'reverse')):
             adjacency[node_id].append({'segment_id': sid, 'end': side, 'direction': direction,
@@ -105,7 +108,8 @@ def create_graph(network, source_hash, post_features, tile_report=None):
         source_connections = sorted((c['segment_id'], c['end']) for c in n.get('connections', []))
         if source_connections != [(c['segment_id'], c['end']) for c in connections]:
             raise ValueError(f'Node {nid} connections do not match segment endpoints')
-        data = {'graph_id': graph_id, 'id': nid, 'location': point(n['coordinate']), 'connections': connections}
+        data = {'graph_id': graph_id, 'id': nid, 'location': point(n['coordinate']),
+                'geohash': n.get('geohash') or geohash(n['coordinate']), 'connections': connections}
         post_id = n.get('border_post_id')
         if post_id:
             if post_id not in posts:

@@ -8,13 +8,16 @@ import { getTranslatedLabel } from '../lib/i18n'
 import { MENU_ITEMS } from '../lib/navigation-config'
 import Image from 'next/image'
 import LanguageSelector from './LanguageSelector'
+import { planLabels } from '../lib/plan-i18n'
 
 interface NavigationBarProps {
   currentSection?: 'app' | 'faq' | 'support' | 'about'
   className?: string
+  planMode?: boolean
+  onTogglePlanMode?: () => void
 }
 
-export default function NavigationBar({ currentSection, className = '' }: NavigationBarProps) {
+export default function NavigationBar({ currentSection, className = '', planMode = false, onTogglePlanMode }: NavigationBarProps) {
   const { language } = useLanguage()
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -92,11 +95,21 @@ export default function NavigationBar({ currentSection, className = '' }: Naviga
                   className="h-10 w-auto rounded-lg"
                   priority
                 />
-                <span className="text-xl font-semibold text-gray-900">
+                <span className={`text-xl font-semibold text-gray-900 ${onTogglePlanMode ? 'hidden sm:inline' : ''}`}>
                   Overland Map
                 </span>
               </Link>
             </div>
+
+            {onTogglePlanMode && (
+              <button type="button" onClick={onTogglePlanMode} aria-pressed={planMode}
+                className={`flex items-center gap-1 rounded px-2 py-2 text-sm font-medium ${planMode ? 'bg-blue-700 text-white' : 'text-gray-800 hover:bg-gray-100'}`}>
+                <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.8 3.8l3.4 3.4M4 20l4-.8L19.5 7.7a2.4 2.4 0 00-3.4-3.4L4.8 15.6 4 20z" />
+                </svg>
+                <span className="max-w-[10rem] text-left leading-tight sm:max-w-none">{planLabels(language).mode}</span>
+              </button>
+            )}
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex md:items-center md:space-x-6">

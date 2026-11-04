@@ -1,8 +1,8 @@
 // Run with: TS_NODE_PROJECT=scripts/tsconfig.json node -r ts-node/register/transpile-only scripts/test-route-map.js
 const assert = require('node:assert/strict')
-const { SUPPORTED_LANGUAGES, getRoutePopupLabels } = require('../src/lib/i18n')
+const { SUPPORTED_LANGUAGES, getRoutePopupLabels, getTranslatedOverlandingStatus } = require('../src/lib/i18n')
 const { validateStyleMin, expression } = require('@maplibre/maplibre-gl-style-spec')
-const { addRouteLayers, orderRouteLayers, routeStatus, ROUTE_LAYER_IDS, firstTrackId, setHighlightedTrack, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } = require('../src/lib/route-map')
+const { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } = require('../src/lib/route-map')
 
 const layers = []
 const sources = {}
@@ -47,19 +47,17 @@ assert.equal(segmentLengthKm({ length_m: 1500 }), 2)
 assert.equal(segmentLengthKm({}), null)
 assert.equal(optionalLengthKm(123), 123)
 assert.equal(optionalLengthKm(null), null)
-assert.equal(routeStatus(2), 'Open')
-assert.equal(routeStatus('0'), 'Closed')
-assert.equal(routeStatus(undefined), 'Unknown')
 assert.equal(getRoutePopupLabels('en').showRoute, 'Show route')
+assert.equal(getTranslatedOverlandingStatus(3, 'en'), 'Open')
+assert.equal(getTranslatedOverlandingStatus(0, 'en'), 'Forbidden')
+assert.equal(getTranslatedOverlandingStatus(NaN, 'en'), 'Unknown')
 for (const { code } of SUPPORTED_LANGUAGES) {
   const labels = getRoutePopupLabels(code)
   for (const [key, value] of Object.entries(labels)) {
     assert.equal(typeof value, 'string', `${code}.${key}`)
     assert(value.length > 0, `${code}.${key}`)
   }
-  for (const [value, key] of [[2, 'open'], [1, 'bilateral'], [0, 'closed'], [3, 'restricted'], [null, 'unknown']]) {
-    assert.equal(routeStatus(value, code), labels[key])
-  }
+  for (const value of [0, 1, 2, 3, NaN]) assert(getTranslatedOverlandingStatus(value, code).length > 0)
 }
 addRouteLayers(map, '/routes.pmtiles', false)
 assert.equal(layers.length, ROUTE_LAYER_IDS.length)
@@ -71,6 +69,13 @@ const colorAfter = expression.createExpression(map.getLayer('route-land').paint[
 assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-001"}]' } }).toString(), '#000000')
 assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-002"}]' } }).toString(), '#ffffff')
 assert.deepEqual(map.getLayer('route-highlight').filter, ['all', ['==', ['get', 'mode'], 'land'], ['in', '"track_id":"route-001"', ['coalesce', ['get', 'tracks'], '']]])
+setHighlightedSegment(map, 'segment-selected')
+assert.equal(map.getLayer('route-segment-selected').paint['line-color'], '#000000')
+assert.equal(map.getLayer('route-segment-selected-point').paint['circle-color'], '#000000')
+assert.deepEqual(map.getLayer('route-segment-selected').filter, ['==', ['get', 'id'], 'segment-selected'])
+assert.deepEqual(map.getLayer('route-segment-selected-point').filter, ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'id'], 'segment-selected']])
+setHighlightedSegment(map, null)
+assert.deepEqual(map.getLayer('route-segment-selected').filter, ['==', ['get', 'id'], ''])
 assert.deepEqual(validateStyleMin({ version: 8, sources, layers }), [])
 layers.push({ id: 'border_post' })
 orderRouteLayers(map)
@@ -86,13 +91,14 @@ const transitionMap = {
     layers.splice(0)
     delete sources['route-segments']
     styleLoadCount++
-    addRouteLayers(transitionMap, '/routes.pmtiles', styleLoadCount === 2, 'route-001')
+    addRouteLayers(transitionMap, '/routes.pmtiles', styleLoadCount === 2, 'route-001', 'segment-selected')
   }
 }
 setRouteAwareStyle(transitionMap, '/styles/climate.json')
 assert(ROUTE_LAYER_IDS.every(id => transitionMap.getLayer(id).layout.visibility === 'none'))
 setRouteAwareStyle(transitionMap, '/styles/basemap.json')
 assert(ROUTE_LAYER_IDS.every(id => transitionMap.getLayer(id).layout.visibility === 'visible'))
+assert.deepEqual(transitionMap.getLayer('route-segment-selected').filter, ['==', ['get', 'id'], 'segment-selected'])
 assert.deepEqual(transitionMap.getLayer('route-highlight').filter,
   ['all', ['==', ['get', 'mode'], 'land'], ['in', '"track_id":"route-001"', ['coalesce', ['get', 'tracks'], '']]])
 

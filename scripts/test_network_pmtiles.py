@@ -63,12 +63,13 @@ class NetworkPMTilesTests(unittest.TestCase):
         self.assertEqual(tracks["t"]["segment_ids"], ["a", "b"])
         self.assertEqual(tracks["u"]["segment_ids"], ["a"])
 
-    def test_segment_open_status_is_preserved_when_present(self):
+    def test_segment_uses_country_overlanding_instead_of_border_open_status(self):
         segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": [],
                    "mode": "land", "length_m": 1, "start_node": "a", "end_node": "b", "is_open": 0}
-        self.assertEqual(segment_feature(segment)["properties"]["is_open"], 0)
-        segment["is_open"] = 2
-        self.assertEqual(segment_feature(segment)["properties"]["is_open"], 2)
+        self.assertNotIn("is_open", segment_feature(segment)["properties"])
+        self.assertNotIn("overlanding", segment_feature(segment)["properties"])
+        segment["countries"] = ["AAA", "BBB"]
+        self.assertEqual(segment_feature(segment, country_statuses={"AAA": 3, "BBB": 1})["properties"]["overlanding"], 1)
 
     def test_shipping_track_sets_mode_and_strips_prefix(self):
         segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": ["AAA"],
@@ -90,7 +91,7 @@ class NetworkPMTilesTests(unittest.TestCase):
         node = {"id": "node-1", "coordinate": [1, 2], "border_post_id": "post-1"}
         props = node_feature(node, {"post-1": {"name": "Crossing name", "is_open": 0}},
                              {"node-1": {"name": "City"}})["properties"]
-        self.assertEqual(props, {"id": "node-1", "type": "border_post", "border_post": "post-1", "name": "Crossing name", "is_open": 0})
+        self.assertEqual(props, {"id": "node-1", "geohash": "s02equ0", "type": "border_post", "border_post": "post-1", "name": "Crossing name", "is_open": 0})
         node["border_post_id"] = None
         self.assertIsNone(node_feature(node, {}))
         self.assertEqual(node_feature(node, {}, {"node-1": {"name": "City"}})["properties"]["type"], "port")
@@ -179,11 +180,34 @@ class NetworkPMTilesTests(unittest.TestCase):
             network = {"segments": [segment, tiny], "nodes": nodes, "routes": [{"id": "r", "name": "Test track", "parts": [{"segments": [{"segment_id": "segment-1", "direction": "forward"}, {"segment_id": "segment-tiny", "direction": "forward"}]}]}], "report": {"sources": {}}}
             for name, data in (("network.json", network), ("countries.geojson", countries), ("posts.geojson", posts)):
                 (p / name).write_text(json.dumps(data))
+            (p / "statuses.json").write_text(json.dumps({"countries": [
+                {"id": "AAA", "parameters": {"overlanding": 3}},
+                {"id": "BBB", "parameters": {"overlanding": 1}}]}))
             original = (p / "network.json").read_bytes()
             output = p / "network.pmtiles"
-            report = build_archive(p / "network.json", p / "countries.geojson", p / "posts.geojson", output, max_zoom=2)
+            report = build_archive(p / "network.json", p / "countries.geojson", p / "posts.geojson", output, max_zoom=2,
+                                   country_status_path=p / "statuses.json")
             self.assertEqual((p / "network.json").read_bytes(), original)
             self.assertEqual(report["layers"], {"segments": 2, "nodes": 1})
+            graph = json.loads(Path(str(output) + ".graph.json").read_text())
+            self.assertEqual(graph["archive_sha256"], report["archive_sha256"])
+            self.assertEqual(graph["border_post_nodes"], {"node-1": "post-1"})
+            self.assertEqual({edge["id"] for edge in graph["segments"]}, {"segment-1", "segment-tiny"})
+            self.assertEqual(graph["segments"][0]["start_node"], "node-1")
+            self.assertEqual(graph["segments"][0]["start_coordinate"], [0, 0])
+            self.assertEqual(graph["segments"][0]["end_coordinate"], [4, 1])
+            self.assertEqual(graph["segments"][0]["name"], "Test track")
+            self.assertEqual(graph["segments"][0]["mode"], "land")
+            self.assertEqual(graph["segments"][0]["countries"], ["AAA", "BBB"])
+            self.assertEqual(graph["segments"][0]["overlanding"], 1)
+            geometry_path = Path(str(output) + ".geometry")
+            self.assertEqual(graph["geometry_sha256"], __import__('hashlib').sha256(geometry_path.read_bytes()).hexdigest())
+            for source_segment, edge in zip(network['segments'], graph['segments']):
+                with geometry_path.open('rb') as handle:
+                    handle.seek(edge['geometry_offset'])
+                    record = json.loads(handle.read(edge['geometry_length']))
+                self.assertEqual(record['id'], source_segment['id'])
+                self.assertEqual(record['coordinates'], source_segment['coordinates'])
             index = json.loads(Path(str(output) + ".tracks.json").read_text())
             self.assertEqual(index["tracks"]["r"]["segment_ids"], ["segment-1", "segment-tiny"])
             self.assertEqual(index["archive_sha256"], report["archive_sha256"])
@@ -202,10 +226,13 @@ class NetworkPMTilesTests(unittest.TestCase):
             props = segments["segment-1"]["properties"]
             self.assertEqual(props["id"], "segment-1")
             self.assertEqual(props["countries"], "AAA,BBB")
+            self.assertEqual(props["overlanding"], 1)
+            self.assertNotIn("is_open", props)
             self.assertEqual((props["country_1"], props["country_2"]), ("AAA", "BBB"))
             point_props = {f["properties"]["id"]: f["properties"] for f in layers["nodes"]}
             self.assertEqual(point_props["node-1"]["border_post"], "post-1")
             self.assertEqual(point_props["node-1"]["name"], "Test crossing")
+            self.assertEqual(point_props["node-1"]["geohash"], "s000000")
             self.assertNotIn("node-2", point_props)
             self.assertEqual(props["segment_length_km"], round(segment["length_m"] / 1000))
             self.assertEqual(props["track_length_km"], index["tracks"]["r"]["length_km"])

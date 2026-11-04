@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { CountryData, BorderData } from '../types'
 import { loadCountryData, getBorderById, getZoneById } from '../lib/data-loader'
-import { getBorderPostById } from '../lib/border-post-data'
+import { getBorderPostById, type BorderPostDetail } from '../lib/border-post-data'
 import { useLanguage } from '../contexts/LanguageContext'
 import { ColorSchemeProvider, useColorScheme } from '../contexts/ColorSchemeContext'
 import SimpleMapContainer from './SimpleMapContainer'
@@ -13,6 +13,11 @@ import DisclaimerPopup from './DisclaimerPopup'
 import ColorSchemeOnboardingTooltip from './ColorSchemeOnboardingTooltip'
 import NavigationBar from './NavigationBar'
 import { generateEntityUrl } from '../lib/url-utils'
+import { useRoutePlanner } from '../hooks/useRoutePlanner'
+import { planLabels } from '../lib/plan-i18n'
+import PlanRouteContents from './PlanRouteContents'
+import { PlanTools, CountryRoutingPrompt } from './PlanTools'
+import { planRoutingLabels } from '../lib/plan-routing-i18n'
 
 interface SelectedFeature {
   type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary'
@@ -37,7 +42,7 @@ interface WorldMapAppProps {
 
 function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, initialBorderPostData, initialZone, initialItinerary }: WorldMapAppProps = {}) {
   const { language } = useLanguage()
-  const { setColorScheme } = useColorScheme()
+  const { colorScheme, setColorScheme } = useColorScheme()
   const router = useRouter()
   const [selectedFeature, setSelectedFeature] = useState<SelectedFeature | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -47,6 +52,25 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   const [hasHandledInitialSelection, setHasHandledInitialSelection] = useState(false)
   const [showDisclaimer, setShowDisclaimer] = useState(false)
   const [showOnboardingTooltip, setShowOnboardingTooltip] = useState(false)
+  const [planMode, setPlanMode] = useState(false)
+  const [planDetailsOpen, setPlanDetailsOpen] = useState(false)
+  const previousScheme = useRef(colorScheme)
+  const planner = useRoutePlanner(planMode, language)
+  const [planSelectedSegments, setPlanSelectedSegments] = useState<string[]>([])
+  useEffect(() => { setPlanSelectedSegments([]) }, [planner.activeId, planner.activeRoute?.segmentIds, planMode])
+  const planText = planLabels(language)
+  const togglePlanMode = useCallback(() => {
+    setPlanDetailsOpen(false)
+    if (planMode) {
+      setColorScheme(previousScheme.current)
+      setPlanMode(false)
+    } else {
+      previousScheme.current = colorScheme
+      setColorScheme('overlanding')
+      setPlanMode(true)
+    }
+  }, [planMode, colorScheme, setColorScheme])
+
 
   // Check if disclaimer has been shown before
   useEffect(() => {
@@ -220,6 +244,20 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       setSidebarOpen(true)
     }
   }, [isHandlingPopState])
+
+  const openPlannedCountry = useCallback((code: string, country: CountryData | null) => {
+    setPlanDetailsOpen(true)
+    void handleCountryClick(code, country, null)
+  }, [handleCountryClick])
+
+  const openPlannedBorderPost = useCallback((post: BorderPostDetail) => {
+    setPlanDetailsOpen(true)
+    const location = typeof post.location === 'object' ? post.location : undefined
+    const coordinates = post.coordinates || (location && Number.isFinite(location._longitude) && Number.isFinite(location._latitude)
+      ? [location._longitude, location._latitude] : undefined)
+    const feature = { type: 'Feature', properties: post, geometry: coordinates ? { type: 'Point', coordinates } : null }
+    void handleBorderPostClick(post.id, post, feature)
+  }, [handleBorderPostClick])
 
   /**
    * Handle zone clicks
@@ -403,6 +441,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
    */
   const handleSidebarClose = useCallback(() => {
     setSidebarOpen(false)
+    setPlanDetailsOpen(false)
     // Clear selected feature state
     setSelectedFeature(null)
     // Update URL to home (unless handling popstate)
@@ -758,12 +797,26 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   return (
     <div className="relative h-screen overflow-hidden">
       {/* Navigation Bar */}
-      <NavigationBar />
+      <NavigationBar planMode={planMode} onTogglePlanMode={togglePlanMode} />
+      {planMode && <PlanTools language={language} canUndo={planner.canUndo} onUndo={planner.undo}
+        restrictions={planner.restrictions} onChange={planner.changeRestrictions} />}
+      {planMode && planner.blockedRequest && <CountryRoutingPrompt reason={planner.blockedRequest.reason}
+        language={language} onAllow={planner.confirmBlockedCountry} onDismiss={planner.dismissBlockedCountry} />}
 
       {/* Map Container - full screen, nav bar overlays on top */}
       <div className="h-full">
         <SimpleMapContainer
           className="w-full h-full"
+          planMode={planMode}
+          planRoute={planner.activeRoute}
+          planTrimmed={planner.trimmedRoute}
+          planGeometryError={planner.geometryError}
+          planHideRoute={planner.policyConflict}
+          planSelectedSegments={planSelectedSegments}
+          planReady={planner.ready}
+          onPlanEdit={planner.editWaypoint}
+          onPlanRemoveWaypoint={planner.removeWaypoint}
+          onPlanCancelPreview={planner.cancelPreview}
           onCountryClick={handleCountryClick}
           onBorderClick={handleBorderClick}
           onBorderPostClick={handleBorderPostClick}
@@ -779,9 +832,59 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         />
       </div>
 
+      {planMode && (
+        <aside aria-label={planText.routes} className="absolute left-0 top-32 bottom-0 z-30 w-72 max-w-[80vw] overflow-y-auto bg-white p-4 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{planText.routes}</h2>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={planner.newRoute} className="rounded bg-blue-700 px-2 py-1 text-sm text-white">{planText.newRoute}</button>
+            </div>
+          </div>
+          <p className="mt-3 text-sm text-gray-600">{planText.hint}</p>
+          {!planner.ready && !planner.error && <p className="mt-3 text-sm">{planText.loading}</p>}
+          {planner.geometryLoading && <p role="status" className="mt-3 text-sm text-gray-600">{planRoutingLabels(language).geometryLoading}</p>}
+          {planner.geometryError && <p role="alert" className="mt-3 text-sm text-red-700">{planRoutingLabels(language).geometryUnavailable}</p>}
+          {planner.activeRoute && (
+            <p className="mt-3 text-sm font-medium" aria-live="polite">
+              {planText.distance}: {planner.policyConflict || planner.distanceMetres === null ? '—' : (planner.distanceMetres / 1000).toLocaleString(language, { maximumFractionDigits: 2 })} km
+            </p>
+          )}
+          {planner.error && <p role="alert" className="mt-3 text-sm text-red-700">{planner.error}</p>}
+          {planner.policyConflict && <p role="status" className="mt-3 text-sm text-amber-800">{planRoutingLabels(language).conflict}</p>}
+          {!planner.saved && <p role="status" className="mt-3 text-sm text-red-700">{planText.unsaved}</p>}
+          {planner.routes.length === 0 && <p className="mt-4 text-sm text-gray-500">{planText.empty}</p>}
+          <ul className="mt-4 space-y-2">
+            {planner.routes.map(route => (
+              <li key={route.id} className={`rounded border p-2 ${route.id === planner.activeId ? 'border-blue-600 bg-blue-50' : 'border-gray-200'}`}>
+                {route.id === planner.activeId ? (
+                  <input aria-label={planText.routeName} value={route.name} onChange={event => planner.rename(route.id, event.target.value)} onBlur={planner.finishRename}
+                    className="w-full rounded border border-gray-300 bg-white px-2 py-1 text-sm" />
+                ) : (
+                  <button type="button" onClick={() => planner.selectRoute(route.id)} className="w-full text-left text-sm font-medium">{route.name || planText.routeName}</button>
+                )}
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="text-xs text-gray-500">{route.segmentIds.length} {planText.segments}</p>
+                  <button type="button" onClick={() => planner.deleteRoute(route.id)}
+                    aria-label={`${planText.deleteRoute}: ${route.name || planText.routeName}`}
+                    className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{planText.deleteRoute}</button>
+                </div>
+                {route.id === planner.activeId && (
+                  <PlanRouteContents route={route} language={language} segmentInfo={planner.segmentInfo}
+                    borderPostForNode={planner.borderPostForNode}
+                    lengths={planner.trimmedRoute?.lengths ?? null}
+                    selectedSegments={planSelectedSegments} onSelect={setPlanSelectedSegments}
+                    onRemoveWaypoint={planner.removeWaypoint} onRemoveEnd={planner.removeEndSegment}
+                    onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
       {/* Detail Sidebar */}
       <DetailSidebar
-        isOpen={sidebarOpen}
+        isOpen={sidebarOpen && (!planMode || planDetailsOpen)}
         onClose={handleSidebarClose}
         selectedFeature={selectedFeature}
         onCountrySelect={handleCountrySelection}

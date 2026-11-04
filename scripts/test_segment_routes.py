@@ -12,7 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
-from segment_routes import GPX, OM, NetworkBuilder, check_shapely, load_gpx, significant_countries, write_outputs
+from segment_routes import GPX, OM, NetworkBuilder, check_shapely, load_gpx, significant_countries, write_outputs, metres
 
 
 def route(name, *paths):
@@ -36,6 +36,18 @@ def build(routes, countries=None, posts=None, borders=None, tolerance=0):
 
 
 class SegmentRoutesTests(unittest.TestCase):
+    def test_geohash_ids_preserve_parallel_segments_when_geometry_changes(self):
+        def network(midpoint):
+            return build([route("north", [(0, 0), (1, midpoint), (2, 0)]),
+                          route("south", [(0, 0), (1, -1), (2, 0)])])
+        first, edited = network(1), network(1.1)
+        self.assertEqual(len(first["segments"]), 2)
+        self.assertEqual({s["id"] for s in first["segments"]}, {s["id"] for s in edited["segments"]})
+        for segment in first["segments"]:
+            self.assertEqual(len(segment["id"].split("-")), 3)
+            self.assertTrue(segment["legacy_id"].startswith("segment-"))
+        self.assertEqual(first["report"]["geohash_id_collision_groups"], 1)
+
     def test_cli_combines_multiple_files_and_preserves_source_provenance(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -89,6 +101,9 @@ class SegmentRoutesTests(unittest.TestCase):
             default_country = country("TEST_COUNTRY", -1, 1)
             default_country["properties"]["id"] = "WRONG_ID"
             (root / "countries-10m.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [default_country]}))
+            (root / "public/data").mkdir(parents=True)
+            (root / "public/data/countries.json").write_text(json.dumps({"countries": [
+                {"id": "TEST_COUNTRY", "parameters": {"adm0_a3": "TEST_COUNTRY", "overlanding": 2}}]}))
             defaults = [sys.executable, str(Path(__file__).with_name("segment_routes.py").resolve()),
                         "--borders", str(empty), "--border-posts", str(empty),
                         "--tolerance", "0"]
@@ -98,6 +113,8 @@ class SegmentRoutesTests(unittest.TestCase):
             self.assertEqual([r["id"] for r in single["routes"]], ["route-001"])
             self.assertEqual(single["routes"][0]["source_file"], "tracks.GPX")
             self.assertEqual(single["segments"][0]["countries"], ["TEST_COUNTRY"])
+            self.assertEqual(single["segments"][0]["overlanding"], 2)
+            self.assertTrue(all(len(node["geohash"]) == 7 for node in single["nodes"]))
             self.assertEqual(single["report"]["sources"]["countries"]["path"], "countries-10m.geojson")
             self.assertEqual(single["report"]["sources"]["gpx_inputs"], [single["report"]["sources"]["gpx"]])
 
@@ -234,7 +251,12 @@ class SegmentRoutesTests(unittest.TestCase):
                         borders=[border()], posts=[post], tolerance=100)
         node = next(n for n in network["nodes"] if n["border_post_id"])
         self.assertEqual(node["id"], "existing-firestore-id")
+        self.assertEqual(node["coordinate"], (0, 0.0001))
         self.assertEqual(len(node["connections"]), 2)
+        for connection in node["connections"]:
+            segment = next(s for s in network["segments"] if s["id"] == connection["segment_id"])
+            endpoint = segment["coordinates"][0 if connection["end"] == "start" else -1]
+            self.assertEqual(endpoint, (0, 0))
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "network.gpx"
             with contextlib.redirect_stdout(io.StringIO()):
@@ -252,6 +274,114 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(len(network["segments"]), 1)
         self.assertEqual(network["report"]["matched_border_posts"], 0)
 
+    def test_different_country_junction_matches_post_within_three_km_without_changing_segments(self):
+        roads = [route("crossing", [(-0.04, 0), (0.04, 0)])]
+        countries = [country("A", -1, 0), country("B", 0, 1)]
+        post = {"type": "Feature", "properties": {"id": "post", "countries": "A-B"},
+                "geometry": {"type": "Point", "coordinates": [0, 0.02]}}
+        baseline = build(roads, countries=countries, borders=[border()], tolerance=1000)
+        result = build([route("crossing", [(-0.04, 0), (0.04, 0)])], countries=countries,
+                       borders=[border()], posts=[post], tolerance=1000)
+        self.assertEqual(result["segments"], baseline["segments"], 'Do not move or rename segments or their endpoint nodes')
+        node = next(node for node in result["nodes"] if node["coordinate"] == (0, 0))
+        self.assertEqual(node["border_post_id"], "post")
+        self.assertEqual(node["id"], next(n["id"] for n in baseline["nodes"] if n["coordinate"] == (0, 0)))
+        self.assertEqual(node["geohash"], next(n["geohash"] for n in baseline["nodes"] if n["coordinate"] == (0, 0)))
+        self.assertEqual(node["border_post_match_method"], "country_transition")
+        self.assertGreater(node["border_post_match_distance_m"], 1000)
+        self.assertLess(node["border_post_match_distance_m"], 3000)
+        self.assertEqual(len(node["connections"]), 2)
+        self.assertEqual(len(result["report"]["country_transition_border_post_matches"]), 1)
+        self.assertEqual(result["report"]["unmatched_country_transition_nodes"], [])
+        before = json.dumps(result, sort_keys=True)
+        builder = NetworkBuilder([], [], [border()], [post], tolerance=1000)
+        builder.segments, builder.nodes, builder.report = result["segments"], result["nodes"], result["report"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            builder.match_country_transition_posts()
+        self.assertEqual(json.dumps(result, sort_keys=True), before, 'Reapplying the matching must be idempotent')
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "review.gpx"
+            with contextlib.redirect_stdout(io.StringIO()):
+                write_outputs(result, output)
+            root = ET.parse(output).getroot()
+            ns = {"g": GPX, "om": OM}
+            waypoint = next(w for w in root.findall("g:wpt", ns)
+                            if w.find("g:extensions/om:node", ns).get("id") == node["id"])
+            self.assertEqual((float(waypoint.get("lon")), float(waypoint.get("lat"))), (0, 0))
+            self.assertEqual(waypoint.find("g:extensions/om:node", ns).get("borderPostId"), "post")
+
+    def test_country_transition_post_radius_and_unmatched_report(self):
+        countries = [country("A", -1, 0), country("B", 0, 1)]
+        for lat, expected in [(0.027, True), (0.028, False)]:
+            with self.subTest(lat=lat):
+                post = {"type": "Feature", "properties": {"id": "post"},
+                        "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                network = build([route("crossing", [(-0.04, 0), (0.04, 0)])],
+                                countries=countries, borders=[border()], posts=[post], tolerance=1000)
+                node = next(node for node in network["nodes"] if node["coordinate"] == (0, 0))
+                self.assertEqual(node["border_post_id"] == "post", expected)
+                self.assertEqual(len(network["report"]["unmatched_country_transition_nodes"]), 0 if expected else 1)
+
+    def test_country_transition_prefers_nearest_compatible_post(self):
+        posts = [{"type": "Feature", "properties": {"id": name, "countries": pair},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for name, pair, lat in [("wrong", "A-C", 0.012), ("right", "A-B", 0.020)]]
+        network = build([route("crossing", [(-0.04, 0), (0.04, 0)])],
+                        countries=[country("A", -1, 0), country("B", 0, 1)],
+                        borders=[border()], posts=posts, tolerance=1000)
+        node = next(node for node in network["nodes"] if node["coordinate"] == (0, 0))
+        self.assertEqual(node["border_post_id"], "right")
+
+    def test_same_country_junction_does_not_get_extended_search(self):
+        post = {"type": "Feature", "properties": {"id": "post"},
+                "geometry": {"type": "Point", "coordinates": [0, 0.02]}}
+        network = build([route("crossing", [(-0.04, 0), (0.04, 0)])],
+                        countries=[country("A", -1, 1)], borders=[border()], posts=[post], tolerance=1000)
+        node = next(node for node in network["nodes"] if node["coordinate"] == (0, 0))
+        self.assertIsNone(node["border_post_id"])
+        self.assertEqual(network["report"]["country_transition_border_post_matches"], [])
+
+    def test_same_post_can_identify_two_distinct_junctions_without_merging_them(self):
+        post = {"type": "Feature", "properties": {"id": "post", "countries": "A-B"},
+                "geometry": {"type": "Point", "coordinates": [0, 0.02]}}
+        points = [(-0.02, 0), (0.02, 0), (0.02, 0.04), (-0.02, 0.04)]
+        network = build([route("crossing twice", points)], countries=[country("A", -1, 0), country("B", 0, 1)],
+                        borders=[border()], posts=[post], tolerance=1000)
+        matches = [node for node in network["nodes"] if node["border_post_id"] == "post"]
+        self.assertEqual(len(matches), 2)
+        self.assertEqual(len({node["id"] for node in matches}), 2)
+        self.assertEqual({node["coordinate"] for node in matches}, {(0, 0), (0, 0.04)})
+        self.assertEqual(len(network["segments"]), 3)
+        self.assertEqual(len(network["report"]["country_transition_border_post_matches"]), 2)
+
+    def test_existing_network_can_be_matched_without_resegmenting(self):
+        countries = [country("A", -1, 0), country("B", 0, 1)]
+        network = build([route("crossing", [(-0.04, 0), (0.04, 0)])], countries=countries, borders=[border()], tolerance=1000)
+        post = {"type": "Feature", "properties": {"id": "post", "countries": "A-B"},
+                "geometry": {"type": "Point", "coordinates": [0, 0.02]}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with contextlib.redirect_stdout(io.StringIO()):
+                write_outputs(network, root / 'original.gpx')
+            posts, borders = root / 'posts.json', root / 'borders.json'
+            posts.write_text(json.dumps({'type': 'FeatureCollection', 'features': [post]}))
+            borders.write_text(json.dumps({'type': 'FeatureCollection', 'features': [border()]}))
+            output = root / 'matched.gpx'
+            command = [sys.executable, str(Path(__file__).with_name('match_network_border_posts.py')),
+                       '--input', str(root / 'original.json'), '--output', str(output),
+                       '--borders', str(borders), '--border-posts', str(posts)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            before = json.loads((root / 'original.json').read_text())
+            after = json.loads((root / 'matched.json').read_text())
+            self.assertEqual(after['segments'], before['segments'])
+            self.assertEqual(after['routes'], before['routes'])
+            self.assertEqual(next(node for node in after['nodes'] if node['coordinate'] == [0, 0])['border_post_id'], 'post')
+            self.assertEqual(after['report']['country_transition_post_sources']['network']['path'], str(root / 'original.json'))
+            again = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(again.returncode, 0)
+            self.assertIn('Output already exists', again.stderr)
+
     def test_separate_border_line_does_not_create_same_country_fragment(self):
         network = build([route("a", [(-0.01, 0), (0.01, 0)])],
                         countries=[country("A", -1, 0), country("B", 0, 1)], borders=[border(x=0.00005)])
@@ -266,6 +396,108 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(len(network["segments"]), 2)
         self.assertEqual(len(network["nodes"]), 4)
         self.assertTrue(all(s["mode"] == "ferry" and s["country"] is None for s in network["segments"]))
+
+    def test_land_crossing_ferry_interior_creates_no_junction(self):
+        for ferry in [[(-0.01, 0), (0.01, 0)], [(-0.01, 0), (0, 0), (0.01, 0)]]:
+            for land in [[(0, -0.01), (0, 0.01)], [(0, -0.01), (0, 0), (0, 0.01)]]:
+                with self.subTest(ferry=ferry, land=land):
+                    network = build([route("Ferry crossing", ferry), route("land", land)])
+                    self.assertEqual(len(network["segments"]), 2)
+                    self.assertEqual(len(network["nodes"]), 4)
+                    self.assertEqual(network["report"]["intersection_cut_events"], 0)
+                    self.assertEqual(network["report"]["inter_route_junctions"], 0)
+                    actual = next(s for s in network["segments"] if s["mode"] == "ferry")
+                    self.assertIn(actual["coordinates"], [ferry, list(reversed(ferry))])
+
+    def test_land_endpoint_on_ferry_interior_does_not_connect(self):
+        network = build([route("Ferry", [(-0.01, 0), (0.01, 0)]),
+                         route("land", [(0, 0), (0, 0.01)])])
+        self.assertEqual(len(network["segments"]), 2)
+        self.assertTrue(all(len(node["connections"]) == 1 for node in network["nodes"]))
+
+    def test_ferry_endpoint_on_land_interior_connects_without_splitting_ferry(self):
+        network = build([route("Ferry", [(0, 0), (0, 0.01)]),
+                         route("land", [(-0.01, 0), (0.01, 0)])])
+        self.assertEqual(sum(s["mode"] == "ferry" for s in network["segments"]), 1)
+        self.assertEqual(sum(s["mode"] == "land" for s in network["segments"]), 2)
+        node = next(n for n in network["nodes"] if n["coordinate"] == (0, 0))
+        self.assertEqual(len(node["connections"]), 3)
+
+    def test_nearby_matches_do_not_cut_ferry_interior_in_mixed_component(self):
+        ferry = [(0, 0), (0.005, 0)]
+        network = build([route("Ferry", ferry), route("land A", [(0, 0), (0, 0.005)]),
+                         route("land B", [(0.001, 0.0001), (0.001, -0.005)])], tolerance=150)
+        segment = next(s for s in network["segments"] if s["mode"] == "ferry")
+        self.assertIn(segment["coordinates"], [ferry, list(reversed(ferry))])
+        self.assertEqual(len(network["routes"][0]["parts"][0]["segments"]), 1)
+
+    def test_ferry_border_crossing_does_not_insert_a_point(self):
+        ferry = [(-0.01, 0), (0.01, 0)]
+        network = build([route("Ferry", ferry)], borders=[border(x=0)])
+        self.assertEqual(network["segments"][0]["coordinates"], ferry)
+        self.assertEqual(len(network["nodes"]), 2)
+
+    def test_shipping_and_ferry_crossings_remain_separate(self):
+        network = build([route("Shipping A", [(-0.02, 0), (0.02, 0)]),
+                         route("Ferry B", [(0, -0.02), (0, 0.02)]),
+                         route("shipping C", [(-0.01, -0.02), (-0.01, 0.02)])])
+        self.assertEqual(len(network["segments"]), 3)
+        self.assertEqual(len(network["nodes"]), 6)
+        self.assertEqual([r["mode"] for r in network["routes"]], ["shipping", "ferry", "shipping"])
+        self.assertEqual(network["report"]["intersection_cut_events"], 0)
+        self.assertEqual(network["report"]["shipping_routes"], 2)
+        for route_definition in network["routes"]:
+            self.assertEqual(len(route_definition["parts"][0]["segments"]), 1)
+
+    def test_shipping_land_crossings_do_not_create_intersections(self):
+        shipping = [(-0.01, 0), (0, 0), (0.01, 0)]
+        for land in [[(0, -0.01), (0, 0.01)], [(0, -0.01), (0, 0), (0, 0.01)], [(0, 0), (0, 0.01)]]:
+            with self.subTest(land=land):
+                network = build([route("Shipping Strait", shipping), route("land", land)])
+                self.assertEqual(len(network["segments"]), 2)
+                self.assertTrue(all(len(node["connections"]) == 1 for node in network["nodes"]))
+                segment = next(s for s in network["segments"] if s["mode"] == "shipping")
+                self.assertIn(segment["coordinates"], [shipping, list(reversed(shipping))])
+
+    def test_shipping_endpoint_connects_to_land_but_not_other_shipping_interior(self):
+        network = build([route("Shipping Strait", [(0, 0), (0, 0.01)]),
+                         route("land", [(-0.01, 0), (0.01, 0)])])
+        self.assertEqual(sum(s["mode"] == "shipping" for s in network["segments"]), 1)
+        self.assertEqual(sum(s["mode"] == "land" for s in network["segments"]), 2)
+        self.assertEqual(len(next(n for n in network["nodes"] if n["coordinate"] == (0, 0))["connections"]), 3)
+        network = build([route("Shipping A", [(-0.01, 0), (0.01, 0)]),
+                         route("Shipping B", [(0, 0), (0, 0.01)])])
+        self.assertEqual(len(network["segments"]), 2)
+        self.assertTrue(all(len(node["connections"]) == 1 for node in network["nodes"]))
+
+    def test_maritime_endpoints_connect_to_nearby_land_without_moving_track(self):
+        points = [(0, 0.0005), (0, 0.01)]
+        for name, mode in [("Ferry Strait", "ferry"), ("Shipping Strait", "shipping")]:
+            with self.subTest(mode=mode):
+                network = build([route(name, points), route("land", [(-0.01, 0), (0.01, 0)])], tolerance=100)
+                maritime = next(s for s in network["segments"] if s["mode"] == mode)
+                self.assertIn(maritime["coordinates"], [points, list(reversed(points))])
+                self.assertEqual(sum(s["mode"] == "land" for s in network["segments"]), 2)
+                self.assertEqual(max(len(node["connections"]) for node in network["nodes"]), 3)
+
+    def test_shipping_border_crossing_does_not_insert_a_point(self):
+        shipping = [(-0.01, 0), (0.01, 0)]
+        network = build([route("Shipping Strait", shipping)], borders=[border(x=0)])
+        self.assertEqual(network["segments"][0]["coordinates"], shipping)
+        self.assertEqual(network["segments"][0]["mode"], "shipping")
+        self.assertEqual(len(network["nodes"]), 2)
+
+    def test_land_cuts_on_coincident_geometry_do_not_change_maritime_track(self):
+        points = [(-0.01, 0), (0.01, 0)]
+        for name, mode in [("Ferry X", "ferry"), ("Shipping X", "shipping")]:
+            with self.subTest(mode=mode):
+                network = build([route(name, points), route("same land", points),
+                                 route("crossing land", [(0, -0.01), (0, 0.01)])],
+                                borders=[border(x=0.005)])
+                maritime = next(s for s in network["segments"] if s["mode"] == mode)
+                self.assertEqual(maritime["coordinates"], points)
+                self.assertEqual(len(network["routes"][0]["parts"][0]["segments"]), 1)
+                self.assertGreaterEqual(sum(s["mode"] == "land" for s in network["segments"]), 4)
 
     def test_gap_returning_to_same_country_does_not_split(self):
         hole = [[-0.1, -0.1], [-0.1, 0.1], [0.1, 0.1], [0.1, -0.1], [-0.1, -0.1]]
@@ -309,18 +541,17 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(len(network["routes"][0]["parts"]), 2)
         self.assertEqual(len(network["segments"]), 2)
 
-    def test_endpoint_within_one_km_is_extended_to_exact_border_post(self):
+    def test_endpoint_near_post_keeps_original_track_geometry(self):
         post = {"type": "Feature", "properties": {"id": "post"},
                 "geometry": {"type": "Point", "coordinates": [0.005, 0]}}
         source = [(-0.02, 0), (0, 0)]
         network = build([route("a", source)], posts=[post], tolerance=1000)
         segment = network["segments"][0]
-        self.assertEqual(segment["coordinates"][-1], (0.005, 0))
+        self.assertEqual(segment["coordinates"], source)
         self.assertEqual(segment["end_node"], "post")
-        begin, stop = segment["source_core_range"]
-        self.assertEqual(segment["coordinates"][begin:stop], source)
-        self.assertEqual(len(segment["endpoint_connections"]), 1)
-        self.assertLess(segment["endpoint_connections"][0]["length_m"], 1000)
+        self.assertEqual(segment["endpoint_connections"], [])
+        self.assertEqual(segment["source_core_range"], [0, len(source)])
+        self.assertEqual(network["report"]["border_post_endpoint_connections"], [])
 
     def test_endpoint_beyond_one_km_is_not_connected(self):
         post = {"type": "Feature", "properties": {"id": "post"},
@@ -330,7 +561,7 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(network["report"]["border_post_endpoint_connections"], [])
         self.assertEqual(network["report"]["matched_border_posts"], 0)
 
-    def test_coarse_crossing_uses_associated_post_within_one_km_of_track(self):
+    def test_coarse_border_crossing_moves_to_track_point_near_post(self):
         post = {"type": "Feature", "properties": {"id": "post"},
                 "geometry": {"type": "Point", "coordinates": [0, 0.002]}}
         coarse = border(x=0.02)
@@ -338,17 +569,15 @@ class SegmentRoutesTests(unittest.TestCase):
         network = build([route("a", [(-0.01, 0), (0.04, 0)])],
                         posts=[post], borders=[coarse], tolerance=1000)
         self.assertEqual(len(network["segments"]), 2)
-        node = next(n for n in network["nodes"] if n["id"] == "post")
-        self.assertEqual(node["coordinate"], (0, 0.002))
-        self.assertEqual(node["border_ids"], ["AB"])
-        for connection in node["connections"]:
-            segment = next(s for s in network["segments"] if s["id"] == connection["segment_id"])
-            p = segment["coordinates"][0 if connection["end"] == "start" else -1]
-            self.assertEqual(p, (0, 0.002))
-            self.assertNotIn((0.02, 0), segment["coordinates"])
+        node = next(n for n in network["nodes"] if n["border_post_id"] == "post")
+        endpoints = [p for s in network["segments"] for p in (s["coordinates"][0], s["coordinates"][-1])]
         relocation = network["report"]["border_post_crossing_relocations"][0]
-        self.assertLess(relocation["post_to_track_m"], 1000)
-        self.assertGreater(relocation["crossing_shift_m"], 1000)
+        self.assertEqual(endpoints.count(relocation["track_point"]), 2)
+        self.assertAlmostEqual(relocation["track_point"][0], 0, places=8)
+        self.assertNotIn((0.02, 0), endpoints)
+        self.assertEqual(node["coordinate"], (0, 0.002))
+        self.assertEqual(relocation["original_crossing"], (0.02, 0))
+        self.assertTrue(all(not s["endpoint_connections"] for s in network["segments"]))
 
     def test_post_outside_tolerance_does_not_relocate_border_crossing(self):
         post = {"type": "Feature", "properties": {"id": "post"},
@@ -371,7 +600,7 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(len(network["segments"]), 1)
         self.assertEqual(network["report"]["border_post_crossing_relocations"], [])
 
-    def test_reversed_duplicate_border_records_share_post_cut(self):
+    def test_reversed_duplicate_border_records_share_relocated_cut(self):
         post = {"type": "Feature", "properties": {"id": "post"},
                 "geometry": {"type": "Point", "coordinates": [0, 0.002]}}
         first, second = border("AB", 0.02), border("BA", 0.02, "B", "A")
@@ -379,9 +608,142 @@ class SegmentRoutesTests(unittest.TestCase):
         network = build([route("a", [(-0.01, 0), (0.04, 0)])],
                         posts=[post], borders=[first, second], tolerance=1000)
         self.assertEqual(len(network["segments"]), 2)
-        node = next(n for n in network["nodes"] if n["id"] == "post")
+        node = next(n for n in network["nodes"] if n["border_post_id"] == "post")
         self.assertEqual(node["border_ids"], ["AB", "BA"])
         self.assertEqual(len(node["connections"]), 2)
+
+    def test_crossing_post_must_be_within_ten_km_and_same_track_part(self):
+        post = {"type": "Feature", "properties": {"id": "post"},
+                "geometry": {"type": "Point", "coordinates": [0.1, 0]}}
+        network = build([route("a", [(-0.01, 0), (0.11, 0)])], borders=[border()], posts=[post], tolerance=1000)
+        self.assertEqual(network["report"]["border_post_crossing_relocations"], [])
+        self.assertTrue(any((0, 0) in s["coordinates"] for s in network["segments"]))
+        post["geometry"]["coordinates"] = [0.02, 0.02]
+        network = build([route("a", [(-0.01, 0), (0.03, 0)], [(0.01, 0.02), (0.03, 0.02)])],
+                        borders=[border()], posts=[post], tolerance=1000)
+        self.assertEqual(network["report"]["border_post_crossing_relocations"], [])
+
+    def test_crossing_moves_to_nearby_post_on_adjacent_source_edge(self):
+        post = {"type": "Feature", "properties": {"id": "post", "countries": "A-B"},
+                "geometry": {"type": "Point", "coordinates": [0.02, 0.002]}}
+        network = build([route("a", [(-0.01, 0), (0.01, 0), (0.03, 0)])],
+                        borders=[border()], posts=[post], tolerance=1000)
+        endpoints = [p for s in network["segments"] for p in (s["coordinates"][0], s["coordinates"][-1])]
+        target = network["report"]["border_post_crossing_relocations"][0]["track_point"]
+        self.assertEqual(endpoints.count(target), 2)
+        self.assertAlmostEqual(target[0], 0.02, places=8)
+        self.assertTrue(any(n["border_post_id"] == "post" for n in network["nodes"]))
+
+    def test_short_back_and_forth_between_posts_removes_splits_not_track(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.065), (-0.01, 0.065)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0.001, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.065))]
+        network = build([route("a", points)], countries=[country("A", -1, 0), country("B", 0, 1)],
+                        borders=[border()], posts=posts, tolerance=1000)
+        self.assertEqual(len(network["segments"]), 1)
+        self.assertEqual(len(network["routes"][0]["parts"][0]["segments"]), 1)
+        ignored = network["report"]["suppressed_short_border_oscillations"]
+        self.assertEqual(len(ignored), 1)
+        self.assertEqual(ignored[0]["countries"], ["A", "B"])
+        self.assertEqual((ignored[0]["first_border_post_id"], ignored[0]["second_border_post_id"]), ("post-1", "post-2"))
+        self.assertLess(ignored[0]["length_m"], 10000)
+        geometry = network["segments"][0]["coordinates"]
+        if network["routes"][0]["parts"][0]["segments"][0]["direction"] == "reverse":
+            geometry = list(reversed(geometry))
+        source_indices = [geometry.index(point) for point in points]
+        self.assertEqual(source_indices, sorted(source_indices))
+        self.assertEqual(network["segments"][0]["endpoint_connections"], [])
+
+    def test_short_crossings_without_two_matched_posts_remain_separate(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.02), (-0.01, 0.02)]
+        post = {"type": "Feature", "properties": {"id": "post-1"},
+                "geometry": {"type": "Point", "coordinates": [0, 0]}}
+        for posts in ([], [post]):
+            with self.subTest(posts=len(posts)):
+                network = build([route("a", points)], borders=[border()], posts=posts)
+                self.assertEqual(len(network["segments"]), 3)
+                self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
+
+    def test_unrelated_border_post_does_not_trigger_oscillation_suppression(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.02), (-0.01, 0.02)]
+        posts = [{"type": "Feature", "properties": {"id": "one", "countries": "A-B"},
+                  "geometry": {"type": "Point", "coordinates": [0, 0]}},
+                 {"type": "Feature", "properties": {"id": "two", "countries": "B-C"},
+                  "geometry": {"type": "Point", "coordinates": [0, 0.02]}}]
+        network = build([route("a", points)], borders=[border()], posts=posts)
+        self.assertEqual(len(network["segments"]), 3)
+        self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
+
+    def test_oscillation_threshold_uses_track_length_strictly_below_10_km(self):
+        def path_distance(lat):
+            return metres((0, 0), (0.01, 0)) + metres((0.01, 0), (0.01, lat)) + metres((0.01, lat), (0, lat))
+        for target, expected_segments in ((9999, 1), (10001, 3)):
+            low, high = 0.0, 0.1
+            for _ in range(50):
+                middle = (low + high) / 2
+                if path_distance(middle) < target:
+                    low = middle
+                else:
+                    high = middle
+            lat = (low + high) / 2
+            points = [(-0.01, 0), (0.01, 0), (0.01, lat), (-0.01, lat)]
+            posts = [{"type": "Feature", "properties": {"id": post_id},
+                      "geometry": {"type": "Point", "coordinates": [0, y]}}
+                     for post_id, y in (("post-1", 0), ("post-2", lat))]
+            with self.subTest(target=target):
+                network = build([route("a", points)], borders=[border()], posts=posts, tolerance=0.01)
+                self.assertEqual(len(network["segments"]), expected_segments)
+
+    def test_long_border_excursion_remains_separate_even_with_two_posts(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.075), (-0.01, 0.075)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.075))]
+        network = build([route("a", points)], borders=[border()], posts=posts)
+        self.assertEqual(len(network["segments"]), 3)
+        self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
+
+    def test_short_excursion_keeps_crossings_needed_by_another_route(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.02), (-0.01, 0.02)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.02))]
+        network = build([route("a", points), route("b", [(-0.002, -0.002), (0.002, 0.002)])],
+                        borders=[border()], posts=posts)
+        self.assertGreaterEqual(len(network["routes"][0]["parts"][0]["segments"]), 3)
+        self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
+        self.assertTrue(any(node["coordinate"] == (0, 0) and len(node["connections"]) >= 3 for node in network["nodes"]))
+
+    def test_short_excursion_preserves_junction_between_crossings(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.02), (-0.01, 0.02)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.02))]
+        network = build([route("a", points), route("b", [(0.005, 0.01), (0.015, 0.01)])],
+                        borders=[border()], posts=posts)
+        self.assertGreaterEqual(len(network["routes"][0]["parts"][0]["segments"]), 4)
+        self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
+        self.assertTrue(any(node["coordinate"] == (0.01, 0.01) and len(node["connections"]) >= 3 for node in network["nodes"]))
+
+    def test_reversed_border_records_suppress_the_same_short_excursion_once(self):
+        points = [(-0.01, 0), (0.01, 0), (0.01, 0.02), (-0.01, 0.02)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.02))]
+        borders = [border("AB", 0, "A", "B"), border("BA", 0, "B", "A")]
+        network = build([route("a", points)], borders=borders, posts=posts)
+        self.assertEqual(len(network["segments"]), 1)
+        self.assertEqual(len(network["report"]["suppressed_short_border_oscillations"]), 1)
+
+    def test_border_touch_and_single_crossing_are_not_suppressed(self):
+        points = [(-0.01, 0), (0, 0), (-0.01, 0.01), (0.01, 0.02)]
+        posts = [{"type": "Feature", "properties": {"id": post_id},
+                  "geometry": {"type": "Point", "coordinates": [0, lat]}}
+                 for post_id, lat in (("post-1", 0), ("post-2", 0.015))]
+        network = build([route("a", points)], borders=[border()], posts=posts)
+        self.assertEqual(len(network["segments"]), 3)
+        self.assertEqual(network["report"]["suppressed_short_border_oscillations"], [])
 
     def test_near_junction_cluster_chooses_center_covering_all_anchors(self):
         builder = NetworkBuilder([], [], [], [], tolerance=1000)

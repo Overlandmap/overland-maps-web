@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/sync-route-assets.js",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-route-assets.js",
     "build": "next build",
     "build:data": "npx ts-node --project scripts/tsconfig.json scripts/build-data.ts",
     "build:data:skip-validation": "npx ts-node --project scripts/tsconfig.json scripts/build-data.ts --skip-validation",

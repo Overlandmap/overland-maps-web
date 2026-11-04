@@ -19,6 +19,8 @@ import subprocess
 import tempfile
 
 from network_tile_enrichment import track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints
+from network_geohash import geohash
+from network_country_status import load_country_statuses, overlanding_status
 
 
 def sha256(path):
@@ -152,7 +154,7 @@ def projected_cells(coordinates, max_zoom):
     return floors, rounds
 
 
-def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None, track_lengths=None):
+def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None, track_lengths=None, country_statuses=None):
     countries = segment.get("countries", [])
     if not isinstance(countries, list) or not all(isinstance(c, str) and c for c in countries):
         raise ValueError(f"Invalid country list on segment {segment.get('id')}")
@@ -176,8 +178,9 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
         "start_node": segment["start_node"], "end_node": segment["end_node"],
         "representation": "point" if as_point else "line",
     }
-    if segment.get("is_open") is not None:
-        properties["is_open"] = segment["is_open"]
+    status = overlanding_status(countries, country_statuses or {})
+    if status is not None:
+        properties["overlanding"] = status
     if refs:
         if track_lengths is not None:
             properties["track_length_km"] = track_lengths[refs[0]["track_id"]]
@@ -199,7 +202,7 @@ def node_feature(node, posts, port_cities=None):
     if (len(coords) != 2 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in coords)
             or not -180 <= coords[0] <= 180 or not -85.05112878 <= coords[1] <= 85.05112878):
         raise ValueError(f"Invalid coordinate on node {node.get('id')}")
-    properties = {"id": node["id"]}
+    properties = {"id": node["id"], "geohash": node.get("geohash") or geohash(coords)}
     post_id = node.get("border_post_id")
     if post_id:
         post = posts[post_id]
@@ -223,25 +226,44 @@ def write_ndjson(path, features):
             handle.write("\n")
 
 
+def write_geometry_records(path, segments):
+    """Write separately addressable geometry records and their byte offsets."""
+    index = {}
+    digest = hashlib.sha256()
+    with Path(path).open("wb") as handle:
+        for segment in segments:
+            record = {"id": segment["id"], "legacy_id": segment.get("legacy_id"), "coordinates": segment["coordinates"]}
+            encoded = (json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n").encode("utf-8")
+            index[segment["id"]] = {"geometry_offset": handle.tell(), "geometry_length": len(encoded)}
+            handle.write(encoded)
+            digest.update(encoded)
+    return index, digest.hexdigest()
+
+
 def build_archive(network_path, country_path, posts_path, output_path, min_zoom=0, max_zoom=14, force=False,
-                  port_cache="port-city-cache.json", overpass_url="https://overpass-api.de/api/interpreter", geocoder="overpass"):
+                  port_cache="port-city-cache.json", overpass_url="https://overpass-api.de/api/interpreter", geocoder="overpass",
+                  country_status_path="public/data/countries.json"):
     network_path, country_path, posts_path, output_path = map(Path, (network_path, country_path, posts_path, output_path))
     if output_path.suffix.lower() != ".pmtiles":
         raise ValueError("Output filename must end in .pmtiles")
     if not 0 <= min_zoom <= max_zoom <= 22:
         raise ValueError("Zoom levels must satisfy 0 <= min <= max <= 22")
-    if output_path.resolve() in {network_path.resolve(), country_path.resolve(), posts_path.resolve()}:
+    input_paths = {network_path.resolve(), country_path.resolve(), posts_path.resolve(), Path(country_status_path).resolve()}
+    if output_path.resolve() in input_paths:
         raise ValueError("Output must differ from each input")
     report_path = Path(str(output_path) + ".report.json")
     index_path = Path(str(output_path) + ".tracks.json")
-    if any(path.resolve() in {network_path.resolve(), country_path.resolve(), posts_path.resolve()} for path in (report_path, index_path)):
+    graph_path = Path(str(output_path) + ".graph.json")
+    geometry_path = Path(str(output_path) + ".geometry")
+    if any(path.resolve() in input_paths for path in (report_path, index_path, graph_path, geometry_path)):
         raise ValueError("Output report must differ from each input")
-    if not force and (output_path.exists() or report_path.exists() or index_path.exists()):
+    if not force and (output_path.exists() or report_path.exists() or index_path.exists() or graph_path.exists() or geometry_path.exists()):
         raise FileExistsError(f"Output already exists: {output_path} or {report_path}; use --force to replace it")
     tippecanoe = shutil.which("tippecanoe")
     if not tippecanoe:
         raise RuntimeError("tippecanoe is required to create PMTiles; see scripts/README-network-pmtiles.md")
     network = load_network(network_path)
+    country_statuses = load_country_statuses(country_status_path)
     segments, nodes = network.get("segments"), network.get("nodes")
     if not isinstance(segments, list) or not segments or not isinstance(nodes, list) or not nodes:
         raise ValueError("Network JSON must contain non-empty segments and nodes lists")
@@ -292,10 +314,17 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         node_geojson = temp / "nodes.ndjson"
         archive = temp / "network.pmtiles"
         point_segments = []
+        routing_properties = {}
 
         def segment_features():
             for segment in segments:
-                feature = segment_feature(segment, max_zoom, references, ferry_countries, track_lengths)
+                feature = segment_feature(segment, max_zoom, references, ferry_countries, track_lengths, country_statuses)
+                properties = feature["properties"]
+                routing_properties[segment["id"]] = {
+                    "mode": properties["mode"],
+                    "countries": properties["countries"].split(",") if properties["countries"] else [],
+                    **({"overlanding": properties["overlanding"]} if "overlanding" in properties else {}),
+                }
                 if feature["geometry"]["type"] == "Point":
                     point_segments.append({"id": segment["id"], "length_m": segment["length_m"]})
                 yield feature
@@ -327,6 +356,7 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         report = {
             "input_network": {"path": str(network_path), "sha256": sha256(network_path)},
             "country_polygons": {"path": str(country_path), "sha256": sha256(country_path)},
+            "country_statuses": {"path": str(country_status_path), "sha256": sha256(country_status_path)},
             "border_posts": {"path": str(posts_path), "sha256": sha256(posts_path)},
             "original_network_country_source": network.get("report", {}).get("sources", {}).get("countries"),
             "classification": classification,
@@ -343,11 +373,30 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         index["archive_sha256"] = report["archive_sha256"]
         staged_index = temp / "tracks.json"
         staged_index.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        # One independently readable JSON record per segment. The graph's
+        # byte offsets allow clients to load only the two route-end geometries.
+        staged_geometry = temp / "geometry"
+        geometry_index, geometry_hash = write_geometry_records(staged_geometry, segments)
+        graph = {"version": 1, "archive_sha256": report["archive_sha256"], "geometry_sha256": geometry_hash,
+                 "border_post_nodes": {n["id"]: n["border_post_id"] for n in nodes if n.get("border_post_id")}, "segments": [
+            {**{"id": s["id"], "start_node": s["start_node"], "end_node": s["end_node"], "length_m": s["length_m"],
+                "start_coordinate": s["coordinates"][0], "end_coordinate": s["coordinates"][-1],
+                "name": references[s["id"]][0]["track_name"]},
+             **routing_properties[s["id"]],
+             **geometry_index[s["id"]],
+             **({"legacy_id": s["legacy_id"]} if s.get("legacy_id") else {})}
+            for s in segments]}
+        report["geometry_sha256"] = graph["geometry_sha256"]
+        report["geometry_bytes"] = staged_geometry.stat().st_size
+        staged_graph = temp / "graph.json"
+        staged_graph.write_text(json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         staged_report = temp / "report.json"
         staged_report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(staged_geometry, geometry_path)
         os.replace(archive, output_path)
         os.replace(staged_report, report_path)
         os.replace(staged_index, index_path)
+        os.replace(staged_graph, graph_path)
     print(f"Wrote {output_path}: {len(segments)} segments, {len(exported_nodes)} nodes, {report['linked_waypoints']} linked waypoints; "
           f"{len(point_segments)} sub-pixel segments represented as points", flush=True)
     return report
@@ -357,6 +406,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", default="combined-segmented.json", help="Segmented network JSON (not GPX)")
     parser.add_argument("--countries", default="countries-10m.geojson", help="Country polygons with ADM0_A3 IDs")
+    parser.add_argument("--country-statuses", default="public/data/countries.json", help="Country data containing numeric overlanding statuses")
     parser.add_argument("--border-posts", default="public/data/border-posts.geojson", help="Named border-post GeoJSON")
     parser.add_argument("--output", default="segments-nodes.pmtiles")
     parser.add_argument("--min-zoom", type=int, default=0)
@@ -368,7 +418,8 @@ def main():
     args = parser.parse_args()
     try:
         build_archive(args.input, args.countries, args.border_posts, args.output,
-                      args.min_zoom, args.max_zoom, args.force, args.port_cache, args.overpass_url, args.geocoder)
+                      args.min_zoom, args.max_zoom, args.force, args.port_cache, args.overpass_url, args.geocoder,
+                      args.country_statuses)
     except (ValueError, FileNotFoundError, FileExistsError, RuntimeError) as error:
         parser.exit(1, f"Error: {error}\n")
 

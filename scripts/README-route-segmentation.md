@@ -38,6 +38,33 @@ current full input explicitly:
 /tmp/overland-routes-venv/bin/python scripts/segment_routes.py --input tracks.GPX --output tracks-segmented.gpx --tolerance 1000
 ```
 
+To update border-post associations on an existing network without resegmenting
+its source tracks, write a separate set of review files:
+
+```sh
+/tmp/overland-routes-venv/bin/python scripts/match_network_border_posts.py --input combined-segmented.json --output combined-segmented-post-matched.gpx
+```
+
+Use the resulting `combined-segmented-post-matched.json` as the PMTiles input
+to publish those associations. Existing output files are protected unless
+`--force` is supplied.
+
+Nodes include a seven-character geohash of the node coordinate. Segment IDs
+join their endpoint-node geohashes in sorted order, so reversing a segment does
+not change its ID. Parallel segments with the same hashes receive a source-track
+suffix to keep them distinct. Interior geometry changes preserve these IDs as
+long as the endpoint hashes and parallel-segment source identities remain the
+same. Geohashes are grid cells: even a small endpoint move across a cell
+boundary can change an ID. Adding or removing parallel segments can also add or
+remove a suffix.
+
+Country overlanding statuses come from `public/data/countries.json`, or the
+file specified by `--country-statuses`. For multiple countries the lowest
+known value (most restrictive) is used; segments with no known country status
+omit the field. Old geometry-based IDs are retained as `legacy_id` for saved
+route migration when geometry and node connectivity are still known. Regenerate
+both the network and its PMTiles archive to use the new IDs.
+
 Pass several files after `--input` to build **one combined network**. Quote
 filenames containing spaces:
 
@@ -78,14 +105,21 @@ This writes a separate set of `route-segmented.*` files. The earlier
   splits.** Country polygons, holes and coastlines never create cuts or insert
   coordinates. Country labels are assigned after the segment geometry is
   finalized. The former `--country-gaps` option has been removed.
-- When a border line is coarse, an existing crossing can be relocated to the
-  nearest approach to one of that border's posts, provided the post is within
-  1 km of the same original track. The distance limit applies to **post to
-  track**, not to the coarse border vertex. The report records the original
-  crossing, the new track anchor, the post distance and the crossing shift.
-  Passing near a post without crossing a corresponding border does not create
-  a split. Reversed/duplicate country-pair border records share post
-  associations, avoiding two cuts for the same crossing.
+- For each track intersection with a database border line, search for a
+  compatible border post within **10 km** of the crossing. If the post is
+  **less than 1 km** from the same track part, replace the split point with
+  the closest point on that track to the post. Known incompatible country
+  pairs are excluded, and the nearest eligible post is preferred. The search
+  cannot move a split past another border crossing. Otherwise the original
+  crossing remains the split point. The track geometry is preserved, and the
+  report records the original and adjusted crossing coordinates and distances.
+- Suppress a pair of consecutive crossings when both are genuine crossings of
+  the same country pair, both match nearby border posts, and the source-track
+  distance between them is **less than 10 km**. Known post-country associations
+  must agree with the border pair. A crossing required by a route endpoint,
+  another route, or a junction is retained. The geometry between crossings is
+  kept in the adjoining segment; no track section is deleted. Suppressed
+  pairs and their post IDs and lengths are recorded in the report.
 - Coordinates use 12 decimal places to reconcile numerical intersection noise;
   this is separate from the 1 km matching tolerance.
 - Country IDs come from the required `ADM0_A3` field in
@@ -98,8 +132,7 @@ This writes a separate set of `route-segmented.*` files. The earlier
   tracks or override evidence from points inside a country.
 - Every segment records a `countries` list and `country_evidence`. A country
   appears in `countries` only when its sampled length is **at least 10% of the
-  full segment length**, including any sections outside all country polygons
-  and any added border-post connections. Exactly 10% is retained. Smaller
+  full segment length**, including any sections outside all country polygons. Exactly 10% is retained. Smaller
   country portions are listed in `ignored_countries` and remain visible in
   `country_evidence`; they do not affect the GPX name or country associations.
   This filter is applied after all splits and geometry adjustments and never
@@ -112,14 +145,27 @@ This writes a separate set of `route-segmented.*` files. The earlier
   above 10% remains `unassigned` even if it has smaller country samples.
   Overlapping polygons at a sample are resolved by smallest polygon area, then
   country ID, and recorded in the report.
-- An original name starting with `Ferry` (case insensitive) makes each of its
-  track parts one whole countryless ferry segment. Coastlines and crossings at
-  sea do not split ferries. Their endpoints can connect to land routes.
+- Original names starting with `Ferry` or `Shipping ` (case insensitive) make
+  each continuous track part one whole ferry or shipping segment. Their
+  interiors are excluded from route intersections, nearby-junction matching and
+  border-line cuts, including where a land track shares their geometry. Their
+  endpoints can still connect to land routes. Ferries remain countryless in
+  the segmented network; shipping segments retain sampled country labels.
 - The 1,000 metre WGS84 distance tolerance matches existing junctions and route
   endpoints to other routes, and matches existing output nodes to border posts. Nearby
   parallel geometry is **not deduplicated**. One closest point is selected for
   each connected group of nearby source edges. A border post does not create a
   node or a split by itself.
+- After country assignment, a node joining segments with disjoint country
+  lists can additionally match the closest compatible border post within
+  **3 km**. Posts with known incompatible country pairs are excluded; posts
+  without country-pair metadata remain eligible. This extended association
+  changes only the node's `border_post_id` and metadata: segment geometry,
+  segment IDs, node IDs, node coordinates and graph connections stay the same.
+  Distinct nodes may reference the same post without being merged. The report
+  lists added matches, their distances, and country transitions with no
+  compatible post in range. Same-country junctions and route endpoints retain
+  the usual 1 km matching behavior.
 - Explicit nearby junction matches and matches to the same border post are
   grouped around a representative coordinate. Unrelated nodes are not merged
   merely because they are close.
@@ -128,15 +174,12 @@ This writes a separate set of `route-segmented.*` files. The earlier
   grow indefinitely through chains of nearby points. A matched border post uses
   its existing database ID and database coordinate. Different border-post IDs
   remain distinct. Ambiguous matches are listed in the report.
-- Every segment end matched to a border post is extended to the **exact post
-  coordinate** with a short connection of at most 1 km. Original track points
-  remain in a contiguous source core. Connections at shared nodes appear on
-  both adjoining segments, so their endpoints physically coincide. All such
-  connections are recorded in the segment and report. Country sampling and
-  lengths include these connections. Node anchors retain the source locations
-  and the final post coordinate for audit. Nearby junctions without a border
-  post continue to share a node ID while retaining their own track geometry.
-- Segments follow each original track's order between border-line intersections
+- A node may retain a nearby border-post ID and its database coordinate, but
+  segment endpoints stay on their original tracks. Consequently, the node and
+  attached segment endpoints can be up to the matching tolerance apart. The
+  report and node anchors expose these associations; no geometry is added to
+  bridge the gap.
+- Segments follow each original track's order between border crossings
   and junctions with other routes. Every interior split is checked against
   those sources. Consecutive segments with the same assigned country at a
   border line are flagged for review of border/polygon alignment or a
@@ -154,16 +197,16 @@ This writes a separate set of `route-segmented.*` files. The earlier
 | `tracks-segmented.gpx` | Unique segments as GPX tracks; nodes as waypoints; complete topology and ordered original route definitions in extensions. |
 | `tracks-segmented.routes.csv` | Original route ID/name, source path and one-based source track index, zero-based track-part and sequence indices, segment ID and forward/reverse direction. |
 | `tracks-segmented.nodes.csv` | Node location, optional border-post ID, and one row for each attached segment and its `start` or `end`. Loops have both rows. |
-| `tracks-segmented.segments.csv` | Segment ID, country list and assignment status, land/ferry mode, endpoint node IDs, length and point count. |
+| `tracks-segmented.segments.csv` | Segment ID, country list and assignment status, land/ferry/shipping mode, endpoint node IDs, length and point count. |
 | `tracks-segmented.json` | The complete graph and route definitions, source-core ranges and endpoint connections, suitable for inspection and a later Firebase importer. |
-| `tracks-segmented.report.json` | Counts, ambiguities, crossing relocations, endpoint connections, validation results and SHA-256 hashes of all input files. |
+| `tracks-segmented.report.json` | Counts, ambiguities, suppressed short crossing pairs, validation results and SHA-256 hashes of all input files. |
 
 The generator verifies every original route against the exact ordered noded
-source-core edges, including traversal direction and repetition, allowing only
-the recorded post connections outside those cores. It verifies that matched
-segment ends equal their border-post coordinates exactly. It checks split
-provenance, node connections, and consistency of country labels with all
-sampled evidence. The country samples cover the full segment length, but the
+source edges, including traversal direction and repetition. It verifies that
+no border-post connector was added and that matched segment ends remain within
+the post-matching tolerance. It checks split provenance, node connections, and
+consistency of country labels with all sampled evidence. The country samples
+cover the full segment length, but the
 1 km sampling limit is not a proof of complete polygon containment; a narrow
 country visit between samples may be missed. Country assignment is deliberately
 independent from the borders used to split. The report explicitly identifies
@@ -201,14 +244,12 @@ extensions to retain the graph and original-route definitions.
   </extensions>
 </wpt>
 <trk>
-  <name>FRA | segment-...</name>
+  <name>FRA | u09tunq-u0dnu1m</name>
   <type>land</type>
   <extensions>
-    <om:segment id="segment-..." country="FRA"
+    <om:segment id="u09tunq-u0dnu1m" country="FRA" overlanding="3"
                 startNode="..." endNode="..." lengthM="..." mode="land"
                 countryStatus="assigned" sourceCoreStart="1" sourceCoreEnd="123">
-      <om:endpointConnection end="start" borderPostId="..." lengthM="..."
-                             sourceLon="..." sourceLat="..." />
       <om:country id="FRA" />
     </om:segment>
   </extensions>
@@ -219,8 +260,8 @@ extensions to retain the graph and original-route definitions.
     <om:route id="route-001" name="Original route name" sourceType="trk" mode="land"
               sourceFile="Asie1.GPX" sourceTrackIndex="1">
       <om:part index="0">
-        <om:segmentRef id="segment-..." direction="forward" />
-        <om:segmentRef id="segment-..." direction="reverse" />
+        <om:segmentRef id="u09tunq-u0dnu1m" direction="forward" />
+        <om:segmentRef id="u09tunq-u0dnu1m" direction="reverse" />
       </om:part>
     </om:route>
   </om:routeNetwork>
@@ -232,11 +273,12 @@ extensions to retain the graph and original-route definitions.
 `country=""` means the convenience single-country attribute is not populated;
 read the repeated `om:country` children for the full country list. A
 multi-country segment has one child per country and is fully labeled.
-`mode="ferry"` identifies named ferry connections. The JSON graph uses
-`format_version: 4` for recorded border-post connections and source-core ranges.
+`mode="ferry"` and `mode="shipping"` identify those named connections. The JSON graph uses
+`format_version: 4` for source-core ranges and endpoint-connection metadata;
+new runs leave endpoint connections empty.
 `sourceCoreStart`/`sourceCoreEnd` are zero-based indices in the segment's GPX
-points, with the end exclusive. Segment IDs depend on mode and source-core
-geometry before post connections, so changing country polygons does not change
+points, with the end exclusive. Segment IDs depend on endpoint node geohashes
+and, where needed, source-track provenance. Country polygons do not determine
 segment identity or split locations.
 `forward` follows the segment's recorded point order; `reverse` reverses that
 order and its start/end nodes. An isolated original point is represented by an

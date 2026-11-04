@@ -7,13 +7,19 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useLanguage } from '../contexts/LanguageContext'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
-import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels } from '../lib/i18n'
+import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels, getTranslatedOverlandingStatus } from '../lib/i18n'
 import { COLOR_SCHEMES } from '../lib/color-expressions'
 import LegendExplanationPopup from './LegendExplanationPopup'
 import ColorSchemeHelpPopup from './ColorSchemeHelpPopup'
 import AppStoreButtons from './AppStoreButtons'
-import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, routeStatus, firstTrackId, setHighlightedTrack, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
+import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
 import { getCountryByADM0A3 } from '../lib/data-loader'
+import { usePlanMap } from '../hooks/usePlanMap'
+import { usePlanWaypoints } from '../hooks/usePlanWaypoints'
+import type { PlannedRoute } from '../lib/route-planner'
+import type { WaypointEdit } from '../lib/waypoint-routing'
+import type { TrimmedRoute } from '../lib/route-geometry'
+import { planLabels } from '../lib/plan-i18n'
 import { getTranslatedCountryName } from '../lib/i18n'
 
 /**
@@ -85,6 +91,16 @@ type ColorScheme = 'overlanding' | 'carnet' | 'climate' | 'itineraries'
 
 interface SimpleMapContainerProps {
   className?: string
+  planMode?: boolean
+  planRoute?: PlannedRoute | null
+  planTrimmed?: TrimmedRoute | null
+  planGeometryError?: boolean
+  planHideRoute?: boolean
+  planSelectedSegments?: string[]
+  planReady?: boolean
+  onPlanEdit?: (edit: WaypointEdit, preview?: boolean) => boolean
+  onPlanRemoveWaypoint?: (id: string) => void
+  onPlanCancelPreview?: () => void
   onCountryClick?: (iso3: string, countryData: any, feature: any) => void
   onBorderClick?: (borderId: string, borderData: any, feature: any) => void
   onBorderPostClick?: (borderPostId: string, borderPostData: any, feature: any) => void
@@ -102,6 +118,16 @@ interface SimpleMapContainerProps {
 
 export default function SimpleMapContainer({
   className = "map-container",
+  planMode = false,
+  planRoute = null,
+  planTrimmed = null,
+  planGeometryError = false,
+  planHideRoute = false,
+  planSelectedSegments = [],
+  planReady = false,
+  onPlanEdit = () => false,
+  onPlanRemoveWaypoint = () => {},
+  onPlanCancelPreview = () => {},
   onCountryClick,
   onBorderClick,
   onBorderPostClick,
@@ -124,8 +150,11 @@ export default function SimpleMapContainer({
   const [showBorderPosts, setShowBorderPosts] = useState(true)
   const [showRoutes, setShowRoutes] = useState(true)
   const showRoutesRef = useRef(true)
-  showRoutesRef.current = showRoutes && colorScheme === 'overlanding'
+  showRoutesRef.current = (showRoutes || planMode) && colorScheme === 'overlanding'
+  const planModeRef = useRef(planMode)
+  planModeRef.current = planMode
   const selectedRouteRef = useRef<string | null>(null)
+  const selectedSegmentRef = useRef<string | null>(null)
   const selectedRouteLengthRef = useRef<number | null>(null)
   const languageRef = useRef(language)
   languageRef.current = language
@@ -162,6 +191,20 @@ export default function SimpleMapContainer({
   const initialColorsAppliedRef = useRef<boolean>(false)
   // Track if initial legend visibility has been set
   const initialLegendSetRef = useRef<boolean>(false)
+
+  // Restore the camera before the color-scheme effect captures it on exit.
+  const planCameraRef = useRef<{ center: [number, number]; zoom: number; bearing: number; pitch: number } | null>(null)
+  useEffect(() => {
+    if (!map.current || !isLoaded) return
+    if (planMode && !planCameraRef.current) {
+      const center = map.current.getCenter()
+      planCameraRef.current = { center: [center.lng, center.lat], zoom: map.current.getZoom(),
+        bearing: map.current.getBearing(), pitch: map.current.getPitch() }
+    } else if (!planMode && planCameraRef.current) {
+      map.current.jumpTo(planCameraRef.current)
+      planCameraRef.current = null
+    }
+  }, [planMode, isLoaded])
 
   // Handle legend group click to show explanation
   const handleLegendGroupClick = (category: 'overlanding' | 'carnet' | 'borders' | 'border_posts' | 'zones') => {
@@ -295,7 +338,9 @@ export default function SimpleMapContainer({
       selectedItineraryIdRef.current = null
       selectedRouteRef.current = null
       selectedRouteLengthRef.current = null
+      selectedSegmentRef.current = null
       setHighlightedTrack(map.current, null)
+      setHighlightedSegment(map.current, null)
       
       // Clear border highlights
       if (map.current.getLayer('border-highlight')) {
@@ -655,6 +700,9 @@ export default function SimpleMapContainer({
   // Handle map clicks
   const handleMapClick = useCallback((e: maplibregl.MapMouseEvent) => {
     if (!map.current) return
+    if (planModeRef.current) {
+      return
+    }
 
     const features = map.current.queryRenderedFeatures(e.point)
 
@@ -684,14 +732,18 @@ export default function SimpleMapContainer({
     // layer is rendered, so border-post and port waypoints remain hidden.
     const routeFeature = features.find(f => f.source === ROUTE_SOURCE && f.sourceLayer === 'segments')
     if (routeFeature) {
+      routePopupRef.current?.remove()
       const properties = routeFeature.properties || {}
+      const segmentId = typeof properties.id === 'string' ? properties.id : null
+      selectedSegmentRef.current = segmentId
+      setHighlightedSegment(map.current, segmentId)
       const popupLanguage = languageRef.current
       const labels = getRoutePopupLabels(popupLanguage)
       const content = document.createElement('div')
       const title = document.createElement('strong')
       title.textContent = String(properties.name || labels.unnamed)
       const status = document.createElement('div')
-      status.textContent = `${labels.status}: ${routeStatus(properties.is_open, popupLanguage)}`
+      status.textContent = `${getTranslatedLabel('overlanding_status', popupLanguage)}: ${getTranslatedOverlandingStatus(properties.overlanding ?? NaN, popupLanguage)}`
       content.append(title, status)
       const segmentLength = segmentLengthKm(properties)
       if (segmentLength !== null) {
@@ -765,9 +817,16 @@ export default function SimpleMapContainer({
         })
         content.append(button)
       }
-      routePopupRef.current?.remove()
-      routePopupRef.current = new maplibregl.Popup({ closeButton: true })
+      const popup = new maplibregl.Popup({ closeButton: true })
         .setLngLat(e.lngLat).setDOMContent(content).addTo(map.current)
+      routePopupRef.current = popup
+      popup.on('close', () => {
+        if (routePopupRef.current === popup) {
+          routePopupRef.current = null
+          selectedSegmentRef.current = null
+          if (map.current) setHighlightedSegment(map.current, null)
+        }
+      })
       return
     }
 
@@ -2151,13 +2210,25 @@ export default function SimpleMapContainer({
   }, [colorScheme, isLoaded, updateMapColors])
 
   useEffect(() => {
-    const visible = showRoutes && colorScheme === 'overlanding'
+    const visible = (showRoutes || planMode) && colorScheme === 'overlanding'
     if (!map.current) return
     for (const id of ROUTE_LAYER_IDS) {
       if (map.current.getLayer(id)) map.current.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     }
     if (!visible) routePopupRef.current?.remove()
-  }, [showRoutes, colorScheme, isLoaded])
+  }, [showRoutes, colorScheme, isLoaded, planMode])
+
+  usePlanMap(map, isLoaded, planMode,
+    planHideRoute ? [] : planGeometryError ? planRoute?.segmentIds || [] : planTrimmed?.fullSegmentIds || planRoute?.segmentIds.slice(1, -1) || [],
+    planSelectedSegments, planHideRoute ? undefined : planTrimmed?.features)
+  usePlanWaypoints(map, isLoaded, planMode, planReady, {
+    route: planRoute, onEdit: onPlanEdit, onRemove: onPlanRemoveWaypoint,
+    onCancel: onPlanCancelPreview, waypointLabel: planLabels(language).waypoint
+  })
+  useEffect(() => {
+    if (planMode) routePopupRef.current?.remove()
+  }, [planMode])
+
   // Set initial legend visibility based on screen size (only if no saved preference)
   useEffect(() => {
     if (initialLegendSetRef.current) return
@@ -2228,7 +2299,7 @@ export default function SimpleMapContainer({
       const routeMap = map.current
       const installRoutes = () => {
         const routeUrl = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
-        addRouteLayers(routeMap, routeUrl, showRoutesRef.current, selectedRouteRef.current)
+        addRouteLayers(routeMap, routeUrl, showRoutesRef.current, selectedRouteRef.current, selectedSegmentRef.current)
         // Other map overlays may be installed after style.load.
         routeMap.once('idle', () => orderRouteLayers(routeMap))
       }
@@ -2934,7 +3005,7 @@ export default function SimpleMapContainer({
       {showLegend && (
         <div className="absolute top-20 left-16 bg-white bg-opacity-95 rounded-lg shadow-lg z-10 max-w-sm">
           <div className="p-3">
-          {colorScheme === 'overlanding' && (
+          {colorScheme === 'overlanding' && !planMode && (
             <label className="flex items-center gap-2 mb-3 text-sm text-gray-800 cursor-pointer">
               <input type="checkbox" checked={showRoutes} onChange={event => setShowRoutes(event.target.checked)} />
               <span>Show routes</span>
@@ -2954,7 +3025,8 @@ export default function SimpleMapContainer({
               </button>
               <button
                 onClick={() => setColorScheme('carnet')}
-                className={`px-3 py-1 text-xs rounded transition-colors ${colorScheme === 'carnet'
+                disabled={planMode}
+                className={`px-3 py-1 text-xs rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${colorScheme === 'carnet'
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}
@@ -2963,7 +3035,8 @@ export default function SimpleMapContainer({
               </button>
               <button
                 onClick={() => setColorScheme('climate')}
-                className={`px-3 py-1 text-xs rounded transition-colors ${colorScheme === 'climate'
+                disabled={planMode}
+                className={`px-3 py-1 text-xs rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${colorScheme === 'climate'
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}
@@ -2972,7 +3045,8 @@ export default function SimpleMapContainer({
               </button>
               <button
                 onClick={() => setColorScheme('itineraries')}
-                className={`px-3 py-1 text-xs rounded transition-colors ${colorScheme === 'itineraries'
+                disabled={planMode}
+                className={`px-3 py-1 text-xs rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${colorScheme === 'itineraries'
                   ? 'bg-blue-600 text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}

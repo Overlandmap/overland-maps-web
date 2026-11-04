@@ -20,10 +20,29 @@ brew install tippecanoe
 
 The defaults read `combined-segmented.json`, `countries-10m.geojson` and
 `public/data/border-posts.geojson`, and write `segments-nodes.pmtiles` plus
-`segments-nodes.pmtiles.report.json`, and `segments-nodes.pmtiles.tracks.json`.
+`segments-nodes.pmtiles.report.json`, `segments-nodes.pmtiles.tracks.json`,
+`segments-nodes.pmtiles.graph.json` and `segments-nodes.pmtiles.geometry`.
 The track index contains the full source-coordinate bounds and integer-kilometre
-length used to zoom to and describe each track on the map. Deploy the matching index alongside its archive. Override
+length used to zoom to and describe each track on the map. Deploy the matching
+index, routing graph and geometry file alongside their archive. The graph stores
+byte offsets for individual segment geometries, so the planner can load only
+the first and last segment. A server can use HTTP byte ranges; a full-file
+response also works. Set `NEXT_PUBLIC_ROUTES_GEOMETRY_URL` if this companion is
+hosted separately. If the output is `routes.pmtiles` in the project root,
+`npm run dev` and `npm run build` synchronize the matching assets to `public/`
+automatically. Override
 paths and zoom levels as needed:
+
+The routing graph also carries each segment's name, `start_coordinate` and
+`end_coordinate` (longitude, latitude). Plan mode uses these coordinates to
+place flags on older saved routes and to relocate flags when trimming an end.
+It also carries `mode`, `countries` and the numeric `overlanding` status from
+the exported segment properties. The plan panel uses the country codes to
+display localized country badges and combine consecutive land segments in the
+same country; ferry and shipping tiles remain separate.
+Its `border_post_nodes` mapping links graph-node IDs to border-post IDs. This
+also supports nearby post associations where the node retains its original ID
+and coordinates; older graphs with post IDs as node IDs remain supported.
 
 ```sh
 /tmp/overland-routes-venv/bin/python scripts/create_network_pmtiles.py \
@@ -50,6 +69,7 @@ country data and border-post data are never overwritten.
 | `countries` | Comma-separated qualifying codes for land, or the two ferry endpoint codes in first-track order (including duplicates). |
 | `country_count` | Number of qualifying country codes. |
 | `country_1`, `country_2`, … | Individual qualifying country codes, useful for filters on multi-country segments. |
+| `overlanding` | Numeric country status: 0 forbidden, 1 dangerous, 2 restricted, 3 open. For multiple countries, the most restrictive known value; omitted when none is known. |
 | `mode` | `land`, `ferry`, or `shipping`. A first track name starting with `Shipping ` sets `shipping` (case insensitive). |
 | `representation` | `line` normally; `point` for a segment too small to represent as a line at the maximum zoom. |
 | `length_m` | Segment length in metres, including any connections to border posts. |
@@ -70,12 +90,16 @@ an older network JSON generated with 50m polygons can be exported with the new
 are not changed; rerun the segmentation script separately if those files
 should also carry the new country labels. The report records the hashes of the
 network, polygons and border-post files and how many country lists changed.
+Status values come from `public/data/countries.json`; use `--country-statuses`
+to select another country data file. The status is recalculated with the country
+labels for each export. Border-post `is_open` remains a node property only.
 
 ### `nodes` — Point
 
 | Property | Meaning |
 | --- | --- |
 | `id` | Node ID from the input network. |
+| `geohash` | Seven-character geohash of the node coordinate. |
 | `type` | `border_post` or `port`. Other nodes are omitted. |
 | `border_post` | Linked border-post document ID, for border posts. |
 | `name` | Border-post name or nearest OpenStreetMap city name for a port. |

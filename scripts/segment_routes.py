@@ -16,6 +16,8 @@ import math
 from pathlib import Path
 import time
 import xml.etree.ElementTree as ET
+from network_geohash import geohash
+from network_country_status import load_country_statuses, overlanding_status
 
 # Shapely 1.x also lacks the vectorized operations and STRtree query behavior
 # used below, so substituting only make_valid would not make it compatible.
@@ -57,6 +59,10 @@ GPX = "http://www.topografix.com/GPX/1/1"
 OM = "https://overland-maps.org/xmlns/route-network/1"
 GEOD = Geod(ellps="WGS84")
 COUNTRY_MIN_FRACTION = 0.10
+BORDER_OSCILLATION_LIMIT_M = 10000
+COUNTRY_TRANSITION_POST_TOLERANCE_M = 3000
+BORDER_POST_CROSSING_RADIUS_M = 10000
+BORDER_POST_TRACK_DISTANCE_M = 1000
 ET.register_namespace("", GPX)
 ET.register_namespace("om", OM)
 
@@ -197,6 +203,8 @@ class NetworkBuilder:
         self.routes = routes
         self.tolerance = tolerance
         self.ferry_ids = {r["id"] for r in routes if r["name"].lstrip().casefold().startswith("ferry")}
+        self.shipping_ids = {r["id"] for r in routes if r["name"].lstrip().casefold().startswith("shipping ")}
+        self.non_intersecting_ids = self.ferry_ids | self.shipping_ids
         self.countries = []
         for feature in country_features:
             code = feature.get("properties", {}).get("ADM0_A3")
@@ -207,9 +215,16 @@ class NetworkBuilder:
         self.countries.sort(key=lambda item: (item[1].area, item[0]))
         self.country_tree = STRtree([g for _, g in self.countries])
         self.border_features = border_features
+        self.border_country_pairs = {}
+        for feature in border_features:
+            properties = feature.get("properties", {})
+            first, second = properties.get("country1"), properties.get("country2")
+            if isinstance(first, str) and isinstance(second, str) and first and second and first != second:
+                self.border_country_pairs[str(properties["id"])] = frozenset((first, second))
         self.posts = {str(f["properties"]["id"]): {
             "id": str(f["properties"]["id"]), "name": f["properties"].get("name", ""),
             "coordinate": coordinate(f["geometry"]["coordinates"]),
+            "countries": f["properties"].get("countries"),
         } for f in post_features if f.get("geometry", {}).get("type") == "Point"}
         self.border_posts = {str(f["properties"]["id"]):
                              set(f["properties"].get("border_posts") or ()) & self.posts.keys()
@@ -226,28 +241,48 @@ class NetworkBuilder:
         for feature in border_features:
             p = feature["properties"]
             self.border_posts[str(p["id"])].update(posts_by_pair[frozenset((p.get("country1"), p.get("country2")))])
+        self.post_ids = sorted(self.posts)
+        self.post_tree = STRtree([Point(self.posts[post_id]["coordinate"]) for post_id in self.post_ids])
         self.post_borders = defaultdict(set)
         for bid, ids in self.border_posts.items():
             for post_id in ids:
                 self.post_borders[post_id].add(bid)
+        self.post_country_pairs = defaultdict(set)
+        for post_id, post in self.posts.items():
+            countries = post.get("countries")
+            if isinstance(countries, str):
+                codes = [code.strip() for code in countries.split("-") if code.strip()]
+                if len(codes) == 2 and codes[0] != codes[1]:
+                    self.post_country_pairs[post_id].add(frozenset(codes))
+            for border_id in self.post_borders[post_id]:
+                pair = self.border_country_pairs.get(border_id)
+                if pair:
+                    self.post_country_pairs[post_id].add(pair)
         self.edges = []
         self.edge_lookup = {}
         self.owners = []
+        self.edge_parts = []
         self.incident = defaultdict(set)
         self.cuts = defaultdict(dict)
         self.events = defaultdict(set)
         self.post_matches = defaultdict(set)
+        self.crossing_lines = defaultdict(list)
+        self.relocated_crossing_posts = defaultdict(set)
+        self.relocated_genuine_crossings = set()
         self.near_pairs = set()
         self.forced = set()
-        self.report = {"tolerance_m": tolerance, "split_method": "database_border_lines_and_inter_route_junctions",
+        self.report = {"tolerance_m": tolerance, "split_method": "border_crossings_adjusted_to_nearby_posts_and_inter_route_junctions",
+                       "border_post_crossing_radius_m": BORDER_POST_CROSSING_RADIUS_M,
+                       "border_post_track_distance_m": BORDER_POST_TRACK_DISTANCE_M,
                        "country_sampling_max_step_m": 1000, "country_min_segment_fraction": COUNTRY_MIN_FRACTION,
                        "warnings": []}
 
     def index_source(self):
         original_edges = 0
         for route in self.routes:
+            edge_mode = "ferry" if route["id"] in self.ferry_ids else "shipping" if route["id"] in self.shipping_ids else "land"
             route["edge_paths"] = []
-            for path in route["paths"]:
+            for part_index, path in enumerate(route["paths"]):
                 self.forced.update(path[:1] + path[-1:])
                 ordered = []
                 for a, b in zip(path, path[1:]):
@@ -255,22 +290,30 @@ class NetworkBuilder:
                         continue
                     original_edges += 1
                     key = edge_key(a, b)
-                    if key not in self.edge_lookup:
+                    # Maritime geometry must not share cuts with a coincident
+                    # land edge (or with the other transport mode).
+                    lookup_key = (edge_mode, key)
+                    if lookup_key not in self.edge_lookup:
                         eid = len(self.edges)
-                        self.edge_lookup[key] = eid
+                        self.edge_lookup[lookup_key] = eid
                         self.edges.append(key)
                         self.owners.append(set())
+                        self.edge_parts.append(set())
                         self.incident[a].add(eid)
                         self.incident[b].add(eid)
-                    eid = self.edge_lookup[key]
+                    eid = self.edge_lookup[lookup_key]
                     self.owners[eid].add(route["id"])
+                    self.edge_parts[eid].add((route["id"], part_index))
                     direction = 1 if key[0] == a else -1
                     ordered.append((eid, direction))
                 route["edge_paths"].append(ordered)
         if not self.edges:
             raise ValueError("The GPX has no nonzero track edges")
         self.lines = np.array([LineString(edge) for edge in self.edges], dtype=object)
-        self.tree = STRtree(self.lines)
+        self.land_edge_ids = np.array([i for i, owners in enumerate(self.owners)
+                                       if owners - self.non_intersecting_ids], dtype=np.intp)
+        self.land_lines = self.lines[self.land_edge_ids]
+        self.land_tree = STRtree(self.land_lines)
         self.report.update(original_routes=len(self.routes),
                            original_points=sum(len(p) for r in self.routes for p in r["paths"]),
                            original_nonzero_edges=original_edges,
@@ -294,16 +337,16 @@ class NetworkBuilder:
 
     def node_intersections(self):
         count = 0
-        for start in range(0, len(self.lines), 20000):
-            local, other = self.tree.query(self.lines[start:start + 20000], predicate="intersects")
+        for start in range(0, len(self.land_lines), 20000):
+            local, other = self.land_tree.query(self.land_lines[start:start + 20000], predicate="intersects")
             first = local + start
             mask = first < other
-            first, other = first[mask], other[mask]
+            first, other = self.land_edge_ids[first[mask]], self.land_edge_ids[other[mask]]
             # A track crossing or retracing itself must remain one ordered path.
-            # Ferry interiors are connections, not junctions at sea.
-            mask = np.array([bool(self.owners[i] - self.ferry_ids)
-                             and bool(self.owners[j] - self.ferry_ids)
-                             and len((self.owners[i] | self.owners[j]) - self.ferry_ids) > 1
+            # Only land routes participate in interior intersections.
+            mask = np.array([bool(self.owners[i] - self.non_intersecting_ids)
+                             and bool(self.owners[j] - self.non_intersecting_ids)
+                             and len((self.owners[i] | self.owners[j]) - self.non_intersecting_ids) > 1
                              for i, j in zip(first, other)], dtype=bool)
             first, other = first[mask], other[mask]
             intersections = shapely.intersection(self.lines[first], self.lines[other])
@@ -331,61 +374,98 @@ class NetworkBuilder:
         tree = STRtree([LineString(key) for key in keys])
         crossed = set()
         crossings = set()
-        for start in range(0, len(self.lines), 20000):
-            local, other = tree.query(self.lines[start:start + 20000], predicate="intersects")
-            first = local + start
+        for start in range(0, len(self.land_lines), 20000):
+            local, other = tree.query(self.land_lines[start:start + 20000], predicate="intersects")
+            first = self.land_edge_ids[local + start]
             intersections = shapely.intersection(self.lines[first], tree.geometries[other])
             for eid, boundary_id, geometry in zip(first, other, intersections):
                 for p in intersection_points(geometry):
                     for tag in boundaries[keys[boundary_id]]:
                         border_id = tag.split(":", 1)[1]
-                        crossings.add((int(eid), p, border_id))
+                        crossings.add((int(eid), p, border_id, keys[boundary_id]))
                         crossed.add(border_id)
-        # A coarse border line can be kilometres from its own border post.
-        # Associate crossings by border id, while applying the tolerance to
-        # post-to-track distance. Move an existing crossing, never create an
-        # arbitrary extra crossing just because a track passes near a post.
-        nearest = {}
+        crossing_posts = {point: self.nearby_post_ids(point, BORDER_POST_CROSSING_RADIUS_M)
+                          for _, point, _, _ in crossings}
+        post_edges = {post_id: [int(self.land_edge_ids[local]) for local in
+                                self.land_tree.query(near_box(self.posts[post_id]["coordinate"], BORDER_POST_TRACK_DISTANCE_M))]
+                      for post_id in set().union(*crossing_posts.values())} if crossing_posts else {}
+        relevant_edges = {edge for edge, _, _, _ in crossings}
+        relevant_edges.update(edge for edges in post_edges.values() for edge in edges)
+        edge_occurrences = defaultdict(list)
+        part_crossings = defaultdict(list)
+        for route in self.routes:
+            for part_index, ordered in enumerate(route["edge_paths"]):
+                part = (route["id"], part_index)
+                for index, (edge, direction) in enumerate(ordered):
+                    if edge in relevant_edges:
+                        edge_occurrences[(part, edge)].append((index, direction))
+
+        def positions(part, edge, point):
+            a, b = self.edges[edge]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy)))
+            return [index + (t if direction == 1 else 1 - t)
+                    for index, direction in edge_occurrences[(part, edge)]]
+
+        for edge, point, _, _ in crossings:
+            for part in self.edge_parts[edge]:
+                part_crossings[part].extend((position, point) for position in positions(part, edge, point))
+
+        def stays_between_crossings(edge, point, candidate, projected):
+            for part in self.edge_parts[edge]:
+                starts = positions(part, edge, point)
+                ends = positions(part, candidate, projected)
+                if not any(not any(min(start, end) - 1e-9 <= other <= max(start, end) + 1e-9
+                                   and other_point != point
+                                   for other, other_point in part_crossings[part])
+                           for start in starts for end in ends):
+                    return False
+            return True
+
         relocations = []
-        for eid, p, border_id in sorted(crossings):
-            options = []
-            for post_id in sorted(self.border_posts[border_id]):
-                post = self.posts[post_id]["coordinate"]
-                for owner in sorted(self.owners[eid]):
-                    key = (post_id, owner)
-                    if key not in nearest:
-                        candidates = []
-                        for target in self.tree.query(near_box(post, self.tolerance)):
-                            if owner not in self.owners[target]:
-                                continue
-                            distance, _, q = nearest_fraction(post, *self.edges[target])
-                            if distance <= self.tolerance + 1e-6:
-                                candidates.append((distance, int(target), q))
-                        nearest[key] = min(candidates) if candidates else None
-                    match = nearest[key]
-                    if match:
-                        distance, target, q = match
-                        options.append((metres(p, q), distance, post_id, target, q))
-            if options:
-                shift, distance, post_id, target, q = min(options)
-                q = self.add_cut(target, q, "border:" + border_id)
-                self.post_matches[q].add(post_id)
-                self.events[q].add("border_post")
-                relocations.append({"border_id": border_id, "border_post_id": post_id,
-                                    "post_association": "border_record" if post_id in self.explicit_border_posts[border_id] else "same_country_pair",
-                                    "original_crossing": p, "track_anchor": q,
-                                    "post_to_track_m": round(distance, 3),
-                                    "crossing_shift_m": round(shift, 3)})
-            else:
-                self.add_cut(eid, p, "border:" + border_id)
+        for eid, p, border_id, line in sorted(crossings):
+            pair = self.border_country_pairs.get(border_id)
+            target_eid, target = eid, p
+            selected_post = None
+            for post_id in crossing_posts[p]:
+                post_pairs = self.post_country_pairs[post_id]
+                if pair and post_pairs and pair not in post_pairs:
+                    continue
+                post_point = self.posts[post_id]["coordinate"]
+                candidates = []
+                for candidate in post_edges[post_id]:
+                    if not self.edge_parts[eid].issubset(self.edge_parts[candidate]):
+                        continue
+                    distance, _, point = nearest_fraction(post_point, *self.edges[candidate])
+                    if distance < BORDER_POST_TRACK_DISTANCE_M and stays_between_crossings(eid, p, candidate, point):
+                        candidates.append((distance, candidate, point))
+                if candidates:
+                    distance, target_eid, target = min(candidates)
+                    selected_post = post_id
+                    relocations.append({"border_id": border_id, "border_post_id": post_id,
+                                        "original_crossing": p, "track_point": target,
+                                        "post_crossing_distance_m": round(metres(p, post_point), 3),
+                                        "post_track_distance_m": round(distance, 3)})
+                    if pair:
+                        a, b = line
+                        dx, dy = b[0] - a[0], b[1] - a[1]
+                        sides = [dx * (v[1] - a[1]) - dy * (v[0] - a[0]) for v in self.edges[eid]]
+                        if sides[0] * sides[1] < 0:
+                            self.relocated_genuine_crossings.add((target, pair))
+                    break
+            anchor = self.add_cut(target_eid, target, "border:" + border_id)
+            if selected_post:
+                self.relocated_crossing_posts[anchor].add(selected_post)
+            if pair is not None:
+                self.crossing_lines[(anchor, pair)].append(line)
         self.report["border_post_crossing_relocations"] = relocations
         self.report["intersected_border_ids"] = sorted(crossed)
-        log(f"Intersected {len(crossed)} database border lines; country polygons do not create cuts")
-        log(f"Matched {len(relocations)} border crossing events to posts within {self.tolerance:g} m of the track")
+        log(f"Intersected {len(crossed)} database border lines; adjusted {len(relocations)} crossings to nearby posts")
 
     def closest_components(self, p):
         nearby = {}
-        for eid in self.tree.query(near_box(p, self.tolerance)):
+        for index in self.land_tree.query(near_box(p, self.tolerance)):
+            eid = self.land_edge_ids[index]
             distance, t, q = nearest_fraction(p, *self.edges[eid])
             if distance <= self.tolerance + 1e-6:
                 nearby[int(eid)] = (distance, t, q)
@@ -405,8 +485,12 @@ class NetworkBuilder:
             yield eid, nearby[eid], component
 
     def match_near_junctions(self):
-        seeds = {p for p, edges in self.incident.items()
-                 if len(edges) != 2 and len(set().union(*(self.owners[e] for e in edges))) > 1} | self.forced
+        seeds = set(self.forced)
+        for p, edges in self.incident.items():
+            land_edges = [e for e in edges if self.owners[e] - self.non_intersecting_ids]
+            land_owners = set().union(*(self.owners[e] - self.non_intersecting_ids for e in land_edges))
+            if len(land_edges) != 2 and len(land_owners) > 1:
+                seeds.add(p)
         seeds.update(p for p, tags in self.events.items() if "intersection" in tags)
         # New cuts become structural vertices. Route ownership prevents a bend
         # or hairpin in a single route from being treated as a nearby junction.
@@ -423,9 +507,14 @@ class NetworkBuilder:
             for eid, (_, _, q), component in self.closest_components(p):
                 if any(p in self.edges[e] for e in component):
                     continue
-                if not any((self.owners[e] - self.ferry_ids) - owners for e in component):
+                if not any((self.owners[e] - self.non_intersecting_ids) - owners for e in component):
                     continue
                 if q == p:
+                    # A ferry or shipping endpoint can land exactly inside a
+                    # land edge. Split that land edge to connect the endpoint.
+                    if p not in self.edges[eid] and p not in self.cuts[eid]:
+                        self.add_cut(eid, p, "near_junction")
+                        matches += 1
                     continue
                 q = self.add_cut(eid, q, "near_junction")
                 self.events[p].add("near_junction")
@@ -434,18 +523,26 @@ class NetworkBuilder:
         self.report["near_junction_matches"] = matches
         log(f"Matched {matches} nearby junctions within {self.tolerance:g} m")
 
+    def nearby_post_ids(self, p, radius=None):
+        """Return posts close to a track vertex without changing that vertex."""
+        radius = self.tolerance if radius is None else radius
+        matches = []
+        for index in self.post_tree.query(near_box(p, radius)):
+            post_id = self.post_ids[int(index)]
+            distance = metres(p, self.posts[post_id]["coordinate"])
+            if distance <= radius + 1e-6:
+                matches.append((distance, post_id))
+        return [post_id for _, post_id in sorted(matches)]
+
     def match_posts(self):
         # Only name existing nodes. A nearby post is never a reason to split.
-        ids = sorted(self.posts)
-        tree = STRtree([Point(self.posts[i]["coordinate"]) for i in ids])
         for p in sorted(self.vertices):
-            for i in tree.query(near_box(p, self.tolerance)):
-                post_id = ids[i]
-                if metres(p, self.posts[post_id]["coordinate"]) <= self.tolerance + 1e-6:
-                    self.post_matches[p].add(post_id)
-                    self.events[p].add("border_post")
+            selected_posts = self.relocated_crossing_posts.get(p)
+            for post_id in sorted(selected_posts) if selected_posts else self.nearby_post_ids(p):
+                self.post_matches[p].add(post_id)
+                self.events[p].add("border_post")
         self.report["matched_border_posts"] = len(set().union(*self.post_matches.values())) if self.post_matches else 0
-        log(f"Matched {self.report['matched_border_posts']} existing border posts")
+        log(f"Matched {self.report['matched_border_posts']} existing border posts without moving track geometry")
 
     def make_atoms(self):
         self.atoms, self.atom_lookup, self.edge_atoms = [], {}, []
@@ -492,6 +589,101 @@ class NetworkBuilder:
     def is_border_point(self, p):
         return any(tag.startswith("border:") for tag in self.events[p])
 
+    def suppress_short_border_oscillations(self):
+        """Remove paired short same-border cuts, retaining every source edge.
+
+        A cut is retained if any track needs it independently or if it is a
+        route endpoint or junction. Country pairs come from the border records;
+        country polygons never determine where a route is split.
+        """
+        occurrences = defaultdict(int)
+        matched = defaultdict(int)
+        candidates = []
+        protected = set()
+        nearby_posts = {}
+        for route in self.routes:
+            if route["id"] in self.non_intersecting_ids:
+                continue
+            for part_index, ordered in enumerate(route["atomic_paths"]):
+                points = self.path_points(ordered)
+                crossing_events = []
+                for index, point in enumerate(points):
+                    tags = [tag[7:] for tag in self.events.get(point, ()) if tag.startswith("border:")]
+                    pairs = {self.border_country_pairs.get(tag) for tag in tags}
+                    if not pairs:
+                        continue
+                    for pair in pairs:
+                        if pair is not None:
+                            occurrences[(point, pair)] += 1
+                    pair = next(iter(pairs)) if len(pairs) == 1 else None
+                    genuine_crossing = (point, pair) in self.relocated_genuine_crossings
+                    if pair is not None and 0 < index < len(points) - 1:
+                        before, after = points[index - 1], points[index + 1]
+                        for a, b in self.crossing_lines[(point, pair)]:
+                            dx, dy = b[0] - a[0], b[1] - a[1]
+                            side_before = dx * (before[1] - a[1]) - dy * (before[0] - a[0])
+                            side_after = dx * (after[1] - a[1]) - dy * (after[0] - a[0])
+                            if side_before * side_after < 0:
+                                genuine_crossing = True
+                                break
+                    if point not in nearby_posts:
+                        nearby_posts[point] = self.nearby_post_ids(point)
+                    nearest_post = nearby_posts[point][0] if nearby_posts[point] else None
+                    post_pairs = self.post_country_pairs.get(nearest_post, set())
+                    post_matches_pair = nearest_post is not None and (not post_pairs or pair in post_pairs)
+                    if pair is None or not genuine_crossing or not post_matches_pair or point in self.junctions or point in self.forced:
+                        protected.update((point, item) for item in pairs if item is not None)
+                        crossing_events.append((index, point, None))
+                    else:
+                        crossing_events.append((index, point, pair))
+                i = 0
+                while i + 1 < len(crossing_events):
+                    start, p, pair = crossing_events[i]
+                    stop, q, next_pair = crossing_events[i + 1]
+                    if pair is None or pair != next_pair or any(vertex in self.junctions or vertex in self.forced for vertex in points[start + 1:stop]):
+                        i += 1
+                        continue
+                    distance = 0.0
+                    for a, b in zip(points[start:stop], points[start + 1:stop + 1]):
+                        distance += metres(a, b)
+                        if distance >= BORDER_OSCILLATION_LIMIT_M:
+                            break
+                    if distance >= BORDER_OSCILLATION_LIMIT_M:
+                        i += 1
+                        continue
+                    first, second = (p, pair), (q, pair)
+                    matched[first] += 1
+                    matched[second] += 1
+                    candidates.append((first, second, route["id"], part_index, distance))
+                    i += 2
+        protected.update(key for key, count in occurrences.items() if matched[key] != count)
+        # A shared crossing is removable only if its paired crossing is too.
+        changed = True
+        while changed:
+            changed = False
+            for first, second, *_ in candidates:
+                if first in protected or second in protected:
+                    for key in (first, second):
+                        if key not in protected:
+                            protected.add(key)
+                            changed = True
+        removed = []
+        for first, second, route_id, part_index, distance in candidates:
+            if first in protected or second in protected:
+                continue
+            for point, pair in (first, second):
+                self.events[point].difference_update(
+                    tag for tag in list(self.events[point])
+                    if tag.startswith("border:") and self.border_country_pairs.get(tag[7:]) == pair
+                )
+            removed.append({"route_id": route_id, "part_index": part_index,
+                            "countries": sorted(first[1]), "first_crossing": first[0],
+                            "second_crossing": second[0], "length_m": round(distance, 3),
+                            "first_border_post_id": nearby_posts[first[0]][0],
+                            "second_border_post_id": nearby_posts[second[0]][0]})
+        self.report["suppressed_short_border_oscillations"] = removed
+        log(f"Suppressed {len(removed)} short paired border-crossing oscillations")
+
     def make_segments(self):
         # Junctions depend on different routes' continuations, not geometric
         # degree: one track may cross itself or travel the same edge repeatedly.
@@ -500,7 +692,7 @@ class NetworkBuilder:
             route["atomic_paths"] = [self.atomic_path(p) for p in route["edge_paths"]]
             for ordered in route["atomic_paths"]:
                 points = self.path_points(ordered)
-                indices = [0, len(points) - 1] if route["id"] in self.ferry_ids and points else range(len(points))
+                indices = [0, len(points) - 1] if route["id"] in self.non_intersecting_ids and points else range(len(points))
                 for i in indices:
                     neighbors = [points[j] for j in (i - 1, i + 1) if 0 <= j < len(points)]
                     visits[points[i]][route["id"]].add(tuple(sorted(neighbors)))
@@ -509,6 +701,7 @@ class NetworkBuilder:
         self.junctions.update(p for pair in self.near_pairs for p in pair)
         for p in self.junctions:
             self.events[p].add("intersection")
+        self.suppress_short_border_oscillations()
         segments = {}
         self.segment_atoms, self.route_refs, self.vertices = {}, {}, set()
         for route in self.routes:
@@ -517,9 +710,9 @@ class NetworkBuilder:
                 refs = []
                 points = self.path_points(ordered)
                 start = 0
-                mode = "ferry" if route["id"] in self.ferry_ids else "land"
+                mode = "ferry" if route["id"] in self.ferry_ids else "shipping" if route["id"] in self.shipping_ids else "land"
                 for end in range(1, len(ordered) + 1):
-                    if end < len(ordered) and (mode == "ferry" or
+                    if end < len(ordered) and (mode in ("ferry", "shipping") or
                             (not self.is_border_point(points[end]) and points[end] not in self.junctions)):
                         continue
                     geometry = points[start:end + 1]
@@ -545,6 +738,7 @@ class NetworkBuilder:
             self.route_refs[route["id"]] = parts
         self.segments = sorted(segments.values(), key=lambda s: s["id"])
         self.report["ferry_routes"] = len(self.ferry_ids)
+        self.report["shipping_routes"] = len(self.shipping_ids)
         self.report["inter_route_junctions"] = len(self.junctions)
         log(f"Assembled {len(self.segments):,} border/junction segments before assigning countries")
 
@@ -619,6 +813,61 @@ class NetworkBuilder:
             self.report["warnings"].append("Overlapping polygons at country samples: the smallest-area polygon wins, then country id.")
         log(f"Assigned country lists using polygon point samples; {len(multi_country)} multi-country segments")
 
+    def match_country_transition_posts(self):
+        """Associate nearby posts after countries are known, without changing topology.
+
+        Existing nodes, coordinates, segment IDs and connections remain as
+        built. Multiple distinct nodes may refer to the same border post.
+        """
+        segments = {segment["id"]: segment for segment in self.segments}
+        matches, unmatched = [], []
+        for node in self.nodes:
+            if node.get("border_post_match_method") == "country_transition":
+                # Re-evaluate prior extended matches so a rerun reflects the
+                # current post database and produces the same report.
+                node["border_post_id"] = None
+                node.pop("border_post_match_distance_m", None)
+                node.pop("border_post_match_method", None)
+                node["kinds"] = [kind for kind in node["kinds"] if kind != "border_post"]
+            memberships = [set(segments[connection["segment_id"]]["countries"])
+                           for connection in node["connections"]]
+            pairs = {frozenset((a, b))
+                     for i, first in enumerate(memberships) if first
+                     for second in memberships[i + 1:] if second and first.isdisjoint(second)
+                     for a in first for b in second if a != b}
+            if not pairs or node["border_post_id"]:
+                continue
+            candidates = []
+            for post_id in self.nearby_post_ids(node["coordinate"], COUNTRY_TRANSITION_POST_TOLERANCE_M):
+                post_pairs = self.post_country_pairs[post_id]
+                # Known country pairs rule out unrelated crossings near a
+                # tripoint; records without country metadata remain eligible.
+                if post_pairs and not pairs.intersection(post_pairs):
+                    continue
+                candidates.append(post_id)
+            if not candidates:
+                unmatched.append({"node_id": node["id"], "coordinate": node["coordinate"],
+                                  "country_pairs": [sorted(pair) for pair in sorted(pairs, key=lambda pair: sorted(pair))]})
+                continue
+            post_id = candidates[0]
+            distance = metres(node["coordinate"], self.posts[post_id]["coordinate"])
+            node["border_post_id"] = post_id
+            node["border_post_match_distance_m"] = round(distance, 3)
+            node["border_post_match_method"] = "country_transition"
+            node["kinds"] = sorted(set(node["kinds"]) | {"border_post"})
+            matches.append({"node_id": node["id"], "border_post_id": post_id,
+                            "distance_m": round(distance, 3),
+                            "country_pairs": [sorted(pair) for pair in sorted(pairs, key=lambda pair: sorted(pair))]})
+        self.report["country_transition_border_post_radius_m"] = COUNTRY_TRANSITION_POST_TOLERANCE_M
+        self.report["country_transition_border_post_matches"] = matches
+        self.report["unmatched_country_transition_nodes"] = unmatched
+        self.report["matched_border_posts"] = sum(bool(node["border_post_id"]) for node in self.nodes)
+        suffix = " different-country junctions have no compatible border post within 3 km."
+        self.report["warnings"] = [warning for warning in self.report["warnings"] if not warning.endswith(suffix)]
+        if unmatched:
+            self.report["warnings"].append(f"{len(unmatched)}{suffix}")
+        log(f"Associated {len(matches)} additional different-country junctions with nearby border posts; {len(unmatched)} unmatched")
+
     def make_nodes(self):
         points = sorted(self.vertices)
         tree = STRtree([Point(p) for p in points])
@@ -681,11 +930,17 @@ class NetworkBuilder:
                     kinds.add("route_endpoint")
                 if p in self.junctions:
                     kinds.add("intersection")
-            self.nodes.append({"id": node_id, "coordinate": anchor,
+            self.nodes.append({"id": node_id, "coordinate": anchor, "geohash": geohash(anchor),
                                "border_post_id": post_id, "border_ids": sorted(border_ids),
                                "kinds": sorted(kinds or {"cycle_anchor"}), "anchors": anchors,
                                "connections": []})
         nodes_by_id = {n["id"]: n for n in self.nodes}
+        for point, post_ids in self.relocated_crossing_posts.items():
+            if point in self.node_for_vertex:
+                node = nodes_by_id[self.node_for_vertex[point]]
+                if not node["border_post_id"]:
+                    node["border_post_id"] = min(post_ids, key=lambda post_id: (metres(point, self.posts[post_id]["coordinate"]), post_id))
+                    node["kinds"] = sorted(set(node["kinds"]) | {"border_post"})
         for segment in self.segments:
             for end, p in [("start", segment["coordinates"][0]), ("end", segment["coordinates"][-1])]:
                 node_id = self.node_for_vertex[p]
@@ -701,50 +956,58 @@ class NetworkBuilder:
             self.report["warnings"].append(f"{len(unresolved)} nearby junction matches could not share a node without conflicting with other node matches.")
         log(f"Built {len(self.nodes):,} nodes, reusing {sum(n['border_post_id'] is not None for n in self.nodes)} border-post ids")
 
-    def connect_border_posts(self):
-        """Extend segment ends to matched post coordinates, preserving each core."""
-        nodes = {n["id"]: n for n in self.nodes}
-        adjustments = []
+    def preserve_source_geometry(self):
+        """Keep compatibility metadata without adding border-post connectors."""
         for segment in self.segments:
-            points = segment["coordinates"]
-            core_size, offset = len(points), 0
-            links = []
-            for end in ("start", "end"):
-                node = nodes[segment[end + "_node"]]
-                p = points[0 if end == "start" else -1]
-                target = node["coordinate"]
-                if not node["border_post_id"] or p == target:
-                    continue
-                distance = metres(p, target)
-                assert distance <= self.tolerance + 1e-6
-                if end == "start":
-                    points = [target] + points
-                    offset = 1
-                else:
-                    points = points + [target]
-                connection = {"end": end, "border_post_id": node["border_post_id"],
-                              "source_anchor": p, "post_coordinate": target,
-                              "length_m": distance}
-                links.append(connection)
-                adjustments.append({"segment_id": segment["id"], **connection})
-                if target not in node["anchors"]:
-                    node["anchors"].append(target)
-            segment["coordinates"] = points
-            segment["source_core_range"] = [offset, offset + core_size]
-            segment["endpoint_connections"] = links
+            segment["source_core_range"] = [0, len(segment["coordinates"])]
+            segment["endpoint_connections"] = []
             segment["source_length_m"] = segment["length_m"]
-            segment["length_m"] += sum(link["length_m"] for link in links)
-            ordered = []
-            for a, b in zip(points, points[1:]):
-                key = edge_key(a, b)
-                if key not in self.atom_lookup:
-                    self.atom_lookup[key] = len(self.atoms)
-                    self.atoms.append(key)
-                ordered.append((self.atom_lookup[key], 1 if a == key[0] else -1))
-            self.segment_atoms[segment["id"]] = ordered
-            segment["atom_count"] = len(ordered)
-        self.report["border_post_endpoint_connections"] = adjustments
-        log(f"Connected {len(adjustments)} segment ends to exact border-post coordinates")
+        self.report["border_post_endpoint_connections"] = []
+
+    def assign_segment_ids(self):
+        """Name edges by their node geohashes, preserving parallel edges."""
+        nodes = {node["id"]: node for node in self.nodes}
+        groups = defaultdict(list)
+        for segment in self.segments:
+            ends = sorted((nodes[segment["start_node"]]["geohash"], nodes[segment["end_node"]]["geohash"]))
+            groups["-".join(ends)].append(segment)
+
+        # A source track and occurrence identify parallel alternatives without
+        # depending on their intermediate geometry. The route's order among
+        # all input files is not used when source provenance is available.
+        owners = defaultdict(list)
+        by_id = {segment["id"]: segment for segment in self.segments}
+        for route in self.routes:
+            counts = defaultdict(int)
+            source = (route.get("source_file", ""), route.get("source_track_index", route["id"]))
+            for part_index, refs in enumerate(self.route_refs[route["id"]]):
+                for ref in refs:
+                    segment = by_id[ref["segment_id"]]
+                    ends = sorted((nodes[segment["start_node"]]["geohash"], nodes[segment["end_node"]]["geohash"]))
+                    key = (part_index, *ends)
+                    counts[key] += 1
+                    owners[segment["id"]].append((*source, part_index, counts[key]))
+
+        remap = {}
+        for base, segments in groups.items():
+            for segment in segments:
+                old = segment["id"]
+                new = base if len(segments) == 1 else base + "-" + digest("", min(owners[old]))[:12]
+                remap[old] = new
+                segment["legacy_id"] = old
+                segment["id"] = new
+        if len(set(remap.values())) != len(remap):
+            raise ValueError("Cannot uniquely identify parallel segments from their source tracks")
+        self.segment_atoms = {remap[old]: atoms for old, atoms in self.segment_atoms.items()}
+        for parts in self.route_refs.values():
+            for refs in parts:
+                for ref in refs:
+                    ref["segment_id"] = remap[ref["segment_id"]]
+        for node in self.nodes:
+            for connection in node["connections"]:
+                connection["segment_id"] = remap[connection["segment_id"]]
+        self.segments.sort(key=lambda segment: segment["id"])
+        self.report["geohash_id_collision_groups"] = sum(len(group) > 1 for group in groups.values())
 
     def define_routes(self):
         definitions = []
@@ -753,7 +1016,7 @@ class NetworkBuilder:
             for source_points, path, refs in zip(route["paths"], route["edge_paths"], self.route_refs[route["id"]]):
                 parts.append({"segments": refs, "isolated_point": source_points[0] if source_points and not path else None})
             definition = {"id": route["id"], "name": route["name"],
-                          "source_type": route["source_type"], "mode": "ferry" if route["id"] in self.ferry_ids else "land",
+                          "source_type": route["source_type"], "mode": "ferry" if route["id"] in self.ferry_ids else "shipping" if route["id"] in self.shipping_ids else "land",
                           "parts": parts}
             for key in ("source_file", "source_track_index"):
                 if key in route:
@@ -807,13 +1070,15 @@ class NetworkBuilder:
         assert self.report["max_node_anchor_distance_m"] <= self.tolerance + 1e-6
         for node in self.nodes:
             if node["border_post_id"]:
-                assert node["id"] in self.posts
+                assert node["border_post_id"] in self.posts
+                if node.get("border_post_match_method") == "country_transition":
+                    assert metres(node["coordinate"], self.posts[node["border_post_id"]]["coordinate"]) <= COUNTRY_TRANSITION_POST_TOLERANCE_M + 1e-6
             for connection in node["connections"]:
                 segment = segments[connection["segment_id"]]
                 assert segment[connection["end"] + "_node"] == node["id"]
                 if node["border_post_id"]:
                     p = segment["coordinates"][0 if connection["end"] == "start" else -1]
-                    assert p == node["coordinate"], "Segment does not end at its matched border post"
+                    assert metres(p, node["coordinate"]) <= self.tolerance + 1e-6, "Border-post match exceeds tolerance"
         for segment in self.segments:
             countries = segment["countries"]
             if segment["country_status"] == "assigned":
@@ -832,9 +1097,9 @@ class NetworkBuilder:
                            ferry_segments=sum(s["mode"] == "ferry" for s in self.segments),
                            unassigned_country_segments=sum(s["country_status"] == "unassigned" for s in self.segments),
                            countries=sorted({code for s in self.segments for code in s["countries"]}),
-                           route_reconstruction="passed: all original noded edges retained in order; only recorded border-post endpoint connections added",
-                           split_validation="passed: interior splits come from database border lines, recorded post relocations, or inter-route junctions",
-                           border_post_endpoint_validation="passed: every matched segment end equals its border-post coordinate",
+                           route_reconstruction="passed: all original noded edges retained in order; no border-post connectors added",
+                           split_validation="passed: interior splits come from database border crossings, nearby post adjustments, or inter-route junctions",
+                           border_post_endpoint_validation="passed: matched ends remain on their original track; country-transition posts are within 3 km of their unchanged nodes",
                            country_assignment_validation=f"passed: countries with at least {COUNTRY_MIN_FRACTION:.0%} of sampled full segment length are associated; raw evidence retained",
                            same_country_border_crossings=same_country_borders)
         log("Validated route reconstruction, border/junction split provenance and country-label evidence")
@@ -848,8 +1113,10 @@ class NetworkBuilder:
         self.make_segments()
         self.match_posts()
         self.make_nodes()
-        self.connect_border_posts()
+        self.assign_segment_ids()
+        self.preserve_source_geometry()
         self.assign_countries()
+        self.match_country_transition_posts()
         self.define_routes()
         self.validate()
         return {"format_version": 4, "nodes": self.nodes, "segments": self.segments,
@@ -875,9 +1142,11 @@ def write_outputs(network, output):
         waypoint = element(root, "wpt", lat=lat, lon=lon)
         element(waypoint, "name", node["id"])
         element(waypoint, "type", "border_post" if node["border_post_id"] else "network_node")
-        extension = element(element(waypoint, "extensions"), "node", namespace=OM, id=node["id"])
+        extension = element(element(waypoint, "extensions"), "node", namespace=OM, id=node["id"], geohash=node["geohash"])
         if node["border_post_id"]:
             extension.set("borderPostId", node["border_post_id"])
+        if node.get("border_post_match_method") == "country_transition":
+            extension.set("borderPostMatchDistanceM", str(node["border_post_match_distance_m"]))
         for kind in node["kinds"]:
             element(extension, "kind", kind, namespace=OM)
         for border_id in node["border_ids"]:
@@ -898,6 +1167,8 @@ def write_outputs(network, output):
                           country=segment["country"] or "", startNode=segment["start_node"], endNode=segment["end_node"],
                           lengthM=round(segment["length_m"], 3), mode=segment["mode"], countryStatus=segment["country_status"],
                           sourceCoreStart=segment["source_core_range"][0], sourceCoreEnd=segment["source_core_range"][1])
+        if segment.get("overlanding") is not None:
+            details.set("overlanding", str(segment["overlanding"]))
         for connection in segment["endpoint_connections"]:
             element(details, "endpointConnection", namespace=OM, end=connection["end"],
                     borderPostId=connection["border_post_id"], lengthM=round(connection["length_m"], 3),
@@ -951,11 +1222,11 @@ def write_outputs(network, output):
           ((r["id"], r["name"], r.get("source_file", ""), r.get("source_track_index", ""), p, i, ref["segment_id"], ref["direction"])
            for r in network["routes"] for p, part in enumerate(r["parts"])
            for i, ref in enumerate(part["segments"])))
-    table(".nodes.csv", ["node_id", "longitude", "latitude", "border_post_id", "segment_id", "end"],
-          ((n["id"], *n["coordinate"], n["border_post_id"] or "", c["segment_id"], c["end"])
+    table(".nodes.csv", ["node_id", "longitude", "latitude", "geohash", "border_post_id", "segment_id", "end"],
+          ((n["id"], *n["coordinate"], n["geohash"], n["border_post_id"] or "", c["segment_id"], c["end"])
            for n in network["nodes"] for c in n["connections"]))
-    table(".segments.csv", ["segment_id", "country", "country_status", "countries", "mode", "start_node", "end_node", "length_m", "points"],
-          ((s["id"], s["country"] or "", s["country_status"], "|".join(s["countries"]), s["mode"], s["start_node"], s["end_node"], round(s["length_m"], 3), len(s["coordinates"]))
+    table(".segments.csv", ["segment_id", "country", "country_status", "countries", "overlanding", "mode", "start_node", "end_node", "length_m", "points"],
+          ((s["id"], s["country"] or "", s["country_status"], "|".join(s["countries"]), s.get("overlanding", ""), s["mode"], s["start_node"], s["end_node"], round(s["length_m"], 3), len(s["coordinates"]))
            for s in network["segments"]))
     log(f"Wrote {output} and JSON/CSV review files")
 
@@ -966,6 +1237,7 @@ def main():
     parser.add_argument("--output", default="tracks-segmented.gpx")
     parser.add_argument("--countries", default="countries-10m.geojson",
                         help="Country polygons with ADM0_A3 identifiers (default: countries-10m.geojson)")
+    parser.add_argument("--country-statuses", default="public/data/countries.json", help="Country data containing numeric overlanding statuses")
     parser.add_argument("--borders", default="public/data/borders.geojson")
     parser.add_argument("--border-posts", default="public/data/border-posts.geojson")
     parser.add_argument("--tolerance", type=float, default=1000)
@@ -978,13 +1250,18 @@ def main():
     start = time.monotonic()
     network = NetworkBuilder(load_gpx_files(inputs), features(args.countries), features(args.borders),
                              features(args.border_posts), args.tolerance).build()
+    country_statuses = load_country_statuses(args.country_statuses)
+    for segment in network["segments"]:
+        status = overlanding_status(segment["countries"], country_statuses)
+        if status is not None:
+            segment["overlanding"] = status
     def source(path):
         return {"path": str(path), "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
     gpx_sources = [source(path) for path in inputs]
     network["report"]["sources"] = {"gpx": gpx_sources[0], "gpx_inputs": gpx_sources,
                                     "countries": source(args.countries), "borders": source(args.borders),
-                                    "border_posts": source(args.border_posts)}
+                                    "border_posts": source(args.border_posts), "country_statuses": source(args.country_statuses)}
     network["report"]["processing_seconds"] = round(time.monotonic() - start, 2)
     write_outputs(network, args.output)
 

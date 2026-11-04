@@ -20,6 +20,7 @@ import { hasFlagAvailable } from '../lib/flag-utils'
 import { processItineraryText, setupItineraryLinkHandlers } from '../lib/text-filters'
 import CountryFlag from './CountryFlag'
 import AppStoreButtons from './AppStoreButtons'
+import { getBorderPostStatus } from '../lib/border-post-status'
 
 /**
  * Renders text with URLs automatically converted to clickable links.
@@ -639,32 +640,6 @@ export default function DetailSidebar({
     
     if (onBorderPostZoom) {
       onBorderPostZoom({ lng, lat })
-    }
-  }
-
-  /**
-   * Get border post status
-   * is_open values:
-   * 0 = Closed (red)
-   * 1 = Bilateral (orange)
-   * 2 = Open/Multilateral (green)
-   * 3 = Restricted (yellow)
-  * 4 = Temporary closed (orange)
-   */
-  const getBorderPostStatus = (isOpen: number) => {
-    switch (isOpen) {
-      case 0:
-        return { label: getTranslatedLabel('closed', language as any), color: 'bg-red-100 text-red-800' }
-      case 1:
-        return { label: getTranslatedLabel('bilateral', language as any), color: 'bg-orange-100 text-orange-800' }
-      case 2:
-        return { label: getTranslatedLabel('open', language as any), color: 'bg-green-100 text-green-800' }
-      case 3:
-        return { label: getTranslatedLabel('restricted', language as any), color: 'bg-yellow-100 text-yellow-800' }
-      case 4:
-        return { label: getTranslatedLabel('temporary_closed', language as any), color: 'bg-orange-100 text-orange-800' }
-      default:
-        return { label: getTranslatedLabel('unknown', language as any), color: 'bg-gray-100 text-gray-800' }
     }
   }
 
@@ -1469,8 +1444,8 @@ export default function DetailSidebar({
                       </div>
                       {/* Status swatch */}
                       {borderPost.is_open !== undefined && (
-                        <span className={`px-2 py-1 text-xs font-medium rounded ${getBorderPostStatus(borderPost.is_open).color}`}>
-                          {getBorderPostStatus(borderPost.is_open).label}
+                          <span className={`px-2 py-1 text-xs font-medium rounded ${getBorderPostStatus(borderPost.is_open, language).color}`}>
+                            {getBorderPostStatus(borderPost.is_open, language).label}
                         </span>
                       )}
                     </div>
@@ -1661,7 +1636,7 @@ export default function DetailSidebar({
       )
     }
     
-    const status = getBorderPostStatus(properties.is_open ?? -1)
+    const status = getBorderPostStatus(properties.is_open ?? -1, language)
     
     return (
       <div className="space-y-6">
