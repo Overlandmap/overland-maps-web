@@ -86,6 +86,7 @@ function render() {
   Module._load = function(name, parent, main) {
     if (parent?.filename.endsWith('useRoutePlanner.ts') && name === 'react') return hooks
     if (parent?.filename.endsWith('useRoutePlanner.ts') && name.includes('data-loader')) return { loadCountryData: async () => ({ countries: [] }) }
+    if (parent?.filename.endsWith('useRoutePlanner.ts') && name.includes('border-post-data')) return { loadBorderPosts: async () => ({ post: { id: 'post', is_open: 2 } }) }
     return originalLoad.call(this, name, parent, main)
   }
   const { useRoutePlanner } = require('../src/hooks/useRoutePlanner')
@@ -107,12 +108,20 @@ function render() {
   planner.editWaypoint({ type: 'append', waypointId: 'w2', segmentId: 'b', coordinate: [2.5, 0] }); renderPlanner(); await settle()
   assert(Math.abs(planner.distanceMetres - 2000) < 0.01)
   assert(Math.abs(saved().distance_m - 2000) < 0.01)
+  assert.deepEqual(saved().displayGeometry.features.map(f => f.geometry.coordinates), [[[0.5, 0], [2, 0]], [[2, 0], [2.5, 0]]])
+  planner.setRouteColor(planner.activeRoute.id, '#00aa44'); renderPlanner(); await settle()
+  planner.setRouteVisibility(planner.activeRoute.id, false); renderPlanner(); await settle()
+  assert.equal(saved().color, '#00aa44'); assert.equal(saved().visible, false)
+  const originalGeometry = JSON.stringify(saved().displayGeometry)
   planner.editWaypoint({ type: 'move', waypointId: 'w1', segmentId: 'a', coordinate: [1, 0] }, true); renderPlanner()
   assert(Math.abs(planner.distanceMetres - 1500) < 0.01)
   assert(Math.abs(saved().distance_m - 2000) < 0.01, 'A drag preview must not overwrite saved distance')
+  assert.equal(JSON.stringify(saved().displayGeometry), originalGeometry, 'A preview must not overwrite persisted geometry')
   planner.editWaypoint({ type: 'move', waypointId: 'w1', segmentId: 'a', coordinate: [1, 0] }); renderPlanner(); await settle()
   assert(Math.abs(saved().distance_m - 1500) < 0.01)
+  assert.notEqual(JSON.stringify(saved().displayGeometry), originalGeometry)
   planner.undo(); renderPlanner(); await settle()
   assert(Math.abs(saved().distance_m - 2000) < 0.01)
+  assert.equal(JSON.stringify(saved().displayGeometry), originalGeometry)
   console.log('Asynchronous endpoint loading, route trimming and cached drag previews checks passed')
 })().catch(error => { console.error(error); process.exitCode = 1 })

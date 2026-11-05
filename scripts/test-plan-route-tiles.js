@@ -71,8 +71,9 @@ function elements(element) {
   if (!React.isValidElement(element)) return []
   return [element, ...React.Children.toArray(element.props.children).flatMap(elements)]
 }
-const buttons = elements(PlanRouteTileList(props)).filter(element => element.type === 'button')
-buttons.find(button => button.props['aria-pressed'] === true).props.onClick({ stopPropagation() {} })
+const renderedElements = elements(PlanRouteTileList(props))
+const buttons = renderedElements.filter(element => element.type === 'button')
+renderedElements.find(element => element.props.role === 'button' && element.props['aria-pressed'] === true).props.onClick()
 assert.deepEqual(selected, ['a', 'b', 'a'], 'A grouped tile selects every segment')
 buttons.find(button => button.props['aria-label'] === 'Supprimer l’étape 2').props.onClick()
 assert.equal(removed, 'w2')

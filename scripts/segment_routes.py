@@ -206,14 +206,35 @@ class NetworkBuilder:
         self.shipping_ids = {r["id"] for r in routes if r["name"].lstrip().casefold().startswith("shipping ")}
         self.non_intersecting_ids = self.ferry_ids | self.shipping_ids
         self.countries = []
+        iso_candidates = defaultdict(list)
         for feature in country_features:
-            code = feature.get("properties", {}).get("ADM0_A3")
+            properties = feature.get("properties", {})
+            code = properties.get("ADM0_A3")
             if not isinstance(code, str) or not code.strip():
                 raise ValueError("Country feature must have a non-empty ADM0_A3 identifier")
             geom = shapely.make_valid(shape(feature["geometry"]))
             self.countries.append((code, geom))
+            for field in ("ISO_A2", "ISO_A2_EH"):
+                iso = properties.get(field)
+                if isinstance(iso, str) and len(iso) == 2 and iso.isalpha():
+                    iso_candidates[iso.upper()].append((code != properties.get("ISO_A3"), code != properties.get("ISO_A3_EH"), code))
         self.countries.sort(key=lambda item: (item[1].area, item[0]))
         self.country_tree = STRtree([g for _, g in self.countries])
+        iso_codes = {iso: min(candidates)[2] for iso, candidates in iso_candidates.items()}
+        normalized = []
+        for feature in border_features:
+            p = feature.get("properties", {})
+            if "id" in p:
+                normalized.append(feature)
+                continue
+            if p.get("osm_way_id") is None:
+                raise ValueError("Border feature must have an id or osm_way_id")
+            a, b = p.get("iso_a"), p.get("iso_b")
+            pair_key = sorted(str(code).upper() if code else "unknown" for code in (a, b))
+            properties = dict(p, id=f"osm-way-{p['osm_way_id']}-{'-'.join(pair_key)}",
+                              country1=iso_codes.get(str(a).upper()), country2=iso_codes.get(str(b).upper()))
+            normalized.append({**feature, "properties": properties})
+        border_features = normalized
         self.border_features = border_features
         self.border_country_pairs = {}
         for feature in border_features:
@@ -276,6 +297,12 @@ class NetworkBuilder:
                        "border_post_track_distance_m": BORDER_POST_TRACK_DISTANCE_M,
                        "country_sampling_max_step_m": 1000, "country_min_segment_fraction": COUNTRY_MIN_FRACTION,
                        "warnings": []}
+        missing_pairs = sum("osm_way_id" in f.get("properties", {}) and
+                            str(f["properties"]["id"]) not in self.border_country_pairs
+                            for f in border_features)
+        self.report["border_ways_without_country_pair"] = missing_pairs
+        if missing_pairs:
+            self.report["warnings"].append(f"{missing_pairs} OSM border ways have no mapped country pair; country-specific post checks and oscillation suppression cannot be applied to those ways.")
 
     def index_source(self):
         original_edges = 0
@@ -366,6 +393,10 @@ class NetworkBuilder:
         for feature in self.border_features:
             border_id = str(feature["properties"]["id"])
             for line in line_parts(shape(feature["geometry"])):
+                # Index only ways that actually touch a land track; global OSM
+                # extracts can contain millions of unrelated border edges.
+                if not len(self.land_tree.query(line, predicate="intersects")):
+                    continue
                 points = [coordinate(p) for p in line.coords]
                 for a, b in zip(points, points[1:]):
                     if a != b:
@@ -802,6 +833,8 @@ class NetworkBuilder:
             elif candidates:
                 status = "multi_country"
                 multi_country.append({"segment_id": segment["id"], "countries": candidates})
+                percentages = ", ".join(f"{code}: {100 * totals[code] / segment['length_m']:.2f}%" for code in candidates)
+                log(f"Multi-country segment {segment['id']}: {percentages} (of total segment length)")
             else:
                 status = "unassigned"
             segment["country_status"] = status
@@ -1238,7 +1271,8 @@ def main():
     parser.add_argument("--countries", default="countries-10m.geojson",
                         help="Country polygons with ADM0_A3 identifiers (default: countries-10m.geojson)")
     parser.add_argument("--country-statuses", default="public/data/countries.json", help="Country data containing numeric overlanding statuses")
-    parser.add_argument("--borders", default="public/data/borders.geojson")
+    parser.add_argument("--borders", default="international_borders.geojson",
+                        help="International border ways (default: international_borders.geojson)")
     parser.add_argument("--border-posts", default="public/data/border-posts.geojson")
     parser.add_argument("--tolerance", type=float, default=1000)
     args = parser.parse_args()

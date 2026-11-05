@@ -1,8 +1,8 @@
 {
   "buildInfo": {
-    "timestamp": "2026-04-22T09:04:09.037Z",
-    "duration": 1776848649037,
-    "nodeVersion": "v22.9.0",
+    "timestamp": "2026-11-27T13:10:41.270Z",
+    "duration": 1795785041270,
+    "nodeVersion": "v22.15.0",
     "platform": "darwin"
   },
   "dataStats": {
@@ -13,9 +13,9 @@
       "withBorders": 0
     },
     "borders": {
-      "fetched": 334,
-      "processed": 334,
-      "withGeometry": 334
+      "fetched": 337,
+      "processed": 337,
+      "withGeometry": 337
     },
     "mappings": {
       "iso3Lookup": 0

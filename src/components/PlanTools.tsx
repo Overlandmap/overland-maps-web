@@ -15,10 +15,10 @@ export function PlanTools({ language, canUndo, onUndo, restrictions, onChange }:
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 6 6" /></svg>
       {planLabels(language).undo}
     </button>
-    {(['avoidUnsafe', 'avoidRestricted'] as const).map(key => {
+    {(['avoidUnsafe', 'avoidRestricted', 'excludeClosedBorders'] as const).map(key => {
       const checked = restrictions[key]
-      const label = key === 'avoidUnsafe' ? text.unsafe : text.restricted
-      const hint = key === 'avoidUnsafe' ? text.unsafeHint : text.restrictedHint
+      const label = key === 'avoidUnsafe' ? text.unsafe : key === 'avoidRestricted' ? text.restricted : text.closedBorders
+      const hint = key === 'avoidUnsafe' ? text.unsafeHint : key === 'avoidRestricted' ? text.restrictedHint : text.closedBordersHint
       return <button key={key} type="button" role="switch" aria-checked={checked} aria-label={label} title={hint}
         onClick={() => onChange({ ...restrictions, [key]: !checked })}
         className="flex shrink-0 items-center gap-2 rounded px-2 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">

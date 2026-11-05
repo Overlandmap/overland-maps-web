@@ -79,6 +79,27 @@ export interface TrimmedRoute {
   distance_m: number
 }
 
+/** Includes all inputs that affect the saved route's display geometry. */
+export function displayGeometryKey(route: PlannedRoute, version: string): string {
+  return JSON.stringify([version, route.segmentIds, route.startNode, route.endNode,
+    route.waypoints?.map(point => [point.segmentIndex, point.coordinate, point.direction])])
+}
+
+/** Assemble each traversal in route order, retaining endpoint trimming and repeats. */
+export function fullRouteGeometry(route: PlannedRoute, graph: IndexedGraph, geometries: ReadonlyMap<string, SegmentGeometry>): GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.Point> {
+  const trimmed = trimRouteGeometry(route, graph, geometries)
+  const vertices = routeVertices(route, graph)
+  if (!vertices) throw new Error('Route connectivity is unavailable')
+  if (route.segmentIds.length <= 1) return trimmed.features
+  const middle: GeoJSON.Feature<GeoJSON.LineString>[] = route.segmentIds.slice(1, -1).map((id, offset) => {
+    const index = offset + 1, segment = graph.segments.get(id), geometry = geometries.get(id)
+    if (!segment || !geometry) throw new Error(`Missing geometry for ${id}`)
+    const coordinates = segment.start_node === vertices[index] ? geometry.coordinates : [...geometry.coordinates].reverse()
+    return { type: 'Feature', properties: { id }, geometry: { type: 'LineString', coordinates } }
+  })
+  return { type: 'FeatureCollection', features: [trimmed.features.features[0], ...middle, trimmed.features.features[1]] }
+}
+
 /** Build endpoint fragments in route order, retaining full repeated traversals. */
 export function trimRouteGeometry(route: PlannedRoute, graph: IndexedGraph, geometries: ReadonlyMap<string, SegmentGeometry>): TrimmedRoute {
   const ids = route.segmentIds, vertices = routeVertices(route, graph), points = route.waypoints || []

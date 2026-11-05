@@ -28,8 +28,13 @@ the supported version. Repeat the setup above, then run
 checks compatibility at startup and reports the loaded Shapely version and
 module path when incompatible, rather than failing later on `make_valid`.
 
-The defaults read `tracks.GPX` and country polygons from
-`countries-10m.geojson` in the project root, and write `tracks-segmented.gpx`. Use `--input`,
+The defaults read `tracks.GPX`, international border ways from
+`international_borders.geojson`, and country polygons from
+`countries-10m.geojson` in the project root, and write `tracks-segmented.gpx`.
+The border ways' ISO alpha-2 country codes are mapped to polygon `ADM0_A3`
+codes for border-post matching; ways without both country codes still split
+tracks, but cannot use country-pair-dependent rules. The database border file
+remains available via `--borders public/data/borders.geojson`. Use `--input`,
 `--output`, `--countries`, `--borders`, `--border-posts` and `--tolerance` to
 override paths or the default **1,000 metre** matching tolerance. To run the
 current full input explicitly:
@@ -37,6 +42,38 @@ current full input explicitly:
 ```sh
 /tmp/overland-routes-venv/bin/python scripts/segment_routes.py --input tracks.GPX --output tracks-segmented.gpx --tolerance 1000
 ```
+
+To group connected international border ways by country pair, run
+`python3 scripts/join_international_borders.py`. It writes
+`international_borders_joined.geojson`; use `--input` and `--output` to choose
+other files. Only exactly matching endpoints are joined, and missing ISO codes
+use country names as identifiers. Each connected component is one feature;
+branches are represented as a MultiLineString so no geometry is retraced.
+The `osm_way_ids` property records the original source way IDs. The joined
+file can be selected for segmentation with `--borders international_borders_joined.geojson`.
+
+For a conservative, reviewable country-polygon export, run
+`/tmp/overland-routes-venv/bin/python scripts/build_country_polygons.py`.
+It uses a closed border network only when its polygonized faces closely match
+the reference country, including disconnected components; otherwise it keeps
+the reference polygon. The accompanying report records the method and reason
+for each country. It does not yet stitch precise land borders to reference
+coastlines, so neighboring countries from different sources can overlap or
+leave gaps. Do not treat this export as a seamless replacement without review.
+To assign segments using this file, pass
+`--countries countries-from-international-borders.geojson` to
+`segment_routes.py`. Pass the same option to `create_network_pmtiles.py`,
+which reassigns countries during export.
+
+To extract a separate set of OSM country polygons directly from the planet
+file, run `python3 scripts/extract_osm_country_polygons.py`. By default it
+reads `../planet/planet-latest.osm.pbf` and writes
+`countries-osm-admin2.geojson` and companion report and Osmium error log.
+It selects level-2 relations with `ISO3166-1:alpha3`, preserving relation IDs
+and full polygon geometry; the country code is also copied to `ADM0_A3` for
+use with `--countries`. The report lists relations without a valid alpha-3 code,
+unassembled geometries, and codes shared by multiple relations. Administrative
+boundaries may include sea areas and overlapping claims.
 
 To update border-post associations on an existing network without resegmenting
 its source tracks, write a separate set of review files:
@@ -105,7 +142,7 @@ This writes a separate set of `route-segmented.*` files. The earlier
   splits.** Country polygons, holes and coastlines never create cuts or insert
   coordinates. Country labels are assigned after the segment geometry is
   finalized. The former `--country-gaps` option has been removed.
-- For each track intersection with a database border line, search for a
+- For each track intersection with an international border line, search for a
   compatible border post within **10 km** of the crossing. If the post is
   **less than 1 km** from the same track part, replace the split point with
   the closest point on that track to the post. Known incompatible country

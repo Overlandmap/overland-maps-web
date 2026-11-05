@@ -1,8 +1,9 @@
 // TS_NODE_PROJECT=scripts/tsconfig.json node -r ts-node/register/transpile-only scripts/test-route-geometry.js
 const assert = require('node:assert/strict')
 const { indexPlannerGraph } = require('../src/lib/route-planner')
-const { prepareSegmentGeometry, projectOntoSegment, trimRouteGeometry, RouteGeometryStore } = require('../src/lib/route-geometry')
+const { prepareSegmentGeometry, projectOntoSegment, trimRouteGeometry, fullRouteGeometry, displayGeometryKey, RouteGeometryStore } = require('../src/lib/route-geometry')
 const { editRouteWaypoint, replanRouteEndpoints } = require('../src/lib/waypoint-routing')
+const { savedRouteFeatures } = require('../src/hooks/useSavedRouteOverlay')
 const graph = indexPlannerGraph({ segments: [
   { id: 'a', start_node: 'A', end_node: 'B', length_m: 2000 },
   { id: 'b', start_node: 'B', end_node: 'C', length_m: 1000 }
@@ -41,6 +42,17 @@ const repeated = { ...forward, segmentIds: ['a', 'a', 'a'], startNode: 'A', endN
 const repeatedTrimmed = trimRouteGeometry(repeated, graph, geometries)
 assert.deepEqual(repeatedTrimmed.fullSegmentIds, ['a'], 'A full interior traversal of an endpoint segment must remain visible')
 close(repeatedTrimmed.distance_m, 5000)
+const repeatedFull = fullRouteGeometry(repeated, graph, geometries)
+assert.deepEqual(repeatedFull.features.map(f => f.geometry.coordinates), [[[0.5, 0], [1, 0], [2, 0]], [[2, 0], [1, 0], [0, 0]], [[0, 0], [1, 0], [1.5, 0]]])
+assert.notEqual(displayGeometryKey(repeated, 'v1'), displayGeometryKey(repeated, 'v2'))
+assert.notEqual(displayGeometryKey(repeated, 'v1'), displayGeometryKey({ ...repeated, endNode: 'A' }, 'v1'))
+const savedRoute = { ...repeated, displayGeometry: repeatedFull, color: '#123456' }
+assert.equal(savedRouteFeatures([savedRoute], true).features.length, 3)
+assert.equal(savedRouteFeatures([savedRoute], true).features[0].properties.color, '#123456')
+assert.equal(savedRouteFeatures([savedRoute], false).features.length, 0)
+assert.equal(savedRouteFeatures([{ ...savedRoute, visible: false }], true).features.length, 0)
+assert.equal(savedRouteFeatures([savedRoute], true, savedRoute.id).features.length, 0)
+assert.equal(savedRouteFeatures([{ ...savedRoute, color: undefined }], true).features[0].properties.color, '#ff0000')
 const big = Array.from({ length: 300 }, (_, i) => [i / 100, Math.sin(i / 5) / 10])
 const indexed = prepareSegmentGeometry(big)
 const exact = projectOntoSegment(indexed, [big[241][0], big[241][1]])

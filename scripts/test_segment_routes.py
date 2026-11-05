@@ -36,6 +36,37 @@ def build(routes, countries=None, posts=None, borders=None, tolerance=0):
 
 
 class SegmentRoutesTests(unittest.TestCase):
+    def test_osm_border_ways_use_country_codes_and_match_border_posts(self):
+        countries = [country('AAA', -1, 0), country('BBB', 0, 1)]
+        for feature, iso in zip(countries, ('AA', 'BB')):
+            feature['properties'].update(ISO_A2=iso, ISO_A3=feature['properties']['ADM0_A3'])
+        border_way = {'type': 'Feature', 'properties': {'osm_way_id': 123, 'iso_a': 'AA', 'iso_b': 'BB'},
+                      'geometry': {'type': 'LineString', 'coordinates': [[0, -1], [0, 1]]}}
+        post = {'type': 'Feature', 'properties': {'id': 'post', 'countries': 'AAA-BBB'},
+                'geometry': {'type': 'Point', 'coordinates': [0.01, 0.001]}}
+        network = build([route('road', [(-0.03, 0), (0.03, 0)])], countries=countries,
+                        borders=[border_way], posts=[post], tolerance=1000)
+        self.assertEqual(len(network['segments']), 2)
+        self.assertEqual(network['report']['border_post_crossing_relocations'][0]['border_post_id'], 'post')
+        self.assertTrue(any(n['border_post_id'] == 'post' for n in network['nodes']))
+        self.assertIn('osm-way-123-AA-BB', network['report']['intersected_border_ids'])
+
+    def test_osm_country_mapping_uses_iso3_to_disambiguate_shared_iso2(self):
+        features = [country(code, left, right) for code, left, right in [('CLP', -3, -2), ('FRA', -1, 0), ('DEU', 0, 1)]]
+        for feature, iso2, iso3 in zip(features, ['FR', 'FR', 'DE'], ['-99', 'FRA', 'DEU']):
+            feature['properties'].update(ISO_A2=iso2, ISO_A3=iso3)
+        way = {'type': 'Feature', 'properties': {'osm_way_id': 1, 'iso_a': 'FR', 'iso_b': 'DE'},
+               'geometry': {'type': 'LineString', 'coordinates': [[0, -1], [0, 1]]}}
+        builder = NetworkBuilder([], features, [way], [])
+        self.assertEqual(builder.border_country_pairs['osm-way-1-DE-FR'], frozenset(('DEU', 'FRA')))
+
+    def test_osm_ways_with_missing_country_codes_still_create_crossings(self):
+        way = {'type': 'Feature', 'properties': {'osm_way_id': 1, 'iso_a': None, 'iso_b': 'BB'},
+               'geometry': {'type': 'LineString', 'coordinates': [[0, -1], [0, 1]]}}
+        network = build([route('road', [(-0.03, 0), (0.03, 0)])], borders=[way])
+        self.assertEqual(len(network['segments']), 2)
+        self.assertTrue(any((0, 0) in s['coordinates'] for s in network['segments']))
+
     def test_geohash_ids_preserve_parallel_segments_when_geometry_changes(self):
         def network(midpoint):
             return build([route("north", [(0, 0), (1, midpoint), (2, 0)]),
@@ -138,6 +169,23 @@ class SegmentRoutesTests(unittest.TestCase):
     def test_country_threshold_includes_exactly_ten_percent(self):
         self.assertEqual(significant_countries({"A": 80, "B": 10, "C": 9.999, None: 0.001}, 100), ["A", "B"])
         self.assertEqual(significant_countries({"KGZ": 71117.55, "CHN": 3996.6}, 75114.1499917867), ["KGZ"])
+
+    def test_ninety_one_percent_country_excludes_nine_percent_country(self):
+        network = build([route("a", [(0, 0), (0.0182, 0), (0.02, 0)])],
+                        countries=[country("A", -1, 0.0182), country("B", 0.0182, 1)])
+        segment = network["segments"][0]
+        self.assertEqual(segment["countries"], ["A"])
+        self.assertEqual(segment["country"], "A")
+        self.assertEqual(segment["country_status"], "assigned")
+        self.assertEqual(segment["ignored_countries"], ["B"])
+
+    def test_multi_country_log_reports_segment_id_and_full_length_percentages(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            network = NetworkBuilder([route("a", [(0, 0), (0.01, 0), (0.02, 0)])],
+                                     [country("A", -1, 0.01), country("B", 0.01, 1)], [], [], 0).build()
+        segment = network["segments"][0]
+        self.assertIn(f"Multi-country segment {segment['id']}: A: 50.00%, B: 50.00% (of total segment length)", output.getvalue())
 
     def test_country_threshold_uses_full_length_including_water(self):
         self.assertEqual(significant_countries({"A": 9.999, None: 90.001}, 100), [])

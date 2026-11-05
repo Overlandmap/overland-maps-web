@@ -1,5 +1,5 @@
 import { routeIsConnected, routeVertices, segmentRoutingCost, type IndexedGraph, type PlannedRoute, type PlanWaypoint, type PlannerSegment, type RouteCoordinate, type TravelDirection } from './route-planner'
-import { DEFAULT_ROUTING_RESTRICTIONS, segmentAllowed, type RoutingRestrictions } from './routing-restrictions'
+import { DEFAULT_ROUTING_RESTRICTIONS, nodeAllowsTransition, routeAllowed, segmentAllowed, type RoutingRestrictions } from './routing-restrictions'
 import { projectOntoSegment, trimRouteGeometry } from './route-geometry'
 export { routeVertices } from './route-planner'
 
@@ -17,6 +17,7 @@ const ends = (edge: PlannerSegment, direction: TravelDirection) => direction ===
 
 /** Dijkstra with a binary heap, used repeatedly during drag previews. */
 function shortestPath(graph: IndexedGraph, start: string, end: string, excluded: string, restrictions: RoutingRestrictions): string[] | null {
+  if (!nodeAllowsTransition(graph, start, restrictions) || !nodeAllowsTransition(graph, end, restrictions)) return null
   if (start === end) return []
   const heap: { node: string; cost: number }[] = []
   const push = (item: { node: string; cost: number }) => {
@@ -58,6 +59,7 @@ function shortestPath(graph: IndexedGraph, start: string, end: string, excluded:
       }
       return result.reverse()
     }
+    if (!nodeAllowsTransition(graph, current.node, restrictions)) continue
     for (const step of graph.adjacency.get(current.node) || []) {
       if (step.segmentId === excluded || !segmentAllowed(graph, step.segmentId, restrictions)) continue
       const cost = current.cost + segmentRoutingCost(graph.segments.get(step.segmentId)!)
@@ -126,7 +128,7 @@ export function buildWaypointRoute(route: PlannedRoute, waypoints: PlanWaypoint[
         const oldB = oldIndex === undefined ? undefined : original[oldIndex + 1]
         const unchanged = oldA && oldB && oldB.id === point.id && oldA.segmentId === previous.segmentId &&
           oldB.segmentId === point.segmentId && oldA.direction === previous.direction && oldB.direction === direction &&
-          route.segmentIds.slice(oldA.segmentIndex + 1, oldB.segmentIndex + 1).every(id => segmentAllowed(graph, id, restrictions))
+          routeAllowed(route, graph, restrictions, oldA.segmentIndex, oldB.segmentIndex)
         let ids: string[] | null
         if (unchanged) {
           ids = route.segmentIds.slice(oldA.segmentIndex + 1, oldB.segmentIndex + 1)

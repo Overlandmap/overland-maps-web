@@ -10,7 +10,7 @@ export class RouteHistory {
   get canUndo(): boolean { return this.snapshots.length > 0 }
 
   record(snapshot: RouteSnapshot, action: string): void {
-    if (!(action.startsWith('rename:') && this.previousAction === action)) {
+    if (!((action.startsWith('rename:') || action.startsWith('color:')) && this.previousAction === action)) {
       this.snapshots.push({
         routes: snapshot.routes.map(route => ({ ...route, segmentIds: [...route.segmentIds],
           ...(route.waypoints ? { waypoints: route.waypoints.map(point => ({ ...point, coordinate: [...point.coordinate] as [number, number] })) } : {}) })),

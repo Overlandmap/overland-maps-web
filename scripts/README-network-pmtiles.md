@@ -54,6 +54,11 @@ and coordinates; older graphs with post IDs as node IDs remain supported.
 
 Use `--force` to replace an existing archive and its report. The input network,
 country data and border-post data are never overwritten.
+To use the generated review polygons instead, specify
+`--countries countries-from-international-borders.geojson`. The exporter
+reassigns countries from this file, so use the same option for segmentation
+and export when consistent labels are required. See the segmentation README
+for the generated file's limitations.
 
 ## Layers and properties
 

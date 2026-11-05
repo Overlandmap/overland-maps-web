@@ -8,7 +8,7 @@ export const PLAN_PARTIAL_SOURCE = 'planned-route-partials'
 const PICK_LAYERS = ['route-land', 'route-ferry', 'route-shipping', 'route-segment-points']
 
 /** Put planned segments above all other map layers, even after a style change. */
-export function syncPlanLayers(map: maplibregl.Map, ids: string[], visible: boolean, selectedIds: string[] = []): void {
+export function syncPlanLayers(map: maplibregl.Map, ids: string[], visible: boolean, selectedIds: string[] = [], color = '#ff0000'): void {
   if (!map.getSource(ROUTE_SOURCE)) return
   const filter: maplibregl.ExpressionSpecification = ['in', ['get', 'id'], ['literal', Array.from(new Set(ids))]]
   const layout = { visibility: visible ? 'visible' : 'none' } as const
@@ -24,6 +24,8 @@ export function syncPlanLayers(map: maplibregl.Map, ids: string[], visible: bool
   })
   map.setFilter(PLAN_LAYERS[0], filter)
   map.setFilter(PLAN_LAYERS[1], ['all', ['==', ['geometry-type'], 'Point'], filter])
+  map.setPaintProperty(PLAN_LAYERS[0], 'line-color', color)
+  map.setPaintProperty(PLAN_LAYERS[1], 'circle-color', color)
   const routeIds = new Set(ids)
   const selected: maplibregl.ExpressionSpecification = ['in', ['get', 'id'], ['literal', Array.from(new Set(selectedIds.filter(id => routeIds.has(id))))]]
   for (const outline of [true, false]) {
@@ -49,7 +51,7 @@ export function syncPlanLayers(map: maplibregl.Map, ids: string[], visible: bool
 }
 
 /** Draw endpoint fragments as GeoJSON; the rest continues to use vector tiles. */
-export function syncPartialPlanLayers(map: maplibregl.Map, features: GeoJSON.FeatureCollection, visible: boolean, selectedIds: string[] = []): void {
+export function syncPartialPlanLayers(map: maplibregl.Map, features: GeoJSON.FeatureCollection, visible: boolean, selectedIds: string[] = [], color = '#ff0000'): void {
   if (!map.getSource(ROUTE_SOURCE)) return
   if (!map.getSource(PLAN_PARTIAL_SOURCE)) map.addSource(PLAN_PARTIAL_SOURCE, { type: 'geojson', data: features })
   else (map.getSource(PLAN_PARTIAL_SOURCE) as maplibregl.GeoJSONSource).setData(features)
@@ -64,6 +66,8 @@ export function syncPartialPlanLayers(map: maplibregl.Map, features: GeoJSON.Fea
     id: PLAN_PARTIAL_LAYERS[1], type: 'circle', source: PLAN_PARTIAL_SOURCE, filter: ['==', ['geometry-type'], 'Point'], layout,
     paint: { 'circle-color': '#ff0000', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10 / 3, 4, 5, 5, 10, 6, 10, 10, 20] }
   })
+  map.setPaintProperty(PLAN_PARTIAL_LAYERS[0], 'line-color', color)
+  map.setPaintProperty(PLAN_PARTIAL_LAYERS[1], 'circle-color', color)
   for (const outline of [true, false]) {
     const lineId = outline ? PLAN_PARTIAL_LAYERS[2] : PLAN_PARTIAL_LAYERS[4]
     const pointId = outline ? PLAN_PARTIAL_LAYERS[3] : PLAN_PARTIAL_LAYERS[5]

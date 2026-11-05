@@ -1,31 +1,31 @@
 {
-  "generatedAt": "2026-04-22T09:04:09.017Z",
+  "generatedAt": "2026-11-27T13:10:41.256Z",
   "version": "1.1.0",
   "files": {
     "countries.json": {
       "description": "Country data with parameters and border references",
       "recordCount": 242,
-      "sizeEstimate": "686 KB"
+      "sizeEstimate": "707 KB"
     },
     "borders.json": {
       "description": "Border metadata for route generation only (data loaded from Firestore)",
-      "recordCount": 334,
-      "sizeEstimate": "2.3 MB",
+      "recordCount": 337,
+      "sizeEstimate": "2.5 MB",
       "note": "Border details are always loaded from Firestore, not from static files"
     },
     "border-posts.json": {
       "description": "Border post details without geographic data (for lookups)",
-      "recordCount": 323,
-      "sizeEstimate": "441 KB"
+      "recordCount": 667,
+      "sizeEstimate": "766 KB"
     },
     "border-posts.geojson": {
       "description": "Border crossing posts as Point features",
-      "featureCount": 323,
+      "featureCount": 667,
       "sizeEstimate": "Small - Point geometries with status data"
     },
     "border-posts-optimized.geojson": {
       "description": "Optimized border post Point features",
-      "featureCount": 323,
+      "featureCount": 667,
       "sizeEstimate": "Small - optimized Point features"
     },
     "iso3-lookup.json": {
@@ -36,21 +36,21 @@
     "itineraries.json": {
       "description": "Travel itineraries with editor=GOA filter",
       "recordCount": 128,
-      "sizeEstimate": "326 KB"
+      "sizeEstimate": "351 KB"
     },
     "trackpack.json": {
       "description": "Track packs with editor=GOA filter",
-      "recordCount": 5,
-      "sizeEstimate": "61 KB"
+      "recordCount": 6,
+      "sizeEstimate": "63 KB"
     }
   },
   "statistics": {
     "totalCountries": 242,
     "countriesWithIso3": 0,
-    "totalBorders": 334,
-    "bordersWithGeometry": 334,
-    "totalBorderPosts": 323,
-    "borderPostsWithGeometry": 323,
+    "totalBorders": 337,
+    "bordersWithGeometry": 337,
+    "totalBorderPosts": 667,
+    "borderPostsWithGeometry": 667,
     "iso3Mappings": 0
   }
 }

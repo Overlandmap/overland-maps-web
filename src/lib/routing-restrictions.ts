@@ -1,8 +1,8 @@
-import type { IndexedGraph, PlannerSegment } from './route-planner'
+import { routeVertices, type IndexedGraph, type PlannerSegment, type PlannedRoute } from './route-planner'
 
-export interface RoutingRestrictions { avoidUnsafe: boolean; avoidRestricted: boolean }
+export interface RoutingRestrictions { avoidUnsafe: boolean; avoidRestricted: boolean; excludeClosedBorders?: boolean }
 export type BlockedCountryReason = 'unsafe' | 'forbidden' | 'restricted'
-export const DEFAULT_ROUTING_RESTRICTIONS: RoutingRestrictions = { avoidUnsafe: true, avoidRestricted: true }
+export const DEFAULT_ROUTING_RESTRICTIONS: RoutingRestrictions = { avoidUnsafe: true, avoidRestricted: true, excludeClosedBorders: true }
 
 /** Check every associated country: a minimum status alone can hide a second category. */
 export function blockedCountryReason(segment: PlannerSegment, restrictions: RoutingRestrictions,
@@ -18,4 +18,21 @@ export function blockedCountryReason(segment: PlannerSegment, restrictions: Rout
 export function segmentAllowed(graph: IndexedGraph, id: string, restrictions: RoutingRestrictions): boolean {
   const segment = graph.segments.get(id)
   return !!segment && !blockedCountryReason(segment, restrictions, graph.countryStatuses)
+}
+
+/** Border-post statuses 0 and 1 mean closed and bilateral respectively. */
+export function borderPostBlocksRouting(status: unknown): boolean {
+  if ((typeof status !== 'number' && typeof status !== 'string') || String(status).trim() === '') return false
+  return Number(status) === 0 || Number(status) === 1
+}
+
+/** A closed or bilateral post disconnects incident segments without removing them. */
+export function nodeAllowsTransition(graph: IndexedGraph, node: string, restrictions: RoutingRestrictions): boolean {
+  return !restrictions.excludeClosedBorders || !graph.closedBorderNodes?.has(node)
+}
+
+export function routeAllowed(route: PlannedRoute, graph: IndexedGraph, restrictions: RoutingRestrictions, start = 0, end = route.segmentIds.length - 1): boolean {
+  const vertices = routeVertices(route, graph)
+  return !!vertices && route.segmentIds.slice(start, end + 1).every(id => segmentAllowed(graph, id, restrictions)) &&
+    vertices.slice(start + 1, end + 1).every(node => nodeAllowsTransition(graph, node, restrictions))
 }

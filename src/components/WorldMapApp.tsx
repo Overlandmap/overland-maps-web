@@ -18,6 +18,7 @@ import { planLabels } from '../lib/plan-i18n'
 import PlanRouteContents from './PlanRouteContents'
 import { PlanTools, CountryRoutingPrompt } from './PlanTools'
 import { planRoutingLabels } from '../lib/plan-routing-i18n'
+import AppStoreButtons from './AppStoreButtons'
 
 interface SelectedFeature {
   type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary'
@@ -53,6 +54,9 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   const [showDisclaimer, setShowDisclaimer] = useState(false)
   const [showOnboardingTooltip, setShowOnboardingTooltip] = useState(false)
   const [planMode, setPlanMode] = useState(false)
+  const [showSavedRoutes, setShowSavedRoutes] = useState(true)
+  const [editingRouteId, setEditingRouteId] = useState<string | null>(null)
+  const [collapsedRoutes, setCollapsedRoutes] = useState<Set<string>>(() => new Set())
   const [planDetailsOpen, setPlanDetailsOpen] = useState(false)
   const previousScheme = useRef(colorScheme)
   const planner = useRoutePlanner(planMode, language)
@@ -797,7 +801,8 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   return (
     <div className="relative h-screen overflow-hidden">
       {/* Navigation Bar */}
-      <NavigationBar planMode={planMode} onTogglePlanMode={togglePlanMode} />
+      <NavigationBar planMode={planMode} onTogglePlanMode={togglePlanMode}
+        showSavedRoutes={showSavedRoutes} onToggleSavedRoutes={() => setShowSavedRoutes(visible => !visible)} />
       {planMode && <PlanTools language={language} canUndo={planner.canUndo} onUndo={planner.undo}
         restrictions={planner.restrictions} onChange={planner.changeRestrictions} />}
       {planMode && planner.blockedRequest && <CountryRoutingPrompt reason={planner.blockedRequest.reason}
@@ -808,6 +813,8 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         <SimpleMapContainer
           className="w-full h-full"
           planMode={planMode}
+          savedRoutes={planner.routes}
+          showSavedRoutes={showSavedRoutes}
           planRoute={planner.activeRoute}
           planTrimmed={planner.trimmedRoute}
           planGeometryError={planner.geometryError}
@@ -841,6 +848,10 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
             </div>
           </div>
           <p className="mt-3 text-sm text-gray-600">{planText.hint}</p>
+          <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3">
+            <p className="mb-2 text-sm text-gray-700">{planText.installMessage}</p>
+            <AppStoreButtons size="small" />
+          </div>
           {!planner.ready && !planner.error && <p className="mt-3 text-sm">{planText.loading}</p>}
           {planner.geometryLoading && <p role="status" className="mt-3 text-sm text-gray-600">{planRoutingLabels(language).geometryLoading}</p>}
           {planner.geometryError && <p role="alert" className="mt-3 text-sm text-red-700">{planRoutingLabels(language).geometryUnavailable}</p>}
@@ -856,19 +867,53 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           <ul className="mt-4 space-y-2">
             {planner.routes.map(route => (
               <li key={route.id} className={`rounded border p-2 ${route.id === planner.activeId ? 'border-blue-600 bg-blue-50' : 'border-gray-200'}`}>
-                {route.id === planner.activeId ? (
-                  <input aria-label={planText.routeName} value={route.name} onChange={event => planner.rename(route.id, event.target.value)} onBlur={planner.finishRename}
-                    className="w-full rounded border border-gray-300 bg-white px-2 py-1 text-sm" />
-                ) : (
-                  <button type="button" onClick={() => planner.selectRoute(route.id)} className="w-full text-left text-sm font-medium">{route.name || planText.routeName}</button>
-                )}
+                <div className="flex items-center gap-1">
+                  <button type="button" aria-expanded={route.id === planner.activeId && !collapsedRoutes.has(route.id)}
+                    aria-label={`${route.id === planner.activeId && !collapsedRoutes.has(route.id) ? planText.collapseRoute : planText.expandRoute}: ${route.name || planText.routeName}`}
+                    onClick={() => {
+                      if (editingRouteId && editingRouteId !== route.id) { planner.finishRename(); setEditingRouteId(null) }
+                      if (route.id !== planner.activeId) {
+                        planner.selectRoute(route.id)
+                        setCollapsedRoutes(previous => { const next = new Set(previous); next.delete(route.id); return next })
+                      } else setCollapsedRoutes(previous => { const next = new Set(previous); if (next.has(route.id)) next.delete(route.id); else next.add(route.id); return next })
+                    }} className="rounded p-1 text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={route.id === planner.activeId && !collapsedRoutes.has(route.id) ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'} /></svg>
+                  </button>
+                  {editingRouteId === route.id ? <input autoFocus aria-label={planText.routeName} value={route.name}
+                    onChange={event => planner.rename(route.id, event.target.value)}
+                    onKeyDown={event => { if (event.key === 'Enter' || event.key === 'Escape') { planner.finishRename(); setEditingRouteId(null) } }}
+                    className="min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1 text-sm" />
+                    : <h3 className="min-w-0 flex-1"><button type="button" onClick={() => { if (editingRouteId) { planner.finishRename(); setEditingRouteId(null) } planner.selectRoute(route.id) }}
+                      className="w-full truncate text-left text-base font-bold">{route.name || planText.routeName}</button></h3>}
+                  {editingRouteId === route.id ? <label title={planText.routeColor} className="flex shrink-0 items-center">
+                    <span className="sr-only">{planText.routeColor}</span>
+                    <input type="color" aria-label={`${planText.routeColor}: ${route.name || planText.routeName}`} value={route.color || '#ff0000'}
+                      onChange={event => planner.setRouteColor(route.id, event.target.value)} onBlur={planner.finishRename}
+                      className="h-8 w-8 cursor-pointer rounded border border-gray-300 bg-white p-0.5" />
+                  </label> : <button type="button" title={route.visible === false ? planText.showSavedRoute : planText.hideSavedRoute}
+                    aria-label={`${route.visible === false ? planText.showSavedRoute : planText.hideSavedRoute}: ${route.name || planText.routeName}`}
+                    aria-pressed={route.visible !== false} onClick={() => planner.setRouteVisibility(route.id, route.visible === false)}
+                    className="rounded p-1 text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{route.visible === false && <path d="M4 4l16 16"/>}</svg>
+                  </button>}
+                  <button type="button" title={editingRouteId === route.id ? planText.finishEdit : planText.editRoute}
+                    aria-label={`${editingRouteId === route.id ? planText.finishEdit : planText.editRoute}: ${route.name || planText.routeName}`}
+                    onClick={() => {
+                      if (editingRouteId === route.id) { planner.finishRename(); setEditingRouteId(null) }
+                      else { if (editingRouteId) planner.finishRename(); planner.selectRoute(route.id); setEditingRouteId(route.id) }
+                    }} className="rounded p-1 text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d={editingRouteId === route.id ? 'M5 12l4 4L19 6' : 'M16.8 3.8l3.4 3.4M4 20l4-.8L19.5 7.7a2.4 2.4 0 00-3.4-3.4L4.8 15.6 4 20z'} />
+                    </svg>
+                  </button>
+                </div>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <p className="text-xs text-gray-500">{route.segmentIds.length} {planText.segments}</p>
                   <button type="button" onClick={() => planner.deleteRoute(route.id)}
                     aria-label={`${planText.deleteRoute}: ${route.name || planText.routeName}`}
                     className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{planText.deleteRoute}</button>
                 </div>
-                {route.id === planner.activeId && (
+                {route.id === planner.activeId && !collapsedRoutes.has(route.id) && (
                   <PlanRouteContents route={route} language={language} segmentInfo={planner.segmentInfo}
                     borderPostForNode={planner.borderPostForNode}
                     lengths={planner.trimmedRoute?.lengths ?? null}

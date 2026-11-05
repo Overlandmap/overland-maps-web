@@ -2,6 +2,7 @@ import type maplibregl from 'maplibre-gl'
 
 export const ROUTE_SOURCE = 'route-segments'
 export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-outline-points', 'route-highlight', 'route-highlight-ferry', 'route-highlight-shipping', 'route-highlight-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points', 'route-segment-selected', 'route-segment-selected-point'] as const
+export const SAVED_ROUTE_LAYER_IDS = ['saved-user-routes-line', 'saved-user-routes-point'] as const
 
 /** Read the current kilometre field, with a fallback for older archives. */
 export function segmentLengthKm(properties: Record<string, unknown>): number | null {
@@ -88,8 +89,9 @@ export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolea
       filter: ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'id'], segmentId || '']], layout,
       paint: { 'circle-color': '#000000', 'circle-radius': routeSize(5) } }
   ]
+  const before = map.getLayer('border_post') ? 'border_post' : undefined
   for (const layer of layers) {
-    if (!map.getLayer(layer.id)) map.addLayer(layer)
+    if (!map.getLayer(layer.id)) map.addLayer(layer, before)
     else map.setLayoutProperty(layer.id, 'visibility', layout.visibility)
   }
 }
@@ -99,10 +101,15 @@ export function setRouteAwareStyle(map: maplibregl.Map, styleUrl: string): void 
   map.setStyle(styleUrl, { diff: false })
 }
 
-export function orderRouteLayers(map: maplibregl.Map): void {
+export function orderRouteLayers(map: maplibregl.Map, planMode = false): void {
   const before = map.getLayer('border_post') ? 'border_post' : undefined
   for (const id of ROUTE_LAYER_IDS) {
     if (map.getLayer(id)) map.moveLayer(id, before)
+  }
+  if (!planMode) {
+    for (const id of SAVED_ROUTE_LAYER_IDS) {
+      if (map.getLayer(id)) map.moveLayer(id, before)
+    }
   }
   // The user's planned route remains above every other overlay.
   for (const id of ['planned-route', 'planned-route-points']) {

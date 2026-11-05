@@ -4,9 +4,9 @@ export type TravelDirection = 'forward' | 'reverse'
 export interface PlanWaypoint { id: string; coordinate: RouteCoordinate; segmentId: string; segmentIndex: number; direction?: TravelDirection }
 export interface PlannerSegment { id: string; start_node: string; end_node: string; length_m: number; legacy_id?: string; name?: string; start_coordinate?: RouteCoordinate; end_coordinate?: RouteCoordinate; mode?: 'land' | 'ferry' | 'shipping'; countries?: string[]; overlanding?: number; geometry_offset?: number; geometry_length?: number }
 export interface PlannerGraph { segments: PlannerSegment[]; archive_sha256?: string; geometry_sha256?: string; border_post_nodes?: Record<string, string> }
-export interface PlannedRoute { id: string; name: string; segmentIds: string[]; startNode: string | null; endNode: string | null; distance_m?: number; waypoints?: PlanWaypoint[] }
+export interface PlannedRoute { id: string; name: string; segmentIds: string[]; startNode: string | null; endNode: string | null; distance_m?: number; waypoints?: PlanWaypoint[]; color?: string; visible?: boolean; displayGeometry?: GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.Point>; displayGeometryKey?: string }
 interface GraphStep { segmentId: string; to: string; length_m: number }
-export interface IndexedGraph { segments: Map<string, PlannerSegment>; adjacency: Map<string, GraphStep[]>; borderPostNodes?: ReadonlyMap<string, string>; countryStatuses?: ReadonlyMap<string, number>; geometries?: Map<string, import('./route-geometry').SegmentGeometry> }
+export interface IndexedGraph { segments: Map<string, PlannerSegment>; adjacency: Map<string, GraphStep[]>; borderPostNodes?: ReadonlyMap<string, string>; closedBorderNodes?: ReadonlySet<string>; countryStatuses?: ReadonlyMap<string, number>; geometries?: Map<string, import('./route-geometry').SegmentGeometry> }
 
 /** Routing preference only; physical distances remain in length_m. */
 export function segmentRoutingCost(segment: PlannerSegment): number {

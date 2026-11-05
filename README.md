@@ -235,7 +235,9 @@ Contributions are welcome! Please ensure your code follows the project's ESLint 
 
 ### Route segments
 
-The map reads `public/routes.pmtiles` (the `segments` layer) by default. When
+The map reads `https://overlanding.io/routes.pmtiles` (the `segments` layer)
+by default. Its matching graph, track index and geometry companions are read
+from `public/` by default. When
 the exporter writes `routes.pmtiles` in the project root, `npm run dev` and
 `npm run build` automatically copy a newer archive and its matching `.tracks.json`
 and `.graph.json` companions into `public/`. The sync validates their checksums
@@ -247,9 +249,11 @@ python3 scripts/create_network_pmtiles.py --input combined-segmented.json --outp
 npm run dev
 ```
 
-PMTiles files are ignored by Git, so deploy this file alongside the site, or
-set `NEXT_PUBLIC_ROUTES_PMTILES_URL` at build time to an accessible archive
-URL. The server must support HTTP range requests and CORS when hosted on a
+PMTiles files are ignored by Git. Publish the archive at the default URL or set
+`NEXT_PUBLIC_ROUTES_PMTILES_URL` at build time to an accessible archive URL;
+deploy companions from the exact same export. With a custom archive URL,
+companion URLs default to that URL plus their suffixes and can be overridden
+individually. The server must support HTTP range requests and CORS when hosted on a
 different origin. Land segments are white with a black outline; clicking a segment highlights it
 in black, while selecting its whole track inverts its colors. Ferries and
 shipping segments are blue, with dashed and dotted lines respectively; selected

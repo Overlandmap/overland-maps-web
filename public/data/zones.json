@@ -5,17 +5,6 @@
     "name": "Nagorno Karabakh",
     "country": "AZE",
     "comment": "The Nagorno Karabakh region was regained from Armenia during the 2023 war. It's not clear if any part of it is open to tourism.",
-    "comment_translations": {
-      "en": "The Nagorno Karabakh region was regained from Armenia during the 2023 war. It's not clear if any part of it is open to tourism.",
-      "fr": "La région du Haut-Karabakh a été reconquise sur l'Arménie lors de la guerre de 2023. On ignore si une partie de cette région est ouverte au tourisme.",
-      "de": "Die Region Bergkarabach wurde im Krieg von 2023 von Armenien zurückerobert. Es ist unklar, ob Teile davon für den Tourismus zugänglich sind.",
-      "it": "La regione del Nagorno Karabakh è stata riconquistata dall'Armenia durante la guerra del 2023. Non è chiaro se una parte di essa sia aperta al turismo.",
-      "es": "La región de Nagorno Karabaj fue recuperada de Armenia durante la guerra de 2023. No está claro si alguna parte de ella está abierta al turismo.",
-      "pt": "A região de Nagorno-Karabakh foi retomada da Armênia durante a guerra de 2023. Não está claro se alguma parte dela está aberta ao turismo.",
-      "nl": "De regio Nagorno-Karabach werd tijdens de oorlog van 2023 heroverd op Armenië. Het is onduidelijk of een deel ervan openstaat voor toerisme.",
-      "pl": "Region Górskiego Karabachu został odbity od Armenii podczas wojny w 2023 roku. Nie jest jasne, czy jakakolwiek jego część jest dostępna dla turystów.",
-      "ru": "Нагорно-Карабахский регион был отвоеван у Армении во время войны 2023 года. Неясно, открыта ли какая-либо его часть для туризма."
-    },
     "bounding_box": [
       45.57758344100006,
       38.904395656890074,
@@ -25,6 +14,17 @@
     "updatedAt": {
       "_seconds": 1770482046,
       "_nanoseconds": 349000000
+    },
+    "comment_translations": {
+      "ru": "Нагорно-Карабахский регион был отвоеван у Армении во время войны 2023 года. Неясно, открыта ли какая-либо его часть для туризма.",
+      "nl": "De regio Nagorno-Karabach werd tijdens de oorlog van 2023 heroverd op Armenië. Het is onduidelijk of een deel ervan openstaat voor toerisme.",
+      "es": "La región de Nagorno Karabaj fue recuperada de Armenia durante la guerra de 2023. No está claro si alguna parte de ella está abierta al turismo.",
+      "de": "Die Region Bergkarabach wurde im Krieg von 2023 von Armenien zurückerobert. Es ist unklar, ob Teile davon für den Tourismus zugänglich sind.",
+      "pt": "A região de Nagorno-Karabakh foi retomada da Armênia durante a guerra de 2023. Não está claro se alguma parte dela está aberta ao turismo.",
+      "en": "The Nagorno Karabakh region was regained from Armenia during the 2023 war. It's not clear if any part of it is open to tourism.",
+      "pl": "Region Górski Karabachu został odbity od Armenii podczas wojny w 2023 roku. Nie jest jasne, czy jakakolwiek jego część jest dostępna dla turystów.",
+      "it": "La regione del Nagorno Karabakh è stata riconquistata dall'Armenia durante la guerra del 2023. Non è chiaro se una parte di essa sia aperta al turismo.",
+      "fr": "La région du Haut-Karabagh a été reconquise sur l'Arménie lors de la guerre de 2023. On ignore si une partie de cette région est ouverte au tourisme."
     }
   },
   "cn-tibet": {
@@ -71,16 +71,18 @@
       "pl": "Podróżowanie po regionie Tamanrasset i Dżanet wymaga eskorty wojskowej i przewodnika. Wymagane jest również zezwolenie na podróż do granicy z Mauretanią/SADR.",
       "ru": "Для передвижения по региону Таманрассет и Джанет требуется военное сопровождение и проводник.\nКроме того, для поездки к границе с Мавританией/САДР необходимо разрешение."
     },
-    "bounding_box": [
-      -8.569175636781633,
-      19.235504369775725,
-      11.655296598530853,
-      29.53498761897471
-    ],
     "comment": "A military escort and a guide is required to travel in the region of Tamanrasset and Djanet.",
+    "bounding_box": [
+      -8.138962676748633,
+      19.235504362732172,
+      11.655296618118882,
+      29.23794960603118
+    ],
+    "geomstring": "{\"type\":\"Polygon\",\"coordinates\":[[[-4.681613864377141,29.23794960603118],[-6.454525021836162,28.199239606037736],[-8.138962676748633,27.05883809365332],[3.534533064812422,19.235504362732172],[5.703316396102309,19.64978269301355],[11.655296618118882,23.478039102628827],[9.400802124291658,25.96136081032455],[9.582382645457983,28.04581046104431],[2.538433391600847,27.22113260999322],[-4.681613864377141,29.23794960603118]]]}",
+    "geomString": "{\"type\":\"Polygon\",\"coordinates\":[[[-4.681613864377141,29.23794960603118],[-6.454525021836162,28.199239606037736],[-8.138962676748633,27.05883809365332],[3.534533064812422,19.235504362732172],[5.703316396102309,19.64978269301355],[11.655296618118882,23.478039102628827],[9.400802124291658,25.96136081032455],[9.582382645457983,28.04581046104431],[2.538433391600847,27.22113260999322],[-4.681613864377141,29.23794960603118]]]}",
     "updatedAt": {
-      "_seconds": 1775149735,
-      "_nanoseconds": 551000000
+      "_seconds": 1795699516,
+      "_nanoseconds": 651000000
     }
   },
   "eg-sinai": {
@@ -620,27 +622,27 @@
     "type": 2,
     "name": "GBAO",
     "country": "TJK",
-    "comment": "The so-called GBAO permit (Gorno-Badakshan autonomous oblast) covers the Pamir in the east of Tajikistan.\nYou can easily obtain your permit together with your e-visa online, if you need one. If you're eligible to enter without visa, you'll have to purchase your permit in Dushanbe - or through a travel agent.",
-    "comment_translations": {
-      "en": "The so-called GBAO permit (Gorno-Badakshan autonomous oblast) covers the Pamir in the east of Tajikistan.\nYou can easily obtain your permit together with your e-visa online, if you need one. If you're eligible to enter without visa, you'll have to purchase your permit in Dushanbe - or through a travel agent.",
-      "fr": "Le permis GBAO (oblast autonome du Gorno-Badakshan) couvre le Pamir, à l'est du Tadjikistan.\n\nVous pouvez facilement obtenir votre permis en même temps que votre visa électronique, en ligne si nécessaire. Si vous êtes exempté de visa, vous devrez acheter votre permis à Douchanbé ou auprès d'une agence de voyages.",
-      "de": "Die sogenannte GBAO-Genehmigung (Autonomes Gebiet Gorno-Badachschan) gilt für das Pamirgebirge im Osten Tadschikistans.\nSie können Ihre Genehmigung zusammen mit Ihrem E-Visum online beantragen, falls Sie eines benötigen. Wenn Sie visumfrei einreisen dürfen, müssen Sie Ihre Genehmigung in Duschanbe oder über ein Reisebüro erwerben.",
-      "it": "Il cosiddetto permesso GBAO (oblast' autonoma di Gorno-Badakshan) copre il Pamir, nell'est del Tagikistan.\nÈ possibile ottenere facilmente il permesso insieme al visto elettronico online, se necessario. Se si è idonei all'ingresso senza visto, è necessario acquistare il permesso a Dushanbe o tramite un'agenzia di viaggi.",
-      "es": "El permiso GBAO (Óblast Autónomo de Gorno-Badajshán) cubre el Pamir, al este de Tayikistán. Puede obtenerlo fácilmente en línea, junto con su visa electrónica, si la necesita. Si puede entrar sin visa, deberá adquirirlo en Dusambé o a través de una agencia de viajes.",
-      "pt": "A chamada permissão GBAO (região autônoma de Gorno-Badakshan) abrange o Pamir, no leste do Tadjiquistão.\nVocê pode obter facilmente sua permissão junto com seu visto eletrônico online, se precisar de um. Se você for elegível para entrar sem visto, terá que comprar sua permissão em Dushanbe ou por meio de uma agência de viagens.",
-      "nl": "De zogenaamde GBAO-vergunning (Autonome Oblast Gorno-Badakshan) dekt het Pamirgebergte in het oosten van Tadzjikistan.\nU kunt uw vergunning, indien nodig, eenvoudig online aanvragen, samen met uw e-visum. Als u zonder visum mag reizen, moet u uw vergunning in Doesjanbe of via een reisbureau aanschaffen.",
-      "pl": "Tak zwane zezwolenie GBAO (obwód autonomiczny Górno-Badachszan) obejmuje Pamir na wschodzie Tadżykistanu. Możesz łatwo uzyskać zezwolenie wraz z e-wizą online, jeśli jej potrzebujesz. Jeśli kwalifikujesz się do wjazdu bez wizy, musisz wykupić zezwolenie w Duszanbe – lub za pośrednictwem biura podróży.",
-      "ru": "Так называемое разрешение ГБАО (Горно-Бадакшанская автономная область) распространяется на Памир на востоке Таджикистана.\nВы можете легко получить разрешение вместе с электронной визой онлайн, если она вам нужна. Если вы имеете право на въезд без визы, вам необходимо приобрести разрешение в Душанбе или через туристическое агентство."
-    },
     "bounding_box": [
       69.93793769311009,
       36.666220776644025,
       74.87677978013485,
       39.38457145049526
     ],
+    "comment": "The so-called GBAO (Gorno-Badakshan autonomous oblast) covers the Pamir region in the east of Tajikistan. To enter, one needs a permit.\nYou can easily obtain your GBAO permit at the same time as your e-visa online, if you need one. If you're eligible to enter without visa, you'll have to purchase your permit in Dushanbe (OVIR office) - or through a travel agent, e.g. Visit Alay (https://visitalay.com) if you're coming from Osh.",
     "updatedAt": {
-      "_seconds": 1770482050,
-      "_nanoseconds": 442000000
+      "_seconds": 1793031413,
+      "_nanoseconds": 987000000
+    },
+    "comment_translations": {
+      "en": "The so-called GBAO (Gorno-Badakshan autonomous oblast) covers the Pamir region in the east of Tajikistan. To enter, one needs a permit.\nYou can easily obtain your GBAO permit at the same time as your e-visa online, if you need one. If you're eligible to enter without visa, you'll have to purchase your permit in Dushanbe (OVIR office) - or through a travel agent, e.g. Visit Alay (https://visitalay.com) if you're coming from Osh.",
+      "fr": "L'oblast autonome du Gorno-Badakshan (GBAO) couvre la région du Pamir, à l'est du Tadjikistan. Un permis est nécessaire pour y entrer.\n\nVous pouvez facilement obtenir votre permis GBAO en même temps que votre visa électronique, en ligne si besoin. Si vous êtes exempté de visa, vous devrez acheter votre permis à Douchanbé (au bureau de l'OVIR) ou auprès d'une agence de voyages, par exemple Visit Alay (https://visitalay.com) si vous venez d'Och.",
+      "de": "Das sogenannte Autonome Gebiet Gorno-Badachschan (GBAO) umfasst die Pamir-Region im Osten Tadschikistans. Für die Einreise ist eine Genehmigung erforderlich.\nSie können Ihre GBAO-Genehmigung, falls erforderlich, bequem online zusammen mit Ihrem E-Visum beantragen. Wenn Sie visumfrei einreisen dürfen, müssen Sie Ihre Genehmigung in Duschanbe (OVIR-Büro) oder über ein Reisebüro, z. B. Visit Alay (https://visitalay.com), erwerben, falls Sie aus Osch anreisen.",
+      "it": "La cosiddetta GBAO (Oblast' Autonoma del Gorno-Badakshan) comprende la regione del Pamir, nella parte orientale del Tagikistan. Per entrare, è necessario un permesso.\nÈ possibile ottenere facilmente il permesso per la GBAO online, contestualmente al visto elettronico, se necessario. Se si ha diritto all'ingresso senza visto, è necessario acquistare il permesso a Dushanbe (presso l'ufficio OVIR) o tramite un'agenzia di viaggi, ad esempio Visit Alay (https://visitalay.com) se si proviene da Oshkosh.",
+      "es": "La denominada GBAO (Óblast Autónomo de Gorno-Badakshan) abarca la región del Pamir, al este de Tayikistán. Para entrar, se necesita un permiso.\n\nSi lo necesita, puede obtener fácilmente su permiso de la GBAO en línea junto con su visa electrónica. Si cumple con los requisitos para entrar sin visa, deberá adquirir su permiso en Dushanbé (oficina de OVIR) o a través de una agencia de viajes, como Visit Alay (https://visitalay.com) si viene de Osh.",
+      "pt": "A chamada GBAO (Região Autônoma de Gorno-Badakshan) abrange a região do Pamir, no leste do Tadjiquistão. Para entrar, é necessário obter uma autorização.\nVocê pode obter facilmente sua autorização GBAO online, juntamente com seu visto eletrônico, se precisar. Se você tiver direito a entrar sem visto, precisará comprar sua autorização em Dushanbe (escritório da OVIR) ou por meio de uma agência de viagens, como a Visit Alay (https://visitalay.com), se estiver vindo de Osh.",
+      "nl": "De zogenaamde GBAO (Autonome Oblast Gorno-Badakshan) omvat de Pamir-regio in het oosten van Tadzjikistan. Om er binnen te komen, is een vergunning vereist.\nU kunt uw GBAO-vergunning eenvoudig online aanvragen, tegelijk met uw e-visum, indien nodig. Als u zonder visum mag binnenkomen, moet u uw vergunning in Doesjanbe (OVIR-kantoor) aanschaffen - of via een reisbureau, bijvoorbeeld Visit Alay (https://visitalay.com) als u vanuit Osh komt.",
+      "pl": "Tak zwany GBAO (Gorno-Badachszanski Obwód Autonomiczny) obejmuje region Pamir we wschodniej części Tadżykistanu. Aby wjechać, potrzebne jest zezwolenie. Możesz łatwo uzyskać zezwolenie GBAO online, jednocześnie z wizą elektroniczną, jeśli jej potrzebujesz. Jeśli kwalifikujesz się do wjazdu bez wizy, musisz wykupić zezwolenie w Duszanbe (biuro OVIR) lub za pośrednictwem biura podróży, np. Visit Alay (https://visitalay.com), jeśli przyjeżdżasz z Osz.",
+      "ru": "Так называемая ГБАО (Горно-Бадакшанская автономная область) охватывает Памирский регион на востоке Таджикистана. Для въезда необходимо разрешение.\nВы можете легко получить разрешение на въезд в ГБАО одновременно с электронной визой онлайн, если она вам нужна. Если вы имеете право на въезд без визы, вам необходимо приобрести разрешение в Душанбе (офис ОВИР) или через туристическое агентство, например, Visit Alay (https://visitalay.com), если вы едете из Оша."
     }
   }
 }

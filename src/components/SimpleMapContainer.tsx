@@ -16,11 +16,13 @@ import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, firstT
 import { getCountryByADM0A3 } from '../lib/data-loader'
 import { usePlanMap } from '../hooks/usePlanMap'
 import { usePlanWaypoints } from '../hooks/usePlanWaypoints'
+import { useSavedRouteOverlay } from '../hooks/useSavedRouteOverlay'
 import type { PlannedRoute } from '../lib/route-planner'
 import type { WaypointEdit } from '../lib/waypoint-routing'
 import type { TrimmedRoute } from '../lib/route-geometry'
 import { planLabels } from '../lib/plan-i18n'
 import { getTranslatedCountryName } from '../lib/i18n'
+import { routeUrls } from '../lib/route-urls'
 
 /**
  * Get the border post layer configuration
@@ -93,6 +95,8 @@ interface SimpleMapContainerProps {
   className?: string
   planMode?: boolean
   planRoute?: PlannedRoute | null
+  savedRoutes?: PlannedRoute[]
+  showSavedRoutes?: boolean
   planTrimmed?: TrimmedRoute | null
   planGeometryError?: boolean
   planHideRoute?: boolean
@@ -120,6 +124,8 @@ export default function SimpleMapContainer({
   className = "map-container",
   planMode = false,
   planRoute = null,
+  savedRoutes = [],
+  showSavedRoutes = true,
   planTrimmed = null,
   planGeometryError = false,
   planHideRoute = false,
@@ -788,9 +794,7 @@ export default function SimpleMapContainer({
           button.disabled = true
           button.textContent = labels.findingRoute
           try {
-            const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
-            const routeUrl = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
-            const indexUrl = process.env.NEXT_PUBLIC_ROUTES_TRACKS_URL || `${routeUrl}.tracks.json`
+            const indexUrl = routeUrls().tracks
             const response = await fetch(indexUrl)
             if (!response.ok) throw new Error(`Track index returned ${response.status}`)
             const index = await response.json()
@@ -2218,9 +2222,10 @@ export default function SimpleMapContainer({
     if (!visible) routePopupRef.current?.remove()
   }, [showRoutes, colorScheme, isLoaded, planMode])
 
-  usePlanMap(map, isLoaded, planMode,
+  useSavedRouteOverlay(map, isLoaded, savedRoutes, showSavedRoutes, planMode ? planRoute?.id : null, planMode)
+  usePlanMap(map, isLoaded, planMode && showSavedRoutes && planRoute?.visible !== false,
     planHideRoute ? [] : planGeometryError ? planRoute?.segmentIds || [] : planTrimmed?.fullSegmentIds || planRoute?.segmentIds.slice(1, -1) || [],
-    planSelectedSegments, planHideRoute ? undefined : planTrimmed?.features)
+    planSelectedSegments, planHideRoute ? undefined : planTrimmed?.features, planRoute?.color || '#ff0000')
   usePlanWaypoints(map, isLoaded, planMode, planReady, {
     route: planRoute, onEdit: onPlanEdit, onRemove: onPlanRemoveWaypoint,
     onCancel: onPlanCancelPreview, waypointLabel: planLabels(language).waypoint
@@ -2298,10 +2303,9 @@ export default function SimpleMapContainer({
 
       const routeMap = map.current
       const installRoutes = () => {
-        const routeUrl = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
-        addRouteLayers(routeMap, routeUrl, showRoutesRef.current, selectedRouteRef.current, selectedSegmentRef.current)
+        addRouteLayers(routeMap, routeUrls().archive, showRoutesRef.current, selectedRouteRef.current, selectedSegmentRef.current)
         // Other map overlays may be installed after style.load.
-        routeMap.once('idle', () => orderRouteLayers(routeMap))
+        routeMap.once('idle', () => orderRouteLayers(routeMap, planModeRef.current))
       }
       routeMap.on('style.load', installRoutes)
 
@@ -3005,12 +3009,6 @@ export default function SimpleMapContainer({
       {showLegend && (
         <div className="absolute top-20 left-16 bg-white bg-opacity-95 rounded-lg shadow-lg z-10 max-w-sm">
           <div className="p-3">
-          {colorScheme === 'overlanding' && !planMode && (
-            <label className="flex items-center gap-2 mb-3 text-sm text-gray-800 cursor-pointer">
-              <input type="checkbox" checked={showRoutes} onChange={event => setShowRoutes(event.target.checked)} />
-              <span>Show routes</span>
-            </label>
-          )}
           {/* Color Scheme Selector */}
           <div className="mb-4">
             <div className="flex space-x-1 mb-3">
@@ -3393,6 +3391,12 @@ export default function SimpleMapContainer({
                 </div>
               </div>
             </>
+          )}
+          {colorScheme === 'overlanding' && !planMode && (
+            <label className="flex items-center gap-2 mt-4 text-sm text-gray-800 cursor-pointer">
+              <input type="checkbox" checked={showRoutes} onChange={event => setShowRoutes(event.target.checked)} />
+              <span>Show routes</span>
+            </label>
           )}
 
           {/* App Store Buttons */}

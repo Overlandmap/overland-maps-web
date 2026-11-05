@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-04-22T09:04:08.960Z",
+    "generatedAt": "2026-11-27T13:10:41.222Z",
     "totalCountries": 242,
     "countriesWithIso3": 0,
     "countriesWithBorders": 0
@@ -299,9 +299,12 @@
           "ru": "Луанда",
           "zh": "羅安達"
         },
+        "stay_duration": "30 days",
+        "tip": "8€ entry tax per vehicle",
+        "carnet": 0,
         "updatedat": {
-          "_seconds": 1770199379,
-          "_nanoseconds": 188000000
+          "_seconds": 1794123695,
+          "_nanoseconds": 71000000
         }
       },
       "borderIds": [],
@@ -719,9 +722,10 @@
           "zh": "亚美尼亚",
           "pt": "Armênia"
         },
+        "visa_comment": "No visa needed for most European countries, USA, UK (180 days).",
         "updatedat": {
-          "_seconds": 1770199380,
-          "_nanoseconds": 191000000
+          "_seconds": 1795507222,
+          "_nanoseconds": 889000000
         }
       },
       "borderIds": [],
@@ -913,7 +917,6 @@
         "carnet_comment": "If you have a carnet, then the procedure for importing your vehicle is pretty straightforward.\nThere's a possibility of requesting a VIA (Vehicle Import Approval), this means basically the importation of the vehicle with full payment of taxes and duties, so it is long and expensive. See: https://www.infrastructure.gov.au/infrastructure-transport-vehicles/vehicles/importing-road-vehicle-australia",
         "insurance": 3,
         "visa": 0,
-        "visa_comment": "Most Europeans, British, Americans, Candaians nationals can enter visa-free with an ETA. They can stay a maximum of 3 months within a year. Register using the ETA app (20 AUD fee).\nYou can also apply for an eVisa (3 months) or a tourist visa (up to 12 months).",
         "visa_comment_translations": {
           "en": "Most Europeans, British, Americans, Candaians nationals can enter visa-free with an ETA. They can stay a maximum of 3 months within a year. Register using the ETA app (20 AUD fee).\nYou can also apply for an eVisa (3 months) or a tourist visa (up to 12 months).",
           "fr": "La plupart des ressortissants européens, britanniques, américains et canadiens peuvent entrer sans visa avec une ETA. Leur séjour est limité à trois mois par an. L’inscription se fait via l’application ETA (20 AUD).\n\nVous pouvez également demander un visa électronique (3 mois) ou un visa touristique (jusqu’à 12 mois).",
@@ -954,9 +957,13 @@
           "ru": "Австралия",
           "zh": "澳大利亞"
         },
+        "eta": true,
+        "eta_price": "20 AUD",
+        "visa_comment": "Most Europeans, British, Americans, Candaians nationals can enter visa-free with an ETA. They can stay a maximum of 3 months within a year.\nYou can also apply for an eVisa (3 months) or a tourist visa (up to 12 months).",
+        "eta_website": "https://etaaustraliaonline.com/",
         "updatedat": {
-          "_seconds": 1770199380,
-          "_nanoseconds": 781000000
+          "_seconds": 1787987823,
+          "_nanoseconds": 448000000
         }
       },
       "borderIds": [],
@@ -1117,9 +1124,11 @@
           "es": "Bak",
           "it": "Bak"
         },
+        "visaprice": 23,
+        "visapricecurrency": "EUR",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 393000000
+          "_seconds": 1795507236,
+          "_nanoseconds": 536000000
         }
       },
       "borderIds": [],
@@ -1148,8 +1157,6 @@
         "timezone": "Africa/Bujumbura",
         "insurance_scheme": "yellow_card",
         "visa_url": "https://migration.gov.bi/Apply",
-        "visa": 2,
-        "visa_comment": "30 days / 70$",
         "visa_comment_translations": {
           "en": "30 days / 70$",
           "fr": "30 jours / 70 $",
@@ -1180,9 +1187,15 @@
           "zh": "布琼布拉",
           "pt": "Gitega"
         },
+        "visa": 1,
+        "visapricecurrency": "USD",
+        "visaprice": 40,
+        "visa_comment": "Most nationals need a visa, except for the neighbor countries. \nYou get a 3-days transit visa for 40$ at the border, that you can extend in Bujumbura if needed.\nAn e-visa is 70$ for 30 days.",
+        "carnet": 0,
+        "tip": "15$ for the TIP at the border.",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 495000000
+          "_seconds": 1795455659,
+          "_nanoseconds": 203000000
         }
       },
       "borderIds": [],
@@ -1294,9 +1307,11 @@
           "zh": "波多諾伏",
           "pt": "Porto Novo"
         },
+        "visaprice": 50,
+        "visapricecurrency": "EUR",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 775000000
+          "_seconds": 1795499487,
+          "_nanoseconds": 265000000
         }
       },
       "borderIds": [],
@@ -1328,7 +1343,6 @@
         "timezone": "Africa/Ouagadougou",
         "visa": 2,
         "visa_url": "https://applicant.visaburkina.bf",
-        "visa_comment": "VOA is available, but more expensive than acquiring and e-visa in advance.",
         "visa_comment_translations": {
           "en": "VOA is available, but more expensive than acquiring and e-visa in advance.",
           "fr": "Le VOA est disponible, mais plus cher que l'obtention d'un visa électronique à l'avance.",
@@ -1358,9 +1372,13 @@
           "ru": "Уагадугу",
           "zh": "瓦加杜古"
         },
+        "visaprice": 100,
+        "visapricecurrency": "EUR",
+        "visa_comment": "VOA is available, but more expensive than acquiring and e-visa in advance (66 000 CFA).\nUS and French nationals may face difficulty in obtaining a visa since they broke diplomatic relations.",
+        "comment": "Except for Ouagadougou, Burkina Faso is pretty unsafe to travel to. In particular, all border areas are to be avoided.",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 860000000
+          "_seconds": 1795532667,
+          "_nanoseconds": 597000000
         }
       },
       "borderIds": [],
@@ -1438,9 +1456,11 @@
           "ru": "Бангладеш",
           "zh": "孟加拉国"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 51,
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 972000000
+          "_seconds": 1795507767,
+          "_nanoseconds": 615000000
         }
       },
       "borderIds": [],
@@ -2133,11 +2153,6 @@
       "parameters": {
         "adm0_a3": "BWA",
         "area": 581730,
-        "borders": {
-          "-KwAYrkUWDYSb3iIOPP1": "ZAF",
-          "-KwAYrkgJYWIl4Jp64DD": "ZWE",
-          "-KwAYrlDWmZeWBQ20e1T": "NAM"
-        },
         "capital": "Gaborone",
         "continent": "Africa",
         "currency": "BWP",
@@ -2183,6 +2198,12 @@
         "updatedat": {
           "_seconds": 1770199383,
           "_nanoseconds": 779000000
+        },
+        "borders": {
+          "-KwAYrlDWmZeWBQ20e1T": "NAM",
+          "-KwAYrkgJYWIl4Jp64DD": "ZWE",
+          "-KwAYrkUWDYSb3iIOPP1": "ZAF",
+          "DBY5ps41rHsN3zcLMSV3": "ZMB"
         }
       },
       "borderIds": [],
@@ -2283,9 +2304,12 @@
           "ru": "Оттава",
           "zh": "渥太華"
         },
+        "eta": true,
+        "eta_website": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/apply.html",
+        "eta_price": "7 CAD",
         "updatedat": {
-          "_seconds": 1770199383,
-          "_nanoseconds": 972000000
+          "_seconds": 1787987600,
+          "_nanoseconds": 576000000
         }
       },
       "borderIds": [],
@@ -2553,9 +2577,6 @@
         "overlanding": 3,
         "population": 22702000,
         "timezone": "Africa/Abidjan",
-        "visa": 3,
-        "visa_url": "https://snedai.com/visaenambassade/",
-        "visa_comment": "No visa needed for many African nationalities.\nAn eVisa is available for an entry by air only (73 €).\nOverlanders can obtain their visa at an embassy in a nearby country, after having enrolled (see the link).",
         "comment": "You need a yellow fever vaccination certificate to enter.",
         "comment_translations": {
           "en": "You need a yellow fever vaccination certificate to enter.",
@@ -2604,9 +2625,13 @@
           "ru": "Ямусукро",
           "zh": "亞穆蘇克羅"
         },
+        "visaprice": 73,
+        "visapricecurrency": "EUR",
+        "visa": 2,
+        "visa_comment": "An eVisa is available for an entry by air, but also overland (this is not mentioned in the website).\nOverlanders can also obtain their visa at an embassy in a nearby country, after having enrolled (https://snedai.com/visaenambassade/).",
         "updatedat": {
-          "_seconds": 1770199384,
-          "_nanoseconds": 454000000
+          "_seconds": 1795502654,
+          "_nanoseconds": 260000000
         }
       },
       "borderIds": [],
@@ -2637,7 +2662,6 @@
         "timezone": "Africa/Douala",
         "visa": 2,
         "visa_url": "https://www.evisacam.cm",
-        "visa_comment": "Price: 153€ / 180 days.",
         "visa_comment_translations": {
           "en": "Price: 153€ / 180 days.",
           "fr": "Prix : 153 € / 180 jours.",
@@ -2678,9 +2702,13 @@
           "fr": "Yaound",
           "it": "Yaound"
         },
+        "visaprice": 153,
+        "visapricecurrency": "EUR",
+        "comment": "The English province is fighting against the central government, so it is unsafe for now (around Bamenda). In particular, if you want to take the Mamfe-Ekok road to reach Nigeria, you'll have to travel in convoy with the army.\nThe area between Nigeria and Tchad, north of Garoua is also unsafe to travel to.",
+        "visa_comment": "Price: 153€ / 180 days.\nNote: if you want to enter Cameroon from Nigeria via [Ekok](@ WVM0Wc91p8OleulCRtxs), you'll need a sticker visa. For this, you'll have to either visit an embassy for a regular visa (such as in Abuja, or the consulate in Calabar).",
         "updatedat": {
-          "_seconds": 1770199384,
-          "_nanoseconds": 561000000
+          "_seconds": 1795612793,
+          "_nanoseconds": 675000000
         }
       },
       "borderIds": [],
@@ -2717,7 +2745,6 @@
         "comment": "Most of the country is in ruins, the roads are missing in many provinces, except for the transit between Kinshasa and Matadi",
         "insurance_scheme": "yellow_card",
         "visa": 3,
-        "visa_comment": "There is now the possibility of purchasing an eVisa online, but it's expensive (300$ + 90$) and it's currently only valid for an entry by air.\nYou should normally get your visa in your home country. It is more difficult to get it in Africa. You can try in Accra but there is no guarantee you'll get it.",
         "bounding_box": [
           12.213672,
           -13.453809,
@@ -2743,10 +2770,6 @@
           "zh": "金沙薩"
         },
         "money": "USD is widely accepted, especially in hotels and fuel stations, but EUR and other currencies can be easily changed for COD on the street.",
-        "updatedat": {
-          "_seconds": 1776783900,
-          "_nanoseconds": 833000000
-        },
         "comment_translations": {
           "en": "Most of the country is in ruins, the roads are missing in many provinces, except for the transit between Kinshasa and Matadi",
           "fr": "La majeure partie du pays est en ruines, les routes sont inexistantes dans de nombreuses provinces, à l'exception de l'axe de transit entre Kinshasa et Matadi.",
@@ -2779,6 +2802,13 @@
           "nl": "De Amerikaanse dollar wordt overal geaccepteerd, vooral in hotels en bij tankstations, maar euro's en andere valuta kunnen gemakkelijk op straat worden omgewisseld voor contant geld.",
           "pl": "Dolary amerykańskie są powszechnie akceptowane, zwłaszcza w hotelach i na stacjach benzynowych, ale EUR i inne waluty można bez problemu wymienić na płatność za pobraniem na ulicy.",
           "ru": "Доллар США широко принимается к оплате, особенно в отелях и на автозаправочных станциях, но евро и другие валюты можно легко обменять на наличный расчет на улице."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 110,
+        "visa_comment": "There is now the possibility of purchasing an eVisa online, but it's expensive (300$ + 90$) and it's currently only valid for an entry by air.\nYou should normally get your visa in your home country. It is more difficult to get it in Africa. It seems the best places to get it are in Conakry (110$) or Accra (250$), or in Windhoek (75$) if coming from the south.",
+        "updatedat": {
+          "_seconds": 1795613033,
+          "_nanoseconds": 355000000
         }
       },
       "borderIds": [],
@@ -2831,9 +2861,13 @@
           "ru": "Браззавиль",
           "zh": "布拉柴維爾"
         },
+        "carnet": 0,
+        "visaprice": 83,
+        "visapricecurrency": "EUR",
+        "visa_comment": "Available at many embassies, one of the easy visa to get.\n55000 CFA / 30 days\nalso: 27500 CFA / 15 days",
         "updatedat": {
-          "_seconds": 1770199384,
-          "_nanoseconds": 772000000
+          "_seconds": 1795503167,
+          "_nanoseconds": 402000000
         }
       },
       "borderIds": [],
@@ -3000,7 +3034,6 @@
         "timezone": "Atlantic/Cape_Verde",
         "visa_url": "https://www.ease.gov.cv/",
         "visa": 0,
-        "visa_comment": "No visa needed for most nationalities, but an ETA is required, to be purchased online.",
         "visa_comment_translations": {
           "en": "No visa needed for most nationalities, but an ETA is required, to be purchased online.",
           "fr": "La plupart des nationalités n'ont pas besoin de visa, mais une ETA est requise et doit être achetée en ligne.",
@@ -3032,9 +3065,10 @@
           "ru": "Кабо-Верде",
           "zh": "維德角"
         },
+        "visa_comment": "No visa needed for most nationalities, but a pre-registration online is required (30 $).",
         "updatedat": {
-          "_seconds": 1770199385,
-          "_nanoseconds": 210000000
+          "_seconds": 1794076072,
+          "_nanoseconds": 483000000
         }
       },
       "borderIds": [],
@@ -3721,7 +3755,6 @@
           "pl": "Południe kraju stopniowo otwiera się na turystykę, jednak sytuacja bezpieczeństwa jest nadal skomplikowana, a turyści potrzebują eskorty wojskowej i przewodnika, aby móc zwiedzić obszary wokół Djanet i Tamanrasset.",
           "ru": "Юг страны постепенно открывается для туризма, но ситуация с безопасностью по-прежнему сложная, и туристам требуется армейский эскорт и гид для осмотра окрестностей Джанета и Таманрассета."
         },
-        "comment": "The south of the country is progressively opening to tourism, but the security situation is still complicated, and tourists need an army escort on certain roads leading to the south, and a guide to explore the areas around Djanet and Tamanrasset.",
         "visa_comment": "The visa can be obtained at any consulate for 90 days / 110€. If you use a travel agency, they can also arrange a visa on arrival, so that you don't have to visit a consulate.",
         "bounding_box": [
           -8.68335,
@@ -3750,9 +3783,12 @@
           "zh": "阿爾及爾",
           "pt": "Argel"
         },
+        "visaprice": 110,
+        "visapricecurrency": "EUR",
+        "comment": "The south of the country is progressively opening to tourism, but the security situation is still complicated, and tourists need an army escort on certain roads leading to the south, and a guide to explore the areas around Djanet and Tamanrasset. The Libyan and Mali border areas are clearly unsafe.\nOn the other hand, the border between Algeria and Mauritania had opened up to tourists, without escort.",
         "updatedat": {
-          "_seconds": 1770199386,
-          "_nanoseconds": 583000000
+          "_seconds": 1795533353,
+          "_nanoseconds": 88000000
         }
       },
       "borderIds": [],
@@ -3872,9 +3908,12 @@
           "zh": "埃及",
           "pt": "Egito"
         },
+        "visa_url": "https://visa2egypt.gov.eg/",
+        "visapricecurrency": "USD",
+        "visaprice": 30,
         "updatedat": {
-          "_seconds": 1770199386,
-          "_nanoseconds": 786000000
+          "_seconds": 1795506713,
+          "_nanoseconds": 599000000
         }
       },
       "borderIds": [],
@@ -3893,7 +3932,6 @@
           "-KwAYrknD3lyFui89uyz": "ETH"
         },
         "capital": "ኣስመራ",
-        "comment": "This marxist country makes it very difficult to enter with their own vehicle.",
         "continent": "Africa",
         "currency": "ERN",
         "driving": "r",
@@ -3939,9 +3977,10 @@
           "zh": "厄立特里亚",
           "pt": "Eritreia"
         },
+        "comment": "It is for all intent and purposes impossible to enter Eritrea with their own vehicle. You can fly into Asmara, but to travel outside of the capital you need a permit.",
         "updatedat": {
-          "_seconds": 1770199386,
-          "_nanoseconds": 874000000
+          "_seconds": 1795368591,
+          "_nanoseconds": 427000000
         }
       },
       "borderIds": [],
@@ -3954,11 +3993,6 @@
       "parameters": {
         "adm0_a3": "ESP",
         "area": 505940,
-        "borders": {
-          "-KwAYrilPTak2V5qXJhB": "FRA",
-          "-KwAYrivgBljMAZ6H3mb": "AND",
-          "-KwAYrlVi56-A6YCp3uP": "PRT"
-        },
         "capital": "Madrid",
         "continent": "Europe",
         "currency": "EUR",
@@ -3995,6 +4029,12 @@
         "updatedat": {
           "_seconds": 1770199387,
           "_nanoseconds": 60000000
+        },
+        "borders": {
+          "-KwAYrilPTak2V5qXJhB": "FRA",
+          "-KwAYrivgBljMAZ6H3mb": "AND",
+          "-KwAYrlVi56-A6YCp3uP": "PRT",
+          "NQcnDgA5cYKdtXKy4spc": "MAR"
         }
       },
       "borderIds": [],
@@ -4069,15 +4109,6 @@
         "population": 99391000,
         "timezone": "Africa/Addis_Ababa",
         "visa": 2,
-        "borders": {
-          "-KwAYrkFcKjI2_gzi73Q": "SOM",
-          "-KwAYrkLTqshBwGbGsoC": "DJI",
-          "-KwAYrkQFfpOvAfkMHSE": "SDN",
-          "-KwAYrknD3lyFui89uyz": "ERI",
-          "-KwAYrlsnzOiE8_64JPY": "SOL",
-          "-KwAYrltYoSuss-mGgUz": "KEN"
-        },
-        "comment": "Travel is Ethiopia is made difficult by the ongoing conflict, and also due to the large deposit needed to bring a vehicle in.",
         "carnet": 0,
         "insurance_scheme": "yellow_card",
         "visa_url": "https://www.evisa.gov.et/information/tourist",
@@ -4133,9 +4164,21 @@
           "zh": "埃塞俄比亚",
           "pt": "Etiópia"
         },
+        "borders": {
+          "-KwAYrkFcKjI2_gzi73Q": "SOM",
+          "-KwAYrkLTqshBwGbGsoC": "DJI",
+          "-KwAYrkQFfpOvAfkMHSE": "SDN",
+          "-KwAYrknD3lyFui89uyz": "ERI",
+          "-KwAYrlsnzOiE8_64JPY": "SOL",
+          "-KwAYrltYoSuss-mGgUz": "KEN",
+          "xev4XScRfoYdr6VXOwsb": "SDS"
+        },
+        "comment": "Travel is Ethiopia is made difficult by the ongoing conflict, and also due to the large deposit needed to bring a vehicle in (about 400$).",
+        "visapricecurrency": "USD",
+        "visaprice": 62,
         "updatedat": {
-          "_seconds": 1770199387,
-          "_nanoseconds": 306000000
+          "_seconds": 1795506508,
+          "_nanoseconds": 183000000
         }
       },
       "borderIds": [],
@@ -4461,7 +4504,6 @@
         "overlanding": 3,
         "population": 1725000,
         "timezone": "Africa/Libreville",
-        "visa": 3,
         "bounding_box": [
           8.703125,
           -3.916309,
@@ -4481,9 +4523,13 @@
           "ru": "Либревиль",
           "zh": "利伯維爾"
         },
+        "visa": 2,
+        "visa_url": "https://evisa.dgdi.ga/",
+        "visaprice": 85,
+        "visapricecurrency": "EUR",
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 16000000
+          "_seconds": 1795450357,
+          "_nanoseconds": 872000000
         }
       },
       "borderIds": [],
@@ -4588,10 +4634,6 @@
           "zh": "倫敦",
           "pt": "Londres"
         },
-        "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 210000000
-        },
         "translations": {
           "nl": "Verenigd Koninkrijk",
           "zh": "英国",
@@ -4603,6 +4645,13 @@
           "es": "Reino Unido",
           "ru": "Великобритания",
           "ja": "イギリス"
+        },
+        "eta": true,
+        "eta_website": "https://www.gov.uk/eta/apply",
+        "eta_price": "20 GBP",
+        "updatedat": {
+          "_seconds": 1787987192,
+          "_nanoseconds": 220000000
         }
       },
       "borderIds": [],
@@ -4766,8 +4815,6 @@
           "pl": "Do wjazdu do kraju wymagany jest karnet. W rzadkich przypadkach podróżni mogli wjechać do kraju bez niego, płacąc bardzo drogie zezwolenie.",
           "ru": "Для въезда в страну необходим карнет. В редких случаях путешественникам удавалось въехать в страну и без него, заплатив очень дорогое разрешение."
         },
-        "visa": 3,
-        "visa_comment": "The visa must be requested in your home country, in theory a visa en route isn't possible.\nOverlanders have managed to get a visa at the embassy in Conakry or Abidjan, but it is by no means guaranteed.",
         "visa_comment_translations": {
           "en": "The visa must be requested in your home country, in theory a visa en route isn't possible.\nOverlanders have managed to get a visa at the embassy in Conakry or Abidjan, but it is by no means guaranteed.",
           "fr": "Le visa doit être demandé dans votre pays d'origine ; en théorie, un visa en cours de route est impossible.\n\nCertains voyageurs ont réussi à obtenir un visa à l'ambassade à Conakry ou à Abidjan, mais cela n'est en aucun cas garanti.",
@@ -4799,9 +4846,14 @@
           "zh": "阿克拉",
           "pt": "Acra"
         },
+        "visa": 2,
+        "visa_url": "https://evisa.immigration.gov.gh/",
+        "visapricecurrency": "USD",
+        "visaprice": 260,
+        "visa_comment": "Th e-visa is available for 260$ / 60 days, but if you go to an embassy, a sticker visa is cheaper. Try in Abidjan or Freetown.",
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 495000000
+          "_seconds": 1795613282,
+          "_nanoseconds": 517000000
         }
       },
       "borderIds": [],
@@ -4855,9 +4907,12 @@
           "zh": "科納克里",
           "pt": "Conacri"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 100,
+        "visa_comment": "Apply online, you'll need a hotel reservation and proof of onward travel. Write a note (in French) explaining you're traveling overland if you have no flight ticket to show.\nWarning: it takes 45 days to issue the visa (not counting the week-ends).\nBring 2 printouts to be stamped at the border.\nEntering via a land border, you'll need to go to Conakry within 5 days to get the visa sticker in your passport. Failing that, you may be fined at the exit.\n100$ / 90 days",
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 605000000
+          "_seconds": 1795502279,
+          "_nanoseconds": 146000000
         }
       },
       "borderIds": [],
@@ -4883,7 +4938,6 @@
         "population": 1991000,
         "timezone": "Africa/Banjul",
         "visa": 0,
-        "visa_comment": "Most nationalities can enter visa-free, except France, Spain, Portugal and the USA who will need to get a visa on arrival (available at the borders).",
         "visa_comment_translations": {
           "en": "Most nationalities can enter visa-free, except France, Spain, Portugal and the USA who will need to get a visa on arrival (available at the borders).",
           "fr": "La plupart des nationalités peuvent entrer sans visa, à l'exception de la France, de l'Espagne, du Portugal et des États-Unis qui devront obtenir un visa à leur arrivée (disponible aux frontières).",
@@ -4914,9 +4968,12 @@
           "ru": "Банжул",
           "zh": "班珠爾"
         },
+        "visa_comment": "Many nationalities can enter visa-free for 30 days: UK, Canada, Germany, Belgium, Poland, Spain, Sweden, etc.\nExceptions: USA, France, Switzerland, Austria, Portugal, etc. Those nationals will need to get a visa on arrival (available at the borders).\nPrice: 7000 Delasi (about 112$).",
+        "visapricecurrency": "USD",
+        "visaprice": 112,
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 708000000
+          "_seconds": 1795502057,
+          "_nanoseconds": 407000000
         }
       },
       "borderIds": [],
@@ -4943,7 +5000,6 @@
         "population": 1844000,
         "timezone": "Africa/Bissau",
         "visa": 3,
-        "visa_comment": "The visa is easy to get in Zinguinchor.",
         "insurance_scheme": "brown_card",
         "bounding_box": [
           -16.711816,
@@ -4966,9 +5022,12 @@
           "ru": "Бисау",
           "zh": "比紹"
         },
+        "visaprice": 85,
+        "visapricecurrency": "EUR",
+        "visa_comment": "The visa is easy to get in Zinguinchor: 25000 CFA / 30 days.",
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 803000000
+          "_seconds": 1795501222,
+          "_nanoseconds": 439000000
         }
       },
       "borderIds": [],
@@ -5018,9 +5077,11 @@
           "ru": "Малабо",
           "zh": "馬拉博"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 150,
         "updatedat": {
-          "_seconds": 1770199388,
-          "_nanoseconds": 886000000
+          "_seconds": 1795500035,
+          "_nanoseconds": 596000000
         }
       },
       "borderIds": [],
@@ -5681,9 +5742,12 @@
           "zh": "雅加達",
           "pt": "Jacarta"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 28,
+        "visa_comment": "500 000 IDR /30 days at the border (select sea, air and land borders).",
         "updatedat": {
-          "_seconds": 1770199390,
-          "_nanoseconds": 264000000
+          "_seconds": 1795508049,
+          "_nanoseconds": 583000000
         }
       },
       "borderIds": [],
@@ -5784,7 +5848,6 @@
           "pl": "6 miesięcy w okresie 12 miesięcy",
           "ru": "6 месяцев в течение 12 месяцев"
         },
-        "visa_comment": "You can very easily get an e-visa online, or a \"sticker\" visa in an embassy.\nNote that if you have an e-visa you can only enter via certain borders, currently at all airports and from Nepal at the \nBut it you have a multiple-entry e-visa, and you have entered the country by air, then you can later re-enter India at a land border, should you, e.g., visit Nepal and come back.\nIf you're coming into India overland, then you'll need to get your visa from an embassy, which will stick a visa into your passport.",
         "bounding_box": [
           68.165039,
           6.748682,
@@ -5809,10 +5872,6 @@
           "pt": "Nova Deli"
         },
         "comment": "Note that special permits (free) are required for the following areas:\n- Ladakh [border areas](@in-ladakh)\n- [Spiti](@in-spiti)\n- [Sikkim](@in-sikkim)\n- [Arunachal Pradesh](@in-arunachal)\nMotorcycles are banned from motorways (europe-style, separated), but they also don't pay any toll. For foreigners driving their car/truck, it doesn't seem possible to join the FASTag automatic collecting system, so you'll have to pay at the gate. If you pay in cash, the price is double, but if you pay with UPI, then the price is only 25% more.\nNote that the Indian law forbids depicting the actual border with China (LaC) and Pakistan (LoC); nevertheless, this map reflects the current, real situation on the ground.",
-        "updatedat": {
-          "_seconds": 1770799674,
-          "_nanoseconds": 182000000
-        },
         "comment_translations": {
           "en": "Note that special permits (free) are required for the following areas:\n- Ladakh [border areas](@in-ladakh)\n- [Spiti](@in-spiti)\n- [Sikkim](@in-sikkim)\n- [Arunachal Pradesh](@in-arunachal)\nMotorcycles are banned from motorways (europe-style, separated), but they also don't pay any toll. For foreigners driving their car/truck, it doesn't seem possible to join the FASTag automatic collecting system, so you'll have to pay at the gate. If you pay in cash, the price is double, but if you pay with UPI, then the price is only 25% more.\nNote that the Indian law forbids depicting the actual border with China (LaC) and Pakistan (LoC); nevertheless, this map reflects the current, real situation on the ground.",
           "fr": "Veuillez noter que des permis spéciaux (gratuits) sont requis pour les zones suivantes :\n\n- Ladakh [zones frontalières](@in-ladakh)\n- [Spiti](@in-spiti)\n- [Sikkim](@in-sikkim)\n- [Arunachal Pradesh](@in-arunachal)\nLes motos sont interdites sur les autoroutes (à l'européenne, séparées), mais elles n'y paient pas de péage. Pour les étrangers conduisant leur voiture ou leur camion, il ne semble pas possible d'adhérer au système de péage automatique FASTag ; le paiement se fera donc à l'entrée. Le prix est doublé en espèces, mais seulement 25 % plus cher en cas de paiement par UPI.\n\nVeuillez noter que la loi indienne interdit de représenter la frontière réelle avec la Chine (LaC) et le Pakistan (LoC) ; néanmoins, cette carte reflète la situation actuelle sur le terrain.",
@@ -5834,6 +5893,13 @@
           "nl": "Je kunt heel gemakkelijk online een e-visum aanvragen, of een visumsticker bij een ambassade.\n\nHoud er rekening mee dat je met een e-visum alleen via bepaalde grensovergangen India kunt binnenkomen, momenteel via alle luchthavens en vanuit Nepal via de grensposten.\nMaar als je een e-visum voor meerdere binnenkomsten hebt en je bent India per vliegtuig binnengekomen, dan kun je later India weer binnenkomen via een landgrens, bijvoorbeeld als je Nepal bezoekt en terugkomt.\n\nAls je India over land binnenkomt, moet je je visum aanvragen bij een ambassade, die een visumsticker in je paspoort plakt.",
           "pl": "Możesz bardzo łatwo uzyskać wizę elektroniczną online lub wizę „naklejkową” w ambasadzie.\nPamiętaj, że jeśli posiadasz wizę elektroniczną, możesz wjechać do Indii tylko przez niektóre granice, obecnie na wszystkich lotniskach, a z Nepalu przez…\nJeśli jednak posiadasz wizę elektroniczną wielokrotnego wjazdu i wjechałeś do kraju drogą lotniczą, możesz później ponownie wjechać do Indii przez granicę lądową, np. jeśli odwiedzisz Nepal i wrócisz.\nJeśli wjeżdżasz do Indii drogą lądową, musisz uzyskać wizę w ambasadzie, która wklei wizę do Twojego paszportu.",
           "ru": "Электронную визу можно легко получить онлайн, или же визу в виде наклейки в посольстве.\nОбратите внимание, что при наличии электронной визы въезд возможен только через определенные границы, в настоящее время — через все аэропорты, а из Непала — через другие.\nОднако, если у вас многократная электронная виза, и вы въехали в страну воздушным путем, то позже вы можете повторно въехать в Индию через сухопутную границу, если, например, посетите Непал и вернетесь обратно.\nЕсли вы въезжаете в Индию по суше, вам потребуется получить визу в посольстве, которое вклеит визу в ваш паспорт."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 25,
+        "visa_comment": "You can very easily get an e-visa online, or a \"sticker\" visa in an embassy.\nNote that if you have an e-visa you can only enter via certain borders, currently at all airports and from Nepal at the \nBut it you have a multiple-entry e-visa, and you have entered the country by air, then you can later re-enter India at a land border, should you, e.g., visit Nepal and come back.\nIf you're coming into India overland, then you'll need to get your visa from an embassy, which will stick a visa into your passport.\neVisa is 25$/30 days, 40$/1 year. Price is reduced during April-June (10$).",
+        "updatedat": {
+          "_seconds": 1795507725,
+          "_nanoseconds": 673000000
         }
       },
       "borderIds": [],
@@ -6083,41 +6149,8 @@
         "timezone": "Asia/Baghdad",
         "visa": 2,
         "visa_url": "https://eservice.evisa.iq/",
-        "visa_comment_translations": {
-          "en": "The fee is 206,000 IQD, (about 160$) for most nationals (30 days).\nIf you require a visa for the Kurdistan region only, you can get it at the port of entry (100'000 IQD), or online (75$) at:\nhttps://visit.gov.krd/\nIsraelis are banned from Iraq.",
-          "fr": "Les frais s'élèvent à 206 000 IQD (environ 160 $) pour la plupart des ressortissants (séjour de 30 jours).\n\nSi vous avez besoin d'un visa uniquement pour la région du Kurdistan, vous pouvez l'obtenir au point d'entrée (100 000 IQD) ou en ligne (75 $) sur :\n\nhttps://visit.gov.krd/ Les ressortissants israéliens ne sont pas autorisés à entrer en Irak.",
-          "de": "Die Gebühr beträgt 206.000 IQD (ca. 160 US-Dollar) für die meisten Staatsangehörigen (30 Tage).\nWenn Sie nur ein Visum für die Region Kurdistan benötigen, können Sie dieses bei der Einreise (100.000 IQD) oder online (75 US-Dollar) unter folgendem Link beantragen:\n\nhttps://visit.gov.krd/\nIsraelen ist die Einreise in den Irak untersagt.",
-          "it": "La tariffa è di 206.000 IQD (circa 160 $) per la maggior parte dei cittadini (30 giorni).\nSe hai bisogno di un visto solo per la regione del Kurdistan, puoi ottenerlo al porto di ingresso (100.000 IQD) o online (75 $) all'indirizzo:\nhttps://visit.gov.krd/\nAgli israeliani è vietato l'ingresso in Iraq.",
-          "es": "La tarifa es de 206.000 dinares iraquíes (unos 160 dólares) para la mayoría de los ciudadanos (30 días).\nSi necesita una visa solo para la región del Kurdistán, puede obtenerla en el puerto de entrada (100.000 dinares iraquíes) o en línea (75 dólares) en:\nhttps://visit.gov.krd/\nLos israelíes tienen prohibida la entrada a Irak.",
-          "pt": "A taxa é de 206.000 IQD (cerca de 160 dólares) para a maioria das nacionalidades (30 dias).\nSe você precisar de um visto apenas para a região do Curdistão, poderá obtê-lo no ponto de entrada (100.000 IQD) ou online (75 dólares) em:\nhttps://visit.gov.krd/\nIsraelenses estão proibidos de entrar no Iraque.",
-          "nl": "De kosten bedragen 206.000 IQD (ongeveer $160) voor de meeste nationaliteiten (30 dagen).\n\nAls u alleen een visum voor de regio Koerdistan nodig heeft, kunt u dit verkrijgen bij de grenspost (100.000 IQD) of online ($75) via:\nhttps://visit.gov.krd/\nIsraëliërs hebben geen toegang tot Irak.",
-          "pl": "Opłata wynosi 206 000 IQD (około 160 USD) dla większości obywateli (30 dni).\nJeśli potrzebujesz wizy tylko na Kurdystan, możesz ją uzyskać w porcie wjazdowym (100 000 IQD) lub online (75 USD) na stronie:\nhttps://visit.gov.krd/\nIzraelczycy mają zakaz wjazdu do Iraku.",
-          "ru": "Стоимость визы составляет 206 000 иракских динаров (около 160 долларов США) для большинства граждан (на 30 дней).\nЕсли вам нужна виза только для региона Курдистан, вы можете получить ее в пункте въезда (100 000 иракских динаров) или онлайн (75 долларов США) по адресу:\nhttps://visit.gov.krd/\nГражданам Израиля запрещен въезд в Ирак."
-        },
-        "carnet_comment_translations": {
-          "en": "Exception: a carnet is not required if you enter and exit from Kurdistan. It is required if you cross any other border (Kuwait, Iran or Jordan).",
-          "fr": "Exception : un carnet de passage en douane n’est pas requis pour entrer et sortir du Kurdistan. Il est obligatoire pour franchir toute autre frontière (Koweït, Iran ou Jordanie).",
-          "de": "Ausnahme: Für die Ein- und Ausreise nach Kurdistan ist kein Carnet erforderlich. Es ist jedoch erforderlich, wenn Sie eine andere Grenze überqueren (Kuwait, Iran oder Jordanien).",
-          "it": "Eccezione: il carnet non è richiesto per entrare e uscire dal Kurdistan. È obbligatorio per attraversare qualsiasi altro confine (Kuwait, Iran o Giordania).",
-          "es": "Excepción: No se requiere carnet para entrar y salir del Kurdistán. Sí se requiere para cruzar cualquier otra frontera (Kuwait, Irán o Jordania).",
-          "pt": "Exceção: o Carnet não é necessário para entrar e sair do Curdistão. Ele é necessário para atravessar qualquer outra fronteira (Kuwait, Irã ou Jordânia).",
-          "nl": "Uitzondering: een carnet is niet vereist als u Koerdistan binnenkomt en verlaat. Het is wel vereist als u een andere grens oversteekt (Koeweit, Iran of Jordanië).",
-          "pl": "Wyjątek: karnet nie jest wymagany przy wjeździe i wyjeździe z Kurdystanu. Jest wymagany przy przekraczaniu jakiejkolwiek innej granicy (Kuwejtu, Iranu lub Jordanii).",
-          "ru": "Исключение: карнет не требуется при въезде и выезде из Курдистана. Он необходим при пересечении любой другой границы (Кувейт, Иран или Иордания)."
-        },
         "currency_details": "Current street exchange rates is found on: https://qamaralfajr.com/production/exchange_rates.php\nThe first line is the rate for new, crisp USD 100 bills. As usual, lower denominations have a worse rate.",
         "comment": "Note that the quality of diesel is not very good and the availability is not guaranteed. DPF (particle filter) may get clogged due to this.",
-        "comment_translations": {
-          "en": "Note that the quality of diesel is not very good and the availability is not guaranteed. DPF (particle filter) may get clogged due to this.",
-          "fr": "Veuillez noter que la qualité du diesel est médiocre et que sa disponibilité n'est pas garantie. Le filtre à particules (FAP) risque de s'encrasser.",
-          "de": "Beachten Sie, dass die Dieselqualität nicht sehr gut ist und die Verfügbarkeit nicht gewährleistet ist. Dadurch kann der Dieselpartikelfilter (DPF) verstopfen.",
-          "it": "Si noti che la qualità del gasolio non è molto buona e la sua disponibilità non è garantita. Il DPF (filtro antiparticolato) potrebbe intasarsi a causa di ciò.",
-          "es": "Tenga en cuenta que la calidad del diésel no es muy buena y su disponibilidad no está garantizada. El filtro de partículas DPF (DPF) podría obstruirse debido a esto.",
-          "pt": "Note que a qualidade do diesel não é muito boa e a disponibilidade não é garantida. O DPF (filtro de partículas) pode ficar obstruído devido a isso.",
-          "nl": "Houd er rekening mee dat de kwaliteit van diesel niet erg goed is en de beschikbaarheid niet gegarandeerd is. Hierdoor kan het roetfilter (DPF) verstopt raken.",
-          "pl": "Należy pamiętać, że jakość oleju napędowego nie jest najlepsza, a jego dostępność nie jest gwarantowana. Może to spowodować zatkanie filtra cząstek stałych (DPF).",
-          "ru": "Следует отметить, что качество дизельного топлива не очень хорошее, и его доступность не гарантирована. Из-за этого сажевый фильтр (DPF) может засориться."
-        },
         "bounding_box": [
           38.773535,
           29.063672,
@@ -6147,9 +6180,57 @@
           "pt": "Iraque"
         },
         "visa_comment": "The fee is 206,000 IQD, (about 160$) for most nationals (30 days).\nIf you require a visa for the Kurdistan region only, you can get it at the port of entry (100'000 IQD), or online (75$) at:\nhttps://visit.gov.krd/\nRecently, a transit visa has been introduced (70'000 IQD), available at the Kuwaiti border but maybe not on all border posts.\nIsraelis are banned from Iraq.",
+        "insurance": 3,
+        "insurance_comment": "3rd party insurance not available. Drive at your own risk.",
+        "comment_translations": {
+          "en": "Note that the quality of diesel is not very good and the availability is not guaranteed. DPF (particle filter) may get clogged due to this.",
+          "fr": "Veuillez noter que la qualité du diesel est médiocre et que sa disponibilité n'est pas garantie. Le filtre à particules (FAP) risque de s'encrasser.",
+          "de": "Beachten Sie, dass die Dieselqualität nicht sehr gut ist und die Verfügbarkeit nicht gewährleistet ist. Dadurch kann der Dieselpartikelfilter (DPF) verstopfen.",
+          "it": "Si noti che la qualità del gasolio non è molto buona e la sua disponibilità non è garantita. Il filtro antiparticolato (DPF) potrebbe intasarsi a causa di ciò.",
+          "es": "Tenga en cuenta que la calidad del diésel no es muy buena y su disponibilidad no está garantizada. Esto puede provocar la obstrucción del filtro de partículas (DPF).",
+          "pt": "Note que a qualidade do diesel não é muito boa e a disponibilidade não é garantida. O DPF (filtro de partículas) pode ficar obstruído devido a isso.",
+          "nl": "Houd er rekening mee dat de kwaliteit van diesel niet erg goed is en de beschikbaarheid niet gegarandeerd is. Hierdoor kan het roetfilter (DPF) verstopt raken.",
+          "pl": "Należy pamiętać, że jakość oleju napędowego nie jest najlepsza, a jego dostępność nie jest gwarantowana. Może to spowodować zatkanie filtra cząstek stałych (DPF).",
+          "ru": "Следует отметить, что качество дизельного топлива не очень хорошее, и его доступность не гарантирована. Из-за этого сажевый фильтр (DPF) может засориться."
+        },
+        "visa_comment_translations": {
+          "en": "The fee is 206,000 IQD, (about 160$) for most nationals (30 days).\nIf you require a visa for the Kurdistan region only, you can get it at the port of entry (100'000 IQD), or online (75$) at:\nhttps://visit.gov.krd/\nRecently, a transit visa has been introduced (70'000 IQD), available at the Kuwaiti border but maybe not on all border posts.\nIsraelis are banned from Iraq.",
+          "fr": "Les frais s'élèvent à 206 000 IQD (environ 160 $) pour la plupart des ressortissants (30 jours).\n\nSi vous avez besoin d'un visa uniquement pour la région du Kurdistan, vous pouvez l'obtenir au point d'entrée (100 000 IQD) ou en ligne (75 $) sur :\n\nhttps://visit.gov.krd/\nUn visa de transit a récemment été mis en place (70 000 IQD) et est disponible à la frontière koweïtienne, mais pas nécessairement à tous les postes frontières.\n\nL'entrée en Irak est interdite aux Israéliens.",
+          "de": "Die Gebühr beträgt 206.000 IQD (ca. 160 US-Dollar) für die meisten Staatsangehörigen (30 Tage).\nWenn Sie nur ein Visum für die Region Kurdistan benötigen, können Sie dieses bei der Einreise (100.000 IQD) oder online (75 US-Dollar) unter folgendem Link beantragen:\n\nhttps://visit.gov.krd/\nSeit Kurzem gibt es ein Transitvisum (70.000 IQD), das an der kuwaitischen Grenze erhältlich ist, jedoch möglicherweise nicht an allen Grenzübergängen.\nIsraelen ist die Einreise in den Irak untersagt.",
+          "it": "La tariffa è di 206.000 IQD (circa 160$) per la maggior parte delle nazionalità (validità 30 giorni).\nSe hai bisogno di un visto solo per la regione del Kurdistan, puoi ottenerlo al punto di ingresso (100.000 IQD) o online (75$) al seguente indirizzo:\nhttps://visit.gov.krd/\nRecentemente è stato introdotto un visto di transito (70.000 IQD), disponibile al confine con il Kuwait, ma forse non in tutti i valichi di frontiera.\nAgli israeliani è vietato l'ingresso in Iraq.",
+          "es": "La tarifa es de 206 000 IQD (aproximadamente 160 USD) para la mayoría de las nacionalidades (30 días).\nSi solo necesita una visa para la región del Kurdistán, puede obtenerla en el puesto fronterizo (100 000 IQD) o en línea (75 USD) en:\nhttps://visit.gov.krd/\nRecientemente se ha introducido una visa de tránsito (70 000 IQD), disponible en la frontera con Kuwait, aunque posiblemente no en todos los puestos fronterizos.\nLos israelíes tienen prohibida la entrada a Irak.",
+          "pt": "A taxa é de 206.000 IQD (cerca de 160 dólares) para a maioria das nacionalidades (30 dias).\nSe você precisar de um visto apenas para a região do Curdistão, poderá obtê-lo no ponto de entrada (100.000 IQD) ou online (75 dólares) em:\nhttps://visit.gov.krd/\nRecentemente, foi introduzido um visto de trânsito (70.000 IQD), disponível na fronteira do Kuwait, mas talvez não em todos os postos de fronteira.\nIsraelenses estão proibidos de entrar no Iraque.",
+          "nl": "De kosten bedragen 206.000 IQD (ongeveer $160) voor de meeste nationaliteiten (30 dagen).\n\nAls u alleen een visum voor de regio Koerdistan nodig heeft, kunt u dit verkrijgen bij de grenspost (100.000 IQD) of online ($75) via:\nhttps://visit.gov.krd/\nRecent is er een transitvisum geïntroduceerd (70.000 IQD), verkrijgbaar aan de Koeweitse grens, maar mogelijk niet bij alle grensposten.\n\nIsraëliërs hebben geen toegang tot Irak.",
+          "pl": "Opłata wynosi 206 000 IQD (około 160 USD) dla większości obywateli (30 dni).\nJeśli potrzebujesz wizy tylko na Kurdystan, możesz ją uzyskać w porcie wjazdowym (100 000 IQD) lub online (75 USD) na stronie:\nhttps://visit.gov.krd/\nNiedawno wprowadzono wizę tranzytową (70 000 IQD), dostępną na granicy z Kuwejtem, ale być może nie na wszystkich przejściach granicznych.\nIzraelczycy mają zakaz wjazdu do Iraku.",
+          "ru": "Стоимость визы составляет 206 000 иракских динаров (около 160 долларов США) для большинства граждан (30 дней).\nЕсли вам нужна виза только для Курдистана, вы можете получить ее в пункте въезда (100 000 иракских динаров) или онлайн (75 долларов США) по адресу:\nhttps://visit.gov.krd/\nНедавно была введена транзитная виза (70 000 иракских динаров), которую можно получить на кувейтской границе, но, возможно, не на всех пограничных пунктах.\nГражданам Израиля запрещен въезд в Ирак."
+        },
+        "carnet_comment_translations": {
+          "en": "Exception: a carnet is not required if you enter and exit from Kurdistan. It is required if you cross any other border (Kuwait, Iran or Jordan).",
+          "fr": "Exception : un carnet de passage en douane n’est pas requis pour entrer et sortir du Kurdistan. Il est obligatoire pour franchir toute autre frontière (Koweït, Iran ou Jordanie).",
+          "de": "Ausnahme: Für die Ein- und Ausreise nach Kurdistan ist kein Carnet erforderlich. Es ist jedoch erforderlich, wenn Sie eine andere Grenze überqueren (Kuwait, Iran oder Jordanien).",
+          "it": "Eccezione: il carnet non è richiesto se si entra e si esce dal Kurdistan. È invece necessario se si attraversa qualsiasi altro confine (Kuwait, Iran o Giordania).",
+          "es": "Excepción: no se requiere un carnet para entrar y salir del Kurdistán. Sí se requiere para cruzar cualquier otra frontera (Kuwait, Irán o Jordania).",
+          "pt": "Exceção: o Carnet não é necessário para entrar e sair do Curdistão. Ele é necessário para atravessar qualquer outra fronteira (Kuwait, Irã ou Jordânia).",
+          "nl": "Uitzondering: een carnet is niet vereist als u Koerdistan binnenkomt en verlaat. Het is wel vereist als u een andere grens oversteekt (Koeweit, Iran of Jordanië).",
+          "pl": "Wyjątek: karnet nie jest wymagany przy wjeździe i wyjeździe z Kurdystanu. Jest wymagany przy przekraczaniu jakiejkolwiek innej granicy (Kuwejtu, Iranu lub Jordanii).",
+          "ru": "Исключение: карнет не требуется при въезде и выезде из Курдистана. Он необходим при пересечении любой другой границы (Кувейт, Иран или Иордания)."
+        },
+        "insurance_comment_translations": {
+          "en": "3rd party insurance not available. Drive at your own risk.",
+          "fr": "Assurance responsabilité civile non disponible. Conduisez à vos risques et périls.",
+          "de": "Haftpflichtversicherung nicht verfügbar. Fahren auf eigene Gefahr.",
+          "it": "Assicurazione di responsabilità civile non disponibile. Guida a tuo rischio e pericolo.",
+          "es": "No se ofrece seguro a terceros. Conduzca bajo su propia responsabilidad.",
+          "pt": "Seguro contra terceiros não disponível. Dirija por sua conta e risco.",
+          "nl": "Aansprakelijkheidsverzekering is niet beschikbaar. Rijden op eigen risico.",
+          "pl": "Ubezpieczenie OC niedostępne. Jeździsz na własne ryzyko.",
+          "ru": "Страхование гражданской ответственности недоступно. Управляйте автомобилем на свой страх и риск."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 160,
         "updatedat": {
-          "_seconds": 1775889866,
-          "_nanoseconds": 116000000
+          "_seconds": 1795506773,
+          "_nanoseconds": 58000000
         }
       },
       "borderIds": [],
@@ -6285,10 +6366,13 @@
           "ru": "Израиль",
           "zh": "以色列"
         },
-        "visa_comment": "Most nationalities can enter visa-free for 90 days maximum, but they'll need to apply beforehand for an Electronic Travel Authorization (ETA-IL), valid 2 years : https://israel-entry.piba.gov.il/\nIsrael doesn't stamp in your passport, but i you also have a Jordanian exit stamp from a border post with Israel, then you can be refused the entry in some Arab countries.",
+        "visa_comment": "Most nationalities can enter visa-free for 90 days maximum, but they'll need to apply beforehand for an Electronic Travel Authorization (ETA-IL), valid 2 years.\nIsrael doesn't stamp in your passport, but i you also have a Jordanian exit stamp from a border post with Israel, then you can be refused the entry in some Arab countries.",
+        "eta": true,
+        "eta_website": "https://israel-entry.piba.gov.il/",
+        "eta_price": "25 ILS",
         "updatedat": {
-          "_seconds": 1776526497,
-          "_nanoseconds": 206000000
+          "_seconds": 1787987656,
+          "_nanoseconds": 342000000
         }
       },
       "borderIds": [],
@@ -6496,10 +6580,6 @@
         "comment": "Exit fees: 10 JOD pp + 25 JOD per car.",
         "stay_duration": "30 days (sometimes you can ask for more). Can be extended.",
         "tip": "TIP is given at then entry for 20 JOD.\nExit tax for the vehicle: 25 JOD.",
-        "updatedat": {
-          "_seconds": 1775891745,
-          "_nanoseconds": 477000000
-        },
         "comment_translations": {
           "en": "Exit fees: 10 JOD pp + 25 JOD per car.",
           "fr": "Frais de sortie : 10 JOD par personne + 25 JOD par voiture.",
@@ -6565,6 +6645,12 @@
           "nl": "30 dagen (soms kun je om meer vragen). Kan worden verlengd.",
           "pl": "30 dni (czasem można poprosić o więcej). Możliwość przedłużenia.",
           "ru": "30 дней (иногда можно запросить больше). Срок может быть продлен."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 40,
+        "updatedat": {
+          "_seconds": 1795506783,
+          "_nanoseconds": 715000000
         }
       },
       "borderIds": [],
@@ -6678,51 +6764,7 @@
         "insurance": 1,
         "stay_duration": "12 months, including time in Russia and Kyrgyzstan.",
         "tip": "The TIP is valid for Russia and Kyrgyzstan too, so crossing from these countries you keep your TIP and do not have to process your vehicle at customs.",
-        "visa_comment_translations": {
-          "en": "Most European countries and a few others don't need a visa to enter Kazakhstan for up to 30 days.",
-          "fr": "La plupart des pays européens et quelques autres n'ont pas besoin de visa pour entrer au Kazakhstan pour un séjour allant jusqu'à 30 jours.",
-          "de": "Die meisten europäischen Länder und einige andere benötigen für die Einreise nach Kasachstan für einen Aufenthalt von bis zu 30 Tagen kein Visum.",
-          "it": "La maggior parte dei paesi europei e alcuni altri non necessitano di visto per entrare in Kazakistan per un periodo massimo di 30 giorni.",
-          "es": "La mayoría de los países europeos y algunos otros no necesitan visa para ingresar a Kazajstán por hasta 30 días.",
-          "pt": "A maioria dos países europeus e alguns outros não exigem visto para entrar no Cazaquistão por até 30 dias.",
-          "nl": "Voor de meeste Europese landen en enkele andere landen is geen visum nodig om Kazachstan te bezoeken voor een verblijf van maximaal 30 dagen.",
-          "pl": "Większość krajów europejskich i kilka innych nie potrzebuje wizy, aby wjechać do Kazachstanu na okres do 30 dni.",
-          "ru": "В большинстве европейских стран, а также в некоторых других, виза для въезда в Казахстан на срок до 30 дней не требуется."
-        },
-        "stay_duration_translations": {
-          "en": "12 months, including time in Russia and Kyrgyzstan.",
-          "fr": "12 mois, y compris un séjour en Russie et au Kirghizistan.",
-          "de": "12 Monate, einschließlich der Zeit in Russland und Kirgisistan.",
-          "it": "12 mesi, incluso il periodo trascorso in Russia e Kirghizistan.",
-          "es": "12 meses, incluido tiempo en Rusia y Kirguistán.",
-          "pt": "12 meses, incluindo o período na Rússia e no Quirguistão.",
-          "nl": "12 maanden, inclusief de tijd doorgebracht in Rusland en Kirgizië.",
-          "pl": "12 miesięcy, wliczając czas spędzony w Rosji i Kirgistanie.",
-          "ru": "12 месяцев, включая время, проведенное в России и Кыргызстане."
-        },
         "insurance_comment": "Insurance can be bought at the border.",
-        "insurance_comment_translations": {
-          "en": "Insurance can be bought at the border.",
-          "fr": "L'assurance peut être achetée à la frontière.",
-          "de": "Eine Versicherung kann an der Grenze abgeschlossen werden.",
-          "it": "L'assicurazione può essere stipulata alla frontiera.",
-          "es": "El seguro se puede comprar en la frontera.",
-          "pt": "O seguro pode ser adquirido na fronteira.",
-          "nl": "Een verzekering kan aan de grens worden afgesloten.",
-          "pl": "Ubezpieczenie można kupić na granicy.",
-          "ru": "Страховку можно приобрести на границе."
-        },
-        "tip_translations": {
-          "en": "The TIP is valid for Russia and Kyrgyzstan too, so crossing from these countries you keep your TIP and do not have to process your vehicle at customs.",
-          "fr": "Le TIP est également valable pour la Russie et le Kirghizistan ; ainsi, en traversant ces pays, vous conservez votre TIP et n'avez pas à faire passer votre véhicule en douane.",
-          "de": "Die TIP ist auch für Russland und Kirgisistan gültig, sodass Sie bei der Einreise aus diesen Ländern Ihre TIP behalten und Ihr Fahrzeug nicht beim Zoll abfertigen müssen.",
-          "it": "Il TIP è valido anche per la Russia e il Kirghizistan, quindi se attraversi questi paesi conservi il tuo TIP e non devi presentare il tuo veicolo alla dogana.",
-          "es": "El TIP también es válido para Rusia y Kirguistán, por lo que al cruzar desde estos países conservas tu TIP y no tienes que tramitar tu vehículo en la aduana.",
-          "pt": "O TIP também é válido para a Rússia e o Quirguistão, portanto, ao atravessar esses países, você mantém seu TIP e não precisa processar seu veículo na alfândega.",
-          "nl": "De TIP is ook geldig voor Rusland en Kirgizië, dus bij het oversteken vanuit deze landen behoudt u uw TIP en hoeft u uw voertuig niet bij de douane te laten controleren.",
-          "pl": "TIP obowiązuje również w Rosji i Kirgistanie, więc przekraczając granicę z tymi krajami, zachowujesz TIP i nie musisz przechodzić kontroli celnej pojazdu.",
-          "ru": "Карта TIP действительна также для России и Кыргызстана, поэтому при пересечении границы этих стран вы сохраняете свою карту TIP и вам не нужно проходить таможенный контроль для вашего транспортного средства."
-        },
         "visa": 0,
         "bounding_box": [
           46.60918,
@@ -6750,11 +6792,56 @@
           "zh": "阿斯塔納",
           "pt": "Astana"
         },
-        "visa_comment": "Most European countries and a few others don't need a visa to enter Kazakhstan for up to 30 days.\nYou can stay up to 90 days within a period of 180 days, and up to 120 days during a calendar year.",
-        "comment": "Credit cards don't work, bring enough cash (USD, Euros,.. doesn't matter).\nYou'll need a health insurance coverage, either your own can give you a letter certifying you're covered in Russia, or you can get one online rather cheaply: http://visatorus.com",
+        "visa_comment": "Most European countries and a few others don't need a visa to enter Kazakhstan for up to 30 days, but they need to obtain an ETA, see the official website (or the associated mobile app).\nYou can stay up to 90 days within a period of 180 days, and up to 120 days during a calendar year.",
+        "insurance_comment_translations": {
+          "en": "Insurance can be bought at the border.",
+          "fr": "L'assurance peut être achetée à la frontière.",
+          "de": "Eine Versicherung kann an der Grenze abgeschlossen werden.",
+          "it": "L'assicurazione può essere acquistata al confine.",
+          "es": "El seguro se puede comprar en la frontera.",
+          "pt": "O seguro pode ser adquirido na fronteira.",
+          "nl": "Een verzekering kan aan de grens worden afgesloten.",
+          "pl": "Ubezpieczenie można kupić na granicy.",
+          "ru": "Страховку можно приобрести на границе."
+        },
+        "stay_duration_translations": {
+          "en": "12 months, including time in Russia and Kyrgyzstan.",
+          "fr": "12 mois, y compris un séjour en Russie et au Kirghizistan.",
+          "de": "12 Monate, einschließlich der Zeit in Russland und Kirgisistan.",
+          "it": "12 mesi, comprensivi di periodi trascorsi in Russia e Kirghizistan.",
+          "es": "12 meses, incluyendo el tiempo en Rusia y Kirguistán.",
+          "pt": "12 meses, incluindo o período na Rússia e no Quirguistão.",
+          "nl": "12 maanden, inclusief de tijd doorgebracht in Rusland en Kirgizië.",
+          "pl": "12 miesięcy, wliczając czas spędzony w Rosji i Kirgistanie.",
+          "ru": "12 месяцев, включая время, проведенное в России и Кыргызстане."
+        },
+        "tip_translations": {
+          "en": "The TIP is valid for Russia and Kyrgyzstan too, so crossing from these countries you keep your TIP and do not have to process your vehicle at customs.",
+          "fr": "Le TIP est également valable pour la Russie et le Kirghizistan ; ainsi, en traversant ces pays, vous conservez votre TIP et n'avez pas à faire passer votre véhicule en douane.",
+          "de": "Die TIP ist auch für Russland und Kirgisistan gültig, sodass Sie bei der Einreise aus diesen Ländern Ihre TIP behalten und Ihr Fahrzeug nicht beim Zoll abfertigen lassen müssen.",
+          "it": "Il TIP è valido anche per la Russia e il Kirghizistan, quindi attraversando il confine da questi paesi mantieni il tuo TIP e non devi sbrigare le pratiche doganali con il tuo veicolo.",
+          "es": "El TIP también es válido para Rusia y Kirguistán, por lo que al cruzar desde estos países conserva su TIP y no tiene que pasar por la aduana para tramitar su vehículo.",
+          "pt": "O TIP também é válido para a Rússia e o Quirguistão, portanto, ao atravessar esses países, você mantém seu TIP e não precisa processar seu veículo na alfândega.",
+          "nl": "De TIP is ook geldig voor Rusland en Kirgizië, dus bij het oversteken vanuit deze landen behoudt u uw TIP en hoeft u uw voertuig niet bij de douane te laten controleren.",
+          "pl": "TIP obowiązuje również w Rosji i Kirgistanie, więc przekraczając granicę z tymi krajami, zachowujesz TIP i nie musisz przechodzić kontroli celnej pojazdu.",
+          "ru": "Карта TIP действительна также для России и Кыргызстана, поэтому при пересечении границы этих стран вы сохраняете свою карту TIP и вам не нужно проходить таможенный контроль для вашего транспортного средства."
+        },
+        "visa_comment_translations": {
+          "en": "Most European countries and a few others don't need a visa to enter Kazakhstan for up to 30 days, but they need to obtain an ETA, see the official website (or the associated mobile app).\nYou can stay up to 90 days within a period of 180 days, and up to 120 days during a calendar year.",
+          "fr": "La plupart des ressortissants européens et quelques autres n'ont pas besoin de visa pour entrer au Kazakhstan pour un séjour de 30 jours maximum, mais doivent obtenir une ETA (autorisation de voyage électronique). Consultez le site web officiel (ou l'application mobile associée).\n\nVous pouvez séjourner jusqu'à 90 jours sur une période de 180 jours et jusqu'à 120 jours par année civile.",
+          "de": "Staatsangehörige der meisten europäischen Länder und einiger anderer Länder benötigen für einen Aufenthalt von bis zu 30 Tagen kein Visum für die Einreise nach Kasachstan. Sie müssen jedoch eine elektronische Reisegenehmigung (eTA) beantragen. Weitere Informationen finden Sie auf der offiziellen Website (oder in der zugehörigen mobilen App).\nSie können sich innerhalb eines Zeitraums von 180 Tagen bis zu 90 Tage und innerhalb eines Kalenderjahres bis zu 120 Tage in Kasachstan aufhalten.",
+          "it": "La maggior parte dei cittadini dei paesi europei e di alcuni altri paesi non necessitano di visto per entrare in Kazakistan per soggiorni fino a 30 giorni, ma devono comunque ottenere un'ETA (Autorizzazione Elettronica di Viaggio), consultando il sito web ufficiale (o l'app mobile dedicata).\nÈ possibile soggiornare fino a 90 giorni in un periodo di 180 giorni e fino a 120 giorni durante un anno solare.",
+          "es": "La mayoría de los países europeos y algunos otros no necesitan visa para entrar a Kazajistán por un máximo de 30 días, pero sí deben obtener una ETA (Autorización Electrónica de Viaje). Consulte el sitio web oficial (o la aplicación móvil correspondiente).\n\nPuede permanecer hasta 90 días dentro de un período de 180 días y hasta 120 días durante un año calendario.",
+          "pt": "A maioria dos países europeus e alguns outros não precisam de visto para entrar no Cazaquistão por até 30 dias, mas precisam obter uma Autorização Eletrônica de Viagem (ETA). Consulte o site oficial (ou o aplicativo móvel correspondente).\nVocê pode permanecer por até 90 dias dentro de um período de 180 dias e até 120 dias durante um ano civil.",
+          "nl": "Voor de meeste Europese landen en een paar andere landen is geen visum nodig om Kazachstan tot 30 dagen te bezoeken, maar wel een ETA (Electronic Travel Authorization). Zie de officiële website (of de bijbehorende mobiele app).\nJe mag maximaal 90 dagen binnen een periode van 180 dagen en maximaal 120 dagen gedurende een kalenderjaar verblijven.",
+          "pl": "Większość krajów europejskich i kilka innych nie potrzebuje wizy, aby wjechać do Kazachstanu na okres do 30 dni, ale konieczne jest uzyskanie ETA, dostępnej na oficjalnej stronie internetowej (lub w powiązanej aplikacji mobilnej).\nMożliwy jest pobyt do 90 dni w okresie 180 dni i do 120 dni w ciągu roku kalendarzowego.",
+          "ru": "Большинству европейских стран и некоторым другим не требуется виза для въезда в Казахстан на срок до 30 дней, но необходимо получить электронное разрешение на въезд (ETA), подробности см. на официальном сайте (или в соответствующем мобильном приложении).\nВы можете находиться в Казахстане до 90 дней в течение 180-дневного периода и до 120 дней в течение календарного года."
+        },
+        "eta": true,
+        "eta_website": "https://qazeta.kz/",
         "updatedat": {
-          "_seconds": 1775891524,
-          "_nanoseconds": 831000000
+          "_seconds": 1787986723,
+          "_nanoseconds": 457000000
         }
       },
       "borderIds": [],
@@ -6784,33 +6871,9 @@
           "-KwAYrkvtk5CNNjVHfTs": "UGA",
           "-KwAYrltYoSuss-mGgUz": "ETH"
         },
-        "carnet_comment": "Theoretically a carnet is needed, but it's always possible to get away without.",
-        "carnet_comment_translations": {
-          "en": "Theoretically a carnet is needed, but it's always possible to get away without.",
-          "fr": "En théorie, un carnet ATA est nécessaire, mais il est toujours possible de s'en passer.",
-          "de": "Theoretisch ist ein Carnet erforderlich, aber es ist immer möglich, auch ohne auszukommen.",
-          "it": "In teoria sarebbe necessario un carnet, ma è sempre possibile farne a meno.",
-          "es": "En teoría se necesita un carnet, pero siempre es posible prescindir de él.",
-          "pt": "Teoricamente, é necessário um carnet, mas é sempre possível dispensar o documento.",
-          "nl": "Theoretisch is een carnet vereist, maar het is altijd mogelijk om er zonder te reizen.",
-          "pl": "Teoretycznie karnet jest potrzebny, ale zawsze można się bez niego obejść.",
-          "ru": "Теоретически необходим карнет, но всегда можно обойтись и без него."
-        },
         "insurance_scheme": "yellow_card",
         "visa": 0,
         "visa_url": "https://etakenya.go.ke/",
-        "visa_comment": "Most nationalities don't need a visa, but need to obtain an ETA online (30$ / 90 days) before entering.",
-        "visa_comment_translations": {
-          "en": "Most nationalities don't need a visa, but need to obtain an ETA online (30$ / 90 days) before entering.",
-          "fr": "La plupart des nationalités n'ont pas besoin de visa, mais doivent obtenir une ETA en ligne (30 $ / 90 jours) avant d'entrer.",
-          "de": "Staatsangehörige der meisten Länder benötigen kein Visum, müssen aber vor der Einreise online eine elektronische Einreisegenehmigung (ETA) beantragen (30 $ / 90 Tage).",
-          "it": "La maggior parte delle nazionalità non ha bisogno di un visto, ma deve ottenere un ETA online (30$ / 90 giorni) prima di entrare.",
-          "es": "La mayoría de las nacionalidades no necesitan visa, pero deben obtener una ETA en línea (30$ / 90 días) antes de ingresar.",
-          "pt": "A maioria das nacionalidades não precisa de visto, mas precisa obter uma Autorização Eletrônica de Viagem (ETA) online (30 dólares / 90 dias) antes de entrar no país.",
-          "nl": "Voor de meeste nationaliteiten is geen visum nodig, maar ze moeten wel online een ETA aanvragen (30 dollar / 90 dagen) voordat ze het land binnenkomen.",
-          "pl": "Obywatele większości krajów nie potrzebują wizy, ale przed wjazdem muszą uzyskać ETA online (30 USD / 90 dni).",
-          "ru": "Гражданам большинства стран виза не требуется, но перед въездом необходимо получить электронное разрешение на въезд (ETA) онлайн (30 долларов США / 90 дней)."
-        },
         "bounding_box": [
           33.9,
           -4.692383,
@@ -6831,9 +6894,37 @@
           "ru": "Найроби",
           "zh": "內羅畢"
         },
+        "eta": true,
+        "eta_website": "https://etakenya.go.ke/",
+        "eta_price": "30 USD",
+        "visa_comment": "Most nationalities don't need a visa, but all travelers need to obtain an ETA online (30$ / 90 days) before entering.",
+        "visa_comment_translations": {
+          "en": "Most nationalities don't need a visa, but all travelers need to obtain an ETA online (30$ / 90 days) before entering.",
+          "fr": "La plupart des nationalités n'ont pas besoin de visa, mais tous les voyageurs doivent obtenir une ETA en ligne (30 $ / 90 jours) avant d'entrer.",
+          "de": "Staatsangehörige der meisten Länder benötigen kein Visum, aber alle Reisenden müssen vor der Einreise online eine elektronische Einreisegenehmigung (ETA) beantragen (30 $ / 90 Tage).",
+          "it": "La maggior parte delle nazionalità non necessita di visto, ma tutti i viaggiatori devono ottenere un'ETA online (30$ / 90 giorni) prima dell'ingresso.",
+          "es": "La mayoría de las nacionalidades no necesitan visa, pero todos los viajeros deben obtener una ETA en línea (30$ / 90 días) antes de entrar.",
+          "pt": "A maioria das nacionalidades não precisa de visto, mas todos os viajantes precisam obter uma Autorização Eletrônica de Viagem (ETA) online (US$ 30 / 90 dias) antes de entrar no país.",
+          "nl": "Voor de meeste nationaliteiten is geen visum nodig, maar alle reizigers moeten wel online een ETA aanvragen (30 dollar / 90 dagen) voordat ze het land binnenkomen.",
+          "pl": "Obywatele większości krajów nie potrzebują wizy, ale wszyscy podróżni muszą uzyskać ETA online (30 USD / 90 dni) przed wjazdem.",
+          "ru": "Гражданам большинства стран виза не требуется, но всем путешественникам необходимо получить электронное разрешение на въезд (ETA) онлайн (30 долларов США / 90 дней) до въезда."
+        },
+        "carnet_comment_translations": {
+          "en": "Theoretically a carnet is needed, but it's always possible to get away without.",
+          "fr": "En théorie, un carnet ATA est nécessaire, mais il est toujours possible de s'en passer.",
+          "de": "Theoretisch ist ein Carnet erforderlich, aber es ist immer möglich, auch ohne auszukommen.",
+          "it": "In teoria è necessario un carnet, ma è sempre possibile farne a meno.",
+          "es": "En teoría se necesita un carnet, pero siempre es posible prescindir de él.",
+          "pt": "Teoricamente, é necessário um carnet, mas é sempre possível dispensar o documento.",
+          "nl": "Theoretisch is een carnet vereist, maar het is altijd mogelijk om er zonder te reizen.",
+          "pl": "Teoretycznie karnet jest potrzebny, ale zawsze można się bez niego obejść.",
+          "ru": "Теоретически необходим карнет, но всегда можно обойтись и без него."
+        },
+        "stay_duration": "90 days. A TIP is valid for 30 days, and you can extend it twice.",
+        "carnet_comment": "Theoretically a carnet is needed, but it's always possible to get away without.\nIn theory, a carnet will allow you to enter without getting a TIP (C32 form), but sometimes the border official will insist on selling you a TIP.",
         "updatedat": {
-          "_seconds": 1770199391,
-          "_nanoseconds": 787000000
+          "_seconds": 1795457024,
+          "_nanoseconds": 876000000
         }
       },
       "borderIds": [],
@@ -6920,17 +7011,6 @@
           80.246191,
           43.240381
         ],
-        "translations": {
-          "de": "Kirgisistan",
-          "es": "Kirguistán",
-          "fr": "Kirghizstan",
-          "it": "Kirghizistan",
-          "ja": "キルギス",
-          "nl": "Kirgizië",
-          "ru": "Киргизия",
-          "zh": "吉尔吉斯斯坦",
-          "pt": "Quirguistão"
-        },
         "capital_translations": {
           "de": "Bischkek",
           "en": "Bishkek",
@@ -6945,6 +7025,17 @@
         "updatedat": {
           "_seconds": 1770199391,
           "_nanoseconds": 876000000
+        },
+        "translations": {
+          "de": "Kirgisistan",
+          "pt": "Quirguistão",
+          "nl": "Kirgizië",
+          "ja": "キルギス",
+          "es": "Kirguistán",
+          "zh": "吉尔吉斯斯坦",
+          "ru": "Кыргызстан",
+          "it": "Kirghizistan",
+          "fr": "Kirghizstan"
         }
       },
       "borderIds": [],
@@ -7040,9 +7131,11 @@
           "zh": "柬埔寨",
           "pt": "Camboja"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 30,
         "updatedat": {
-          "_seconds": 1770199391,
-          "_nanoseconds": 962000000
+          "_seconds": 1795507819,
+          "_nanoseconds": 32000000
         }
       },
       "borderIds": [],
@@ -7208,9 +7301,11 @@
           "zh": "首尔",
           "pt": "Seul"
         },
+        "eta": true,
+        "eta_website": "https://www.k-eta.go.kr/portal/newapply/index.do",
         "updatedat": {
-          "_seconds": 1770199392,
-          "_nanoseconds": 239000000
+          "_seconds": 1787987060,
+          "_nanoseconds": 584000000
         }
       },
       "borderIds": [],
@@ -7461,9 +7556,11 @@
           "ru": "Лаос",
           "zh": "老挝"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 30,
         "updatedat": {
-          "_seconds": 1770199392,
-          "_nanoseconds": 541000000
+          "_seconds": 1795507804,
+          "_nanoseconds": 55000000
         }
       },
       "borderIds": [],
@@ -7487,7 +7584,6 @@
         "overlanding": 3,
         "population": 5851000,
         "timezone": "Asia/Beirut",
-        "visa": 1,
         "insurance": 1,
         "carnet_comment": "It seems it's possible to enter without carnet, by paying a tax/bribe. To be on the safe side, come with a carnet.\nNote that diesel vehicles older than 8 years cannot enter Lebanon.",
         "bounding_box": [
@@ -7523,10 +7619,6 @@
           "-KwAYrisG63ptYEeOH9f": "ISR"
         },
         "money": "Du to high inflation rate, USD is preferred to the local pound except for small transactions.",
-        "updatedat": {
-          "_seconds": 1776784615,
-          "_nanoseconds": 425000000
-        },
         "carnet_comment_translations": {
           "en": "It seems it's possible to enter without carnet, by paying a tax/bribe. To be on the safe side, come with a carnet.\nNote that diesel vehicles older than 8 years cannot enter Lebanon.",
           "fr": "Il semble possible d'entrer sans carnet ATA, moyennant le paiement d'une taxe ou d'un pot-de-vin. Par précaution, munissez-vous d'un carnet ATA.\n\nNotez que les véhicules diesel de plus de 8 ans ne sont pas autorisés à entrer au Liban.",
@@ -7548,6 +7640,12 @@
           "nl": "Vanwege de hoge inflatie heeft de Amerikaanse dollar de voorkeur boven het lokale pond, behalve voor kleine transacties.",
           "pl": "Ze względu na wysoką inflację dolary amerykańskie są preferowaną walutą zamiast funta szterlinga, z wyjątkiem małych transakcji.",
           "ru": "Из-за высокого уровня инфляции доллар США предпочтительнее местного фунта стерлингов, за исключением мелких транзакций."
+        },
+        "visa": 0,
+        "visa_comment": "Visa-free for most European countries, UK and USA (1 month).\neVisa (2'000'000 pounds) for others.",
+        "updatedat": {
+          "_seconds": 1795507103,
+          "_nanoseconds": 661000000
         }
       },
       "borderIds": [],
@@ -7596,9 +7694,23 @@
           "zh": "蒙羅維亞",
           "pt": "Monróvia"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 100,
+        "visa_comment_translations": {
+          "en": "180 USD for US nationals.\nE-visa supposed to be available from 2025.",
+          "fr": "180 USD pour les ressortissants américains.\n\nLe visa électronique devrait être disponible à partir de 2025.",
+          "de": "180 USD für US-Staatsangehörige.\nDas E-Visum soll ab 2025 verfügbar sein.",
+          "it": "180 USD per i cittadini statunitensi.\nIl visto elettronico dovrebbe essere disponibile a partire dal 2025.",
+          "es": "180 USD para ciudadanos estadounidenses.\n\nSe prevé que la visa electrónica esté disponible a partir de 2025.",
+          "pt": "US$ 180 para cidadãos americanos.\nO visto eletrônico deverá estar disponível a partir de 2025.",
+          "nl": "180 USD voor Amerikaanse staatsburgers.\n\nHet e-visum zou vanaf 2025 beschikbaar moeten zijn.",
+          "pl": "180 USD dla obywateli USA.\nWiza elektroniczna ma być dostępna od 2025 roku.",
+          "ru": "180 долларов США для граждан США.\nЭлектронная виза должна стать доступной с 2025 года."
+        },
+        "visa_comment": "Visa is available at the embassy in Conakry or Freetown.\n180 USD for US nationals.\nThe e-visa website is down and when it is not, it is broken.",
         "updatedat": {
-          "_seconds": 1770199392,
-          "_nanoseconds": 749000000
+          "_seconds": 1795502394,
+          "_nanoseconds": 265000000
         }
       },
       "borderIds": [],
@@ -7842,7 +7954,6 @@
         "population": 2135000,
         "timezone": "Africa/Maseru",
         "visa": 0,
-        "visa_comment": "Most western European nationals, British and Americans can enter visa-free for 14 days. Check the current list of visa-free countries. E-visa is not available for other countries.",
         "visa_comment_translations": {
           "en": "Most western European nationals, British and Americans can enter visa-free for 14 days. Check the current list of visa-free countries. E-visa is not available for other countries.",
           "fr": "La plupart des ressortissants d'Europe occidentale, les Britanniques et les Américains peuvent entrer sans visa pour un séjour de 14 jours. Consultez la liste actualisée des pays exemptés de visa. Le visa électronique n'est pas disponible pour les autres pays.",
@@ -7872,9 +7983,10 @@
           "ru": "Масеру",
           "zh": "馬塞盧"
         },
+        "visa_comment": "EU, Switzerland, Iceland, Norway, New Zealand nationals can enter visa-free for 14 days. UK, US, Canada, Japan, and a few other countries can enter visa-free for 90 days. Check the current list of visa-free countries. E-visa is suspended, to get a visa, send an email to: visa-applications.immigrations@gov.ls",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 218000000
+          "_seconds": 1795503837,
+          "_nanoseconds": 837000000
         }
       },
       "borderIds": [],
@@ -8200,14 +8312,19 @@
           "pt": "Rabat",
           "it": "Rabat"
         },
-        "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 848000000
-        },
+        "insurance_scheme": "green_card",
         "borders": {
-          "-KwAYrlpwhsGkg7Dybay": "DZA",
+          "-KwAYrkBbK5OnRNkuLN-X": "MRT",
           "-KwAYrkBbK5OnRNkuLNA": "SAH",
-          "-KwAYrkBbK5OnRNkuLN-X": "MRT"
+          "-KwAYrlpwhsGkg7Dybay": "DZA",
+          "NQcnDgA5cYKdtXKy4spc": "ESP"
+        },
+        "visa_comment": "Stamped in free for 90 days.",
+        "insurance": 1,
+        "insurance_comment": "The European green card insurance covers Morocco.\nIf you don't have European coverage, then you can buy an insurance at the border (Tangier Med for sure).",
+        "updatedat": {
+          "_seconds": 1795628146,
+          "_nanoseconds": 202000000
         }
       },
       "borderIds": [],
@@ -8709,7 +8826,6 @@
         "population": 53897000,
         "timezone": "Asia/Rangoon",
         "visa": 1,
-        "overlanding": 2,
         "comment_translations": {
           "en": "Since the military takeover in 2021, overland travel has been impossible.\nBefore that, an overland travel from India to Thailand was possible with a guide and escort organized by an official travel agent.",
           "fr": "Depuis le coup d'État militaire de 2021, les déplacements terrestres sont impossibles.\n\nAuparavant, un voyage par voie terrestre de l'Inde à la Thaïlande était possible avec un guide et un accompagnateur, organisés par une agence de voyages officielle.",
@@ -8757,9 +8873,10 @@
           "ru": "Мьянма (Бирма)",
           "zh": "缅甸"
         },
+        "overlanding": 0,
         "updatedat": {
-          "_seconds": 1770199394,
-          "_nanoseconds": 810000000
+          "_seconds": 1777216080,
+          "_nanoseconds": 669000000
         }
       },
       "borderIds": [],
@@ -8982,7 +9099,6 @@
         "overlanding": 3,
         "population": 27978000,
         "timezone": "Africa/Maputo",
-        "visa": 1,
         "bounding_box": [
           30.221777,
           -26.861621,
@@ -9002,9 +9118,19 @@
           "ru": "Мапуту",
           "zh": "馬普托"
         },
+        "visa_url": "https://evisa.gov.mz/",
+        "eta": true,
+        "eta_website": "https://evisa.gov.mz/",
+        "visapricecurrency": "USD",
+        "visaprice": 50,
+        "visa": 1,
+        "visa_comment": "ETA to be requested online: 3050 MZN / 30 days, for the eligible countries: UK, USA, France, Germany, Switzerland, etc.\nVisa available at some borders at least, and it's cheaper (650 MZN/200 ZAR).\nVisa-free: South Africa, South Korea, Brazil, Turkey, etc.\nCheck the website for details.",
+        "insurance": 1,
+        "tip": "TIP is free. 1 month.\nRoad tax: 3$ / 100 rands.",
+        "money": "Check the current black market exchange rates: https://egcurrency.com/en/currency/MZN/blackMarket",
         "updatedat": {
-          "_seconds": 1770199395,
-          "_nanoseconds": 178000000
+          "_seconds": 1795507507,
+          "_nanoseconds": 327000000
         }
       },
       "borderIds": [],
@@ -9035,7 +9161,6 @@
         },
         "visa": 2,
         "visa_url": "https://anrpts.gov.mr/en/visa/requestvisa",
-        "visa_comment": "eVisa: 55€ / 30 days or 95€ / 90 days (to be paid at the border in cash, exact change needed), a bit cheaper for African and Arab countries.",
         "visa_comment_translations": {
           "en": "eVisa: 55€ / 30 days or 95€ / 90 days (to be paid at the border in cash, exact change needed), a bit cheaper for African and Arab countries.",
           "fr": "eVisa : 55 € / 30 jours ou 95 € / 90 jours (à payer à la frontière en espèces, monnaie exacte requise), un peu moins cher pour les pays africains et arabes.",
@@ -9069,9 +9194,16 @@
           "ru": "Нуакшот",
           "zh": "努瓦克肖特"
         },
+        "insurance": 1,
+        "insurance_comment": "Motorbike: 170 Morrocan dirhams / 1 month",
+        "tip": "110 Morrocan dirhams fee at the border.",
+        "comment": "Don't forget to create your \"fiche\" and make many copies of it (at least 20), that's a piece of paper with your details that you can leave at every checkpoint. That will avoid handing over your passport and car ID having them painstakingly copy all your details in their log book. You gain time, but if you don't have them you'll be OK too. What you need in the \"fiche\" is (in French), for each traveler:\n- Nom (Last name, family name)\n- Prénom (First name, given name)\n- No passeport (Passport number)\n- Nationality (Nationality)\n- Immatriculation (vehicle registration)",
+        "visaprice": 55,
+        "visapricecurrency": "EUR",
+        "visa_comment": "eVisa: 55€ / 30 days or 95€ / 90 days (request to be made online, and to be paid at the border in cash, exact change needed), a bit cheaper for African and Arab countries.",
         "updatedat": {
-          "_seconds": 1770199395,
-          "_nanoseconds": 271000000
+          "_seconds": 1795501595,
+          "_nanoseconds": 454000000
         }
       },
       "borderIds": [],
@@ -9180,7 +9312,6 @@
         "insurance_scheme": "yellow_card",
         "visa": 2,
         "visa_url": "https://www.evisa.gov.mw/",
-        "visa_comment": "90 days : 50$",
         "visa_comment_translations": {
           "en": "90 days : 50$",
           "fr": "90 jours : 50 $",
@@ -9208,9 +9339,12 @@
           "ru": "Лилонгве",
           "zh": "利隆圭"
         },
+        "visa_comment": "Most countries get an eVisa for 90 days : 50$, or a visa at the border.\nSouthern African nationals don't need a visa.\n",
+        "visapricecurrency": "USD",
+        "visaprice": 50,
         "updatedat": {
-          "_seconds": 1770199395,
-          "_nanoseconds": 558000000
+          "_seconds": 1795506458,
+          "_nanoseconds": 297000000
         }
       },
       "borderIds": [],
@@ -9240,7 +9374,6 @@
         "overlanding": 3,
         "population": 30331000,
         "timezone": "Asia/Kuala_Lumpur",
-        "stay_duration": "180 days within 1 year",
         "tip": "You need an ICP (International Circulation Permit) to enter with a foreign vehicle:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nThere are JPJ offices at the border which can provide this document.\nIt's valid for 90 days, and can be extended for another 90 days.",
         "visa_comment": "Visa-free entry for 90 days for most Europeans, Americans, Australians, etc.\nYou need to fill in a Digital Arrival Card:\nhttps://imigresen-online.imi.gov.my/mdac/main",
         "visa": 0,
@@ -9292,17 +9425,6 @@
           "pl": "Karnet jest wymagany tylko w przypadku wysyłki do kraju. Nie jest sprawdzany, jeśli wjeżdżasz z Tajlandii.\nJest on również potrzebny w przypadku wysyłki z Malezji Zachodniej na Borneo.",
           "ru": "Карнет требуется только при ввозе груза в страну; его не проверяют при въезде из Таиланда.\nОн также необходим при ввозе груза из Западной Малайзии на Борнео."
         },
-        "tip_translations": {
-          "en": "You need an ICP (International Circulation Permit) to enter with a foreign vehicle:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nThere are JPJ offices at the border which can provide this document.\nIt's valid for 90 days, and can be extended for another 90 days.",
-          "fr": "Vous avez besoin d'un permis de circulation international (PCI) pour entrer au Japon avec un véhicule étranger :\n\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nDes bureaux du JPJ sont situés à la frontière et peuvent vous délivrer ce document.\n\nIl est valable 90 jours et peut être prolongé de 90 jours supplémentaires.",
-          "de": "Für die Einreise mit einem ausländischen Fahrzeug benötigen Sie eine internationale Verkehrsgenehmigung (ICP):\n\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nDiese Genehmigung erhalten Sie bei den JPJ-Büros an der Grenze.\nSie ist 90 Tage gültig und kann um weitere 90 Tage verlängert werden.",
-          "it": "Per entrare con un veicolo straniero è necessario un ICP (Permesso di Circolazione Internazionale):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nGli uffici JPJ alla frontiera possono rilasciare questo documento.\nÈ valido per 90 giorni e può essere prorogato per altri 90 giorni.",
-          "es": "Necesita un Permiso de Circulación Internacional (ICP) para entrar con un vehículo extranjero:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nHay oficinas del JPJ en la frontera que pueden proporcionar este documento.\nTiene una validez de 90 días y puede prorrogarse por otros 90 días.",
-          "pt": "Você precisa de uma Permissão de Circulação Internacional (ICP) para entrar com um veículo estrangeiro:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nExistem escritórios do JPJ na fronteira que podem fornecer este documento.\nEle é válido por 90 dias e pode ser prorrogado por mais 90 dias.",
-          "nl": "Voor het binnenkomen met een buitenlands voertuig heeft u een ICP (International Circulation Permit) nodig:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nEr zijn JPJ-kantoren aan de grens waar u dit document kunt aanvragen.\n\nHet is 90 dagen geldig en kan met nog eens 90 dagen worden verlengd.",
-          "pl": "Aby wjechać zagranicznym pojazdem, potrzebujesz ICP (Międzynarodowego Zezwolenia na Ruch Drogowy):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nNa granicy znajdują się placówki JPJ, które mogą wydać ten dokument.\nJest on ważny przez 90 dni i można go przedłużyć o kolejne 90 dni.",
-          "ru": "Для въезда на иностранном транспортном средстве вам потребуется разрешение на международное передвижение (ICP):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nНа границе есть офисы JPJ, где можно получить этот документ.\nОн действителен в течение 90 дней и может быть продлен еще на 90 дней."
-        },
         "bounding_box": [
           99.646289,
           0.861963,
@@ -9323,9 +9445,21 @@
           "ru": "Куала-Лумпур",
           "zh": "吉隆坡"
         },
+        "tip_translations": {
+          "nl": "Voor het binnenkomen met een buitenlands voertuig heeft u een ICP (International Circulation Permit) nodig:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nEr zijn JPJ-kantoren aan de grens waar u dit document kunt aanvragen.\n\nHet is 90 dagen geldig en kan met nog eens 90 dagen worden verlengd.",
+          "fr": "Vous avez besoin d'un permis de circulation international (ICP) pour entrer au Myanmar avec un véhicule étranger :\n\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nDes bureaux du JPJ sont situés à la frontière et peuvent vous délivrer ce document.\n\nIl est valable 90 jours et peut être prolongé de 90 jours supplémentaires.",
+          "en": "You need an ICP (International Circulation Permit) to enter with a foreign vehicle:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nThere are JPJ offices at the border which can provide this document.\nIt's valid for 90 days, and can be extended for another 90 days.",
+          "ru": "Для въезда на иностранном транспортном средстве вам потребуется разрешение на международное передвижение (ICP):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nНа границе есть офисы JPJ, где можно получить этот документ.\nОн действителен в течение 90 дней и может быть продлен еще на 90 дней.",
+          "es": "Necesita un Permiso de Circulación Internacional (ICP) para entrar con un vehículo extranjero:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nHay oficinas del JPJ en la frontera que pueden proporcionar este documento.\nTiene una validez de 90 días y puede prorrogarse por otros 90 días.",
+          "it": "Per entrare con un veicolo straniero è necessario un ICP (Permesso di Circolazione Internazionale):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nGli uffici JPJ alla frontiera possono rilasciare questo documento.\nÈ valido per 90 giorni e può essere prorogato per altri 90 giorni.",
+          "pt": "Você precisa de uma Permissão de Circulação Internacional (ICP) para entrar com um veículo estrangeiro:\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\n\nExistem escritórios do JPJ na fronteira que podem fornecer este documento.\nEle é válido por 90 dias e pode ser prorrogado por mais 90 dias.",
+          "pl": "Aby wjechać zagranicznym pojazdem, potrzebujesz ICP (Międzynarodowego Zezwolenia na Ruch Drogowy):\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nNa granicy znajdują się placówki JPJ, które mogą wydać ten dokument.\nJest on ważny przez 90 dni i można go przedłużyć o kolejne 90 dni.",
+          "de": "Für die Einreise mit einem ausländischen Fahrzeug benötigen Sie eine internationale Verkehrsgenehmigung (ICP):\n\nhttps://www.jpj.gov.my/en/procedure-for-applying-for-icp-permit-for-foreign-vehicles/.\nDiese Genehmigung erhalten Sie bei den JPJ-Büros an der Grenze.\nSie ist 90 Tage gültig und kann um weitere 90 Tage verlängert werden."
+        },
+        "stay_duration": "90 days if entering with a TIP, with a CdP 180 days within 1 year",
         "updatedat": {
-          "_seconds": 1770199395,
-          "_nanoseconds": 655000000
+          "_seconds": 1788704079,
+          "_nanoseconds": 700000000
         }
       },
       "borderIds": [],
@@ -9369,7 +9503,6 @@
         },
         "visa": 2,
         "voa": true,
-        "visa_comment": "90 days multi-entry visa available (1600 NAD, about 90$).\nVisa is also available at the airport and the main land borders.",
         "visa_url": "https://eservices.mhaiss.gov.na/visaonarrival",
         "visa_comment_translations": {
           "en": "90 days multi-entry visa available (1600 NAD, about 90$).\nVisa is also available at the airport and the main land borders.",
@@ -9405,10 +9538,6 @@
           "ru": "Виндхук",
           "zh": "温得和克"
         },
-        "updatedat": {
-          "_seconds": 1770199395,
-          "_nanoseconds": 762000000
-        },
         "insurance_comment_translations": {
           "en": "3rd-party insurance is not mandatory, so you'll have to purchase one yourself.\nAs a conseauence, many locals drive without insurance in Namibia.",
           "fr": "L'assurance responsabilité civile n'est pas obligatoire ; vous devrez donc en souscrire une vous-même.\n\nPar conséquent, de nombreux Namibiens conduisent sans assurance.",
@@ -9430,6 +9559,13 @@
           "nl": "90 dagen",
           "pl": "90 dni",
           "ru": "90 дней"
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 90,
+        "visa_comment": "90 days multi-entry visa available (1600 NAD, about 90$).\nVisa is also available at the airport and the main land borders (but not smaller ones; buy an e-visa to be safe).",
+        "updatedat": {
+          "_seconds": 1795501544,
+          "_nanoseconds": 259000000
         }
       },
       "borderIds": [],
@@ -9620,7 +9756,6 @@
         "timezone": "Africa/Lagos",
         "visa": 2,
         "visa_url": "https://evisa.immigration.gov.ng/",
-        "visa_comment": "e-visa available for 30 days stays.\nPrice depends on the nationality, 88$ for most Europeans, 144$ for British, 160$ for Americans. You need to provide bank statements of the past 6 months showing sufficient funds. They ask for flight bookings in and out, you can instead explain the you're driving overland, but it's probably safer to book refundable tickets and provide those bookings, then later cancel and get a refund.",
         "overlanding": 3,
         "comment_translations": {
           "en": "The northern half of the country is very unstable and not safe, as well as the Niger delta region.",
@@ -9664,9 +9799,12 @@
           "ru": "Абуджа",
           "zh": "阿布賈"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 88,
+        "visa_comment": "e-visa available for 30 days stays.\nPrice depends on the nationality, 88$ for most Europeans, 144$ for British, 160$ for Americans. You need to provide bank statements of the past 6 months showing sufficient funds. They ask for flight bookings in and out, you can instead explain the you're driving overland, but it's probably safer to book refundable tickets and provide those bookings, then later cancel and get a refund.",
         "updatedat": {
-          "_seconds": 1770199396,
-          "_nanoseconds": 143000000
+          "_seconds": 1795612920,
+          "_nanoseconds": 882000000
         }
       },
       "borderIds": [],
@@ -9957,9 +10095,11 @@
           "zh": "加德滿都",
           "pt": "Catmandu"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 50,
         "updatedat": {
-          "_seconds": 1770199396,
-          "_nanoseconds": 615000000
+          "_seconds": 1795507753,
+          "_nanoseconds": 106000000
         }
       },
       "borderIds": [],
@@ -10067,9 +10207,12 @@
           "ru": "Новая Зеландия",
           "zh": "紐西蘭"
         },
+        "eta_website": "https://www.immigration.govt.nz/visas/new-zealand-electronic-travel-authority-nzeta/",
+        "eta": true,
+        "eta_price": "17 NZD",
         "updatedat": {
-          "_seconds": 1770199396,
-          "_nanoseconds": 862000000
+          "_seconds": 1787987214,
+          "_nanoseconds": 106000000
         }
       },
       "borderIds": [],
@@ -10192,9 +10335,7 @@
         "overlanding": 3,
         "population": 188925000,
         "timezone": "Asia/Karachi",
-        "visa_url": "https://visa.nadra.gov.pk/visa-prior-to-arrival-tourist/",
         "insurance": 0,
-        "visa": 3,
         "comment": "The border with India is closed since the 2025 aerial war between the 2 countries.",
         "comment_translations": {
           "en": "The border with India is closed since the 2025 aerial war between the 2 countries.",
@@ -10226,11 +10367,6 @@
           "zh": "伊斯蘭堡",
           "pt": "Islamabade"
         },
-        "visa_comment": "The online \"visa prior to arrival\" is currently suspended, so you'll have to revert to getting a visa at the embassy. For this, you'll need a LoI (letter of invitation) from a local travel agency.\nIn case the VOA is restored, remember that this online visa isn't valid for an entry from Afghanistan (Torkham or Chamman border posts).\nNote also that if you're in India, you'll have to use a VPN to connect to the official site. Indian nationals have much more stringent requirements to be granted a visa.",
-        "updatedat": {
-          "_seconds": 1770799199,
-          "_nanoseconds": 262000000
-        },
         "visa_comment_translations": {
           "en": "The online \"visa prior to arrival\" is currently suspended, so you'll have to revert to getting a visa at the embassy. For this, you'll need a LoI (letter of invitation) from a local travel agency.\nIn case the VOA is restored, remember that this online visa isn't valid for an entry from Afghanistan (Torkham or Chamman border posts).\nNote also that if you're in India, you'll have to use a VPN to connect to the official site. Indian nationals have much more stringent requirements to be granted a visa.",
           "fr": "Le service de visa en ligne avant l'arrivée est actuellement suspendu. Vous devrez donc obtenir votre visa auprès de l'ambassade. Pour cela, vous aurez besoin d'une lettre d'invitation (LoI) d'une agence de voyages locale.\n\nSi le service de visa à l'arrivée est rétabli, veuillez noter que ce visa en ligne n'est pas valable pour une entrée en provenance d'Afghanistan (postes frontières de Torkham ou de Chamman).\n\nNotez également que si vous vous trouvez en Inde, vous devrez utiliser un VPN pour vous connecter au site officiel. Les ressortissants indiens sont soumis à des conditions d'obtention de visa beaucoup plus strictes.",
@@ -10241,6 +10377,15 @@
           "nl": "Het online aanvragen van een visum vóór aankomst is momenteel opgeschort, dus u moet uw visum aanvragen bij de ambassade. Hiervoor heeft u een uitnodigingsbrief (LoI) van een lokaal reisbureau nodig.\n\nMocht het visum vóór aankomst weer beschikbaar komen, houd er dan rekening mee dat dit online visum niet geldig is voor binnenkomst vanuit Afghanistan (grensposten Torkham of Chamman).\n\nLet er ook op dat u, als u zich in India bevindt, een VPN moet gebruiken om verbinding te maken met de officiële website. Voor Indiase staatsburgers gelden veel strengere eisen voor het verkrijgen van een visum.",
           "pl": "Internetowa „wiza przed przyjazdem” jest obecnie zawieszona, więc będziesz musiał/a wrócić do ubiegania się o wizę w ambasadzie. W tym celu będziesz potrzebować LoI (listu zapraszającego) z lokalnego biura podróży.\nW przypadku przywrócenia VOA, pamiętaj, że ta wiza internetowa nie jest ważna na wjazd z Afganistanu (przejścia graniczne Torkham lub Chamman).\nPamiętaj również, że jeśli jesteś w Indiach, musisz skorzystać z VPN, aby połączyć się z oficjalną stroną. Obywatele Indii mają znacznie bardziej rygorystyczne wymagania, aby uzyskać wizę.",
           "ru": "Онлайн-виза «до прибытия» в настоящее время приостановлена, поэтому вам придется получать визу в посольстве. Для этого вам понадобится приглашение (LoI) от местного туристического агентства.\nВ случае восстановления визы по прибытии, помните, что эта онлайн-виза недействительна для въезда из Афганистана (пограничные пункты Торхам или Чамман).\nТакже обратите внимание, что если вы находитесь в Индии, вам придется использовать VPN для подключения к официальному сайту. К гражданам Индии предъявляются гораздо более строгие требования для получения визы."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 35,
+        "visa_url": "https://visa.nadra.gov.pk/e-visa/",
+        "visa": 2,
+        "visa_comment": "The evisa procedure asks for a sponsorship letter (somebody who's responsible for you, a travel agency ussually), but many have reported getting the visa without this letter.\nNote also that if you're in India, you'll have to use a VPN to connect to the official site. Indian nationals have much more stringent requirements to be granted a visa.",
+        "updatedat": {
+          "_seconds": 1795626558,
+          "_nanoseconds": 281000000
         }
       },
       "borderIds": [],
@@ -10910,7 +11055,6 @@
         "driving": "r",
         "iso_a2": "PS",
         "name": "Palestine",
-        "overlanding": 2,
         "population": 4550000,
         "timezone": "Asia/Gaza",
         "disputed_translations": {
@@ -10958,11 +11102,12 @@
           "zh": "巴勒斯坦",
           "pt": "Palestina"
         },
-        "visa_comment": "Under the jurisdiction of Israel, so Israel visa requirement apply (none needed for most nationalities).\nNote that coming from Jordan (King Hussein Bridge), the Jordanians don't stamp you out, so you can come back on the same visa. But no vehicle is allowed through this border post.\nAlso, if you're renting a vehicle from Israel (Israeli number plate), then you're not allowed to visit many places in Palestine (class A mainly), check with your rental company.",
         "visa": 0,
+        "visa_comment": "Palestine is under the jurisdiction of Israel, so the Israel visa requirements apply (none needed for most nationalities).\nNote that coming from Jordan (King Hussein Bridge), the Jordanians don't stamp you out, so you can come back on the same visa. But no vehicle is allowed through this border post.\nAlso, if you're renting a vehicle from Israel (Israeli number plate), then you're not allowed to visit many places in Palestine (class A mainly), check with your rental company.",
+        "overlanding": 3,
         "updatedat": {
-          "_seconds": 1774879254,
-          "_nanoseconds": 8000000
+          "_seconds": 1795689852,
+          "_nanoseconds": 514000000
         }
       },
       "borderIds": [],
@@ -11298,7 +11443,6 @@
         "timezone": "Africa/Kigali",
         "insurance_scheme": "yellow_card",
         "visa": 1,
-        "visa_comment": "Many nationalities can enter visa-free, such as most African nations as well as Canadians, British, Australians (Common Wealth), French, Swiss, Belgians (francophonie), etc.. Others will get a visa at the border.\nCheck the current status of visa exemption.",
         "visa_comment_translations": {
           "en": "Many nationalities can enter visa-free, such as most African nations as well as Canadians, British, Australians (Common Wealth), French, Swiss, Belgians (francophonie), etc.. Others will get a visa at the border.\nCheck the current status of visa exemption.",
           "fr": "De nombreuses nationalités peuvent entrer sans visa, notamment la plupart des pays africains, ainsi que les Canadiens, les Britanniques, les Australiens (Commonwealth), les Français, les Suisses, les Belges (francophonie), etc. Les autres devront obtenir un visa à la frontière.\n\nVérifiez les conditions d'exemption de visa en vigueur.",
@@ -11330,9 +11474,13 @@
           "ru": "Кигали",
           "zh": "吉佳利"
         },
+        "visa_comment": "Most African nations as well as Canadians, British, Australians (Common Wealth), French, Swiss, Belgians (francophonie), can enter visa-free. Others will get a visa at the border, or they can enter with the East Africa Tourist Visa (100 USD).\nCheck the current status of visa exemption.",
+        "visapricecurrency": "USD",
+        "visaprice": 50,
+        "carnet": 0,
         "updatedat": {
-          "_seconds": 1770199398,
-          "_nanoseconds": 708000000
+          "_seconds": 1795455669,
+          "_nanoseconds": 344000000
         }
       },
       "borderIds": [],
@@ -11486,10 +11634,6 @@
           "zh": "沙特阿拉伯",
           "pt": "Arábia Saudita"
         },
-        "updatedat": {
-          "_seconds": 1770199398,
-          "_nanoseconds": 890000000
-        },
         "comment": "The country was tightly closed down until 2019. It's now very easy to get into the country with an e-visa and no carnet requirement (although some surrounding countries require one).\nAl Ula is now the only place having a solid tourist infrastructure, with the pharaonic NEOM project still in contruction, but the rest of the country is very welcoming nonetheless.\nNote that the immediate border area with Yemen and Oman are forbidden, and the Mecca city access is restricted to Muslims. The rest of the country is free.\nNote also that RHD (right-hand drive) vehicles cannot enter Saudi Arabia.",
         "comment_translations": {
           "en": "The country was tightly closed down until 2019. It's now very easy to get into the country with an e-visa and no carnet requirement (although some surrounding countries require one).\nAl Ula is now the only place having a solid tourist infrastructure, with the pharaonic NEOM project still in contruction, but the rest of the country is very welcoming nonetheless.\nNote that the immediate border area with Yemen and Oman are forbidden, and the Mecca city access is restricted to Muslims. The rest of the country is free.\nNote also that RHD (right-hand drive) vehicles cannot enter Saudi Arabia.",
@@ -11545,6 +11689,12 @@
           "nl": "Theoretisch gezien 6 maanden, maar er is geen definitieve informatie over.",
           "pl": "Teoretycznie 6 miesięcy, ale nie ma na ten temat konkretnych informacji.",
           "ru": "Теоретически, 6 месяцев, но точной информации по этому поводу нет."
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 100,
+        "updatedat": {
+          "_seconds": 1795506750,
+          "_nanoseconds": 463000000
         }
       },
       "borderIds": [],
@@ -11628,13 +11778,6 @@
         "overlanding": 1,
         "population": 12340000,
         "timezone": "Africa/Juba",
-        "borders": {
-          "-KwAYrkdf1lpUWqxaIQH": "KEN",
-          "-KwAYrkivs5KrwBns9Sh": "UGA",
-          "-KwAYrkw3tfhLCoUDPX5": "SDN",
-          "-KwAYrl2oBapG58qTwg9": "COD",
-          "-KwAYrl318z5K8DrVY9F": "CAF"
-        },
         "visa": 3,
         "bounding_box": [
           24.147363,
@@ -11665,6 +11808,14 @@
         "updatedat": {
           "_seconds": 1770199399,
           "_nanoseconds": 70000000
+        },
+        "borders": {
+          "-KwAYrkdf1lpUWqxaIQH": "KEN",
+          "-KwAYrkivs5KrwBns9Sh": "UGA",
+          "-KwAYrkw3tfhLCoUDPX5": "SDN",
+          "-KwAYrl2oBapG58qTwg9": "COD",
+          "-KwAYrl318z5K8DrVY9F": "CAF",
+          "xev4XScRfoYdr6VXOwsb": "ETH"
         }
       },
       "borderIds": [],
@@ -11750,9 +11901,11 @@
           "zh": "達喀爾",
           "pt": "Dacar"
         },
+        "insurance_comment": "You can get the insurance at the border at Diama, but it is cheaper if you go to St Louis to buy it. Problem: you're driving without insurance between Diama and St Louis.\nCarte brune: 77€ for 4 months.",
+        "insurance": 1,
         "updatedat": {
-          "_seconds": 1770199399,
-          "_nanoseconds": 164000000
+          "_seconds": 1795628211,
+          "_nanoseconds": 672000000
         }
       },
       "borderIds": [],
@@ -12016,9 +12169,7 @@
         "population": 6453000,
         "timezone": "Africa/Freetown",
         "visa_url": "https://evisa.sl",
-        "visa": 2,
         "voa": true,
-        "visa_comment": "Visa is also available at the land borders (80$).",
         "visa_comment_translations": {
           "en": "Visa is also available at the land borders (80$).",
           "fr": "Le visa est également disponible aux frontières terrestres (80$).",
@@ -12049,9 +12200,13 @@
           "ru": "Фритаун",
           "zh": "弗里敦"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 80,
+        "visa_comment": "Visa is also available at (some) land borders.",
+        "visa": 2,
         "updatedat": {
-          "_seconds": 1770199399,
-          "_nanoseconds": 597000000
+          "_seconds": 1795502330,
+          "_nanoseconds": 562000000
         }
       },
       "borderIds": [],
@@ -12219,9 +12374,11 @@
           "zh": "索马里兰",
           "pt": "Somalilândia"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 60,
         "updatedat": {
-          "_seconds": 1770199399,
-          "_nanoseconds": 858000000
+          "_seconds": 1795506526,
+          "_nanoseconds": 1000000
         }
       },
       "borderIds": [],
@@ -12301,9 +12458,11 @@
           "zh": "索马里",
           "pt": "Somália"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 64,
         "updatedat": {
-          "_seconds": 1770199399,
-          "_nanoseconds": 963000000
+          "_seconds": 1795506538,
+          "_nanoseconds": 73000000
         }
       },
       "borderIds": [],
@@ -12844,9 +13003,10 @@
           "ru": "Мбабане",
           "zh": "姆巴巴內"
         },
+        "tip": "No TIP or CDP needed.\nRoad tax: 150 rands.",
         "updatedat": {
-          "_seconds": 1770199400,
-          "_nanoseconds": 792000000
+          "_seconds": 1795505613,
+          "_nanoseconds": 146000000
         }
       },
       "borderIds": [],
@@ -13004,32 +13164,6 @@
           "ru": "110 долларов за 15 дней, 200 долларов за 3 месяца."
         },
         "comment": "The situation is rather stable, there are lots of checkpoints across the country but no fighting.\nIndeed, during the 2026 Iran war, Syria was the only country not getting any missiles or bombing.",
-        "updatedat": {
-          "_seconds": 1776788130,
-          "_nanoseconds": 215000000
-        },
-        "comment_translations": {
-          "en": "The situation is rather stable, there are lots of checkpoints across the country but no fighting.\nIndeed, during the 2026 Iran war, Syria was the only country not getting any missiles or bombing.",
-          "fr": "La situation est plutôt stable ; de nombreux points de contrôle sont disséminés à travers le pays, mais aucun combat n'est en cours.\n\nEn effet, lors de la guerre Iran-Sylvestre de 2026, la Syrie fut le seul pays à ne subir ni missiles ni bombardements.",
-          "de": "Die Lage ist recht stabil, es gibt zwar viele Kontrollpunkte im ganzen Land, aber keine Kämpfe.\nTatsächlich war Syrien während des Iran-Krieges 2026 das einzige Land, das weder Raketenangriffe noch Bombenangriffe erlitt.",
-          "it": "La situazione è piuttosto stabile, ci sono molti posti di blocco in tutto il paese ma non ci sono combattimenti.\nInfatti, durante la guerra con l'Iran del 2026, la Siria è stato l'unico paese a non subire attacchi missilistici o bombardamenti.",
-          "es": "La situación es bastante estable; hay numerosos puestos de control en todo el país, pero no hay combates.\n\nDe hecho, durante la guerra de Irán de 2026, Siria fue el único país que no sufrió ataques con misiles ni bombardeos.",
-          "pt": "A situação é bastante estável, existem muitos postos de controle em todo o país, mas não há combates.\nDe fato, durante a guerra com o Irã em 2026, a Síria foi o único país que não recebeu mísseis nem bombardeios.",
-          "nl": "De situatie is tamelijk stabiel, er zijn veel controleposten in het hele land, maar er vinden geen gevechten plaats.\n\nSterker nog, tijdens de oorlog met Iran in 2026 was Syrië het enige land dat niet werd getroffen door raketten of bombardementen.",
-          "pl": "Sytuacja jest raczej stabilna, w całym kraju jest wiele punktów kontrolnych, ale nie toczą się żadne walki. Podczas wojny z Iranem w 2026 roku Syria była jedynym krajem, który nie został ostrzelany ani zbombardowany.",
-          "ru": "Ситуация достаточно стабильна, по всей стране много контрольно-пропускных пунктов, но боевых действий нет.\nДействительно, во время войны с Ираном в 2026 году Сирия была единственной страной, которая не подвергалась ракетным обстрелам или бомбардировкам."
-        },
-        "money_translations": {
-          "en": "Credit cards are not accepted in Syria, as it is disconnected from the international banking system due to sanctions, so you'll need to bring in enough cash (USD preferred, but EUR or SAR/JOD/TRY are also easily changed).\nPrices are often quoted in USD, and dollars bills are often accepted for payment (syrian pounds are returned as change). In particular, VOA (visa at the border) can only be paid in cash in USD.\nThe current rates can be found here: https://sp-today.com",
-          "fr": "Les cartes de crédit ne sont pas acceptées en Syrie, car le pays est déconnecté du système bancaire international en raison des sanctions. Vous devrez donc prévoir suffisamment d'argent liquide (de préférence en dollars américains, mais les euros ou les riyals syriens, les dinars syriens et les livres turques sont également faciles à changer).\n\nLes prix sont souvent affichés en dollars américains et les billets de dollars sont généralement acceptés (la monnaie est rendue en livres syriennes). En particulier, le visa à l'arrivée (VOA) ne peut être payé qu'en espèces, en dollars américains.\n\nVous trouverez les taux de change actuels ici : https://sp-today.com",
-          "de": "In Syrien werden keine Kreditkarten akzeptiert, da das Land aufgrund von Sanktionen vom internationalen Bankensystem abgeschnitten ist. Sie benötigen daher ausreichend Bargeld (vorzugsweise US-Dollar, aber auch Euro oder syrische/jordanische Rupien können problemlos umgetauscht werden). Preise werden häufig in US-Dollar angegeben, und US-Dollar-Scheine werden oft als Zahlungsmittel akzeptiert (syrische Pfund werden als Wechselgeld zurückgegeben). Insbesondere das Visum bei Ankunft (VOA) kann nur in bar in US-Dollar bezahlt werden. Die aktuellen Wechselkurse finden Sie hier: https://sp-today.com",
-          "it": "In Siria le carte di credito non sono accettate, poiché il Paese è scollegato dal sistema bancario internazionale a causa delle sanzioni, quindi è necessario portare con sé una quantità sufficiente di contanti (preferibilmente dollari statunitensi, ma anche euro, riyal siriani, jodi o lire turche sono facilmente convertibili).\n\nI prezzi sono spesso indicati in dollari statunitensi e le banconote in dollari sono generalmente accettate come pagamento (il resto viene restituito in lire siriane). In particolare, il visto all'arrivo (VOA) può essere pagato solo in contanti in dollari statunitensi.\nI tassi di cambio aggiornati sono disponibili qui: https://sp-today.com",
-          "es": "En Siria no se aceptan tarjetas de crédito, ya que el país está aislado del sistema bancario internacional debido a las sanciones. Por lo tanto, deberá llevar suficiente efectivo (se prefiere USD, pero también se aceptan EUR, SAR, JOD y TRY, que se cambian fácilmente).\nLos precios suelen indicarse en USD, y los billetes de dólar se aceptan como forma de pago (se devuelven libras sirias como cambio). En particular, la visa a la llegada (VOA) solo se puede pagar en efectivo en USD.\n\nPuede consultar los tipos de cambio actuales aquí: https://sp-today.com",
-          "pt": "Cartões de crédito não são aceitos na Síria, pois o país está desconectado do sistema bancário internacional devido a sanções. Portanto, você precisará levar dinheiro em espécie suficiente (preferencialmente em dólares americanos, mas euros, riais sírios, dinares jordanianos e liras turcas também são facilmente trocados).\nOs preços geralmente são cotados em dólares americanos, e notas de dólar são frequentemente aceitas como pagamento (o troco é dado em libras sírias). Em particular, o visto na fronteira (VOA) só pode ser pago em dinheiro, em dólares americanos.\n\nAs taxas de câmbio atuais podem ser encontradas aqui: https://sp-today.com",
-          "nl": "Creditcards worden niet geaccepteerd in Syrië, omdat het land door sancties is afgesloten van het internationale banksysteem. U moet dus voldoende contant geld meenemen (USD heeft de voorkeur, maar EUR of SAR/JOD/TRY kunnen ook gemakkelijk worden gewisseld).\n\nPrijzen worden vaak in USD vermeld en dollarbiljetten worden vaak als betaalmiddel geaccepteerd (Syrische ponden worden als wisselgeld teruggegeven). Met name een VOA (visum aan de grens) kan alleen contant in USD worden betaald.\n\nDe actuele wisselkoersen vindt u hier: https://sp-today.com",
-          "pl": "Karty kredytowe nie są akceptowane w Syrii, ponieważ kraj ten jest odłączony od międzynarodowego systemu bankowego z powodu sankcji, dlatego należy zabrać ze sobą wystarczającą ilość gotówki (preferowane są USD, ale łatwo wymienić je również na EUR lub SAR/JOD/TRY).\nCeny często podawane są w USD, a dolary są często akceptowane jako forma płatności (funty syryjskie są zwracane jako reszta). W szczególności VOA (wiza na granicy) można opłacić tylko gotówką w USD.\nAktualne kursy można znaleźć tutaj: https://sp-today.com",
-          "ru": "В Сирии кредитные карты не принимаются, так как страна отключена от международной банковской системы из-за санкций, поэтому вам потребуется взять с собой достаточно наличных денег (предпочтительно доллары США, но евро или сирийские арабские динары/иорданские динары/триллионные иены также легко обмениваются).\nЦены часто указываются в долларах США, и долларовые купюры часто принимаются к оплате (сдача выдается в сирийских фунтах). В частности, виза по прибытии (VOA) может быть оплачена только наличными в долларах США.\nАктуальные курсы можно найти здесь: https://sp-today.com"
-        },
         "visa_comment_translations": {
           "en": "The new Syrian government has imposed a visa on arrival for most nationalities, with a fee depending on the country (e.g., 75$ for most Europeans, 150$ for British, Australians and 200$ for Americans, for a 30-days visa).\nNote that Israelis are forbidden to visit Syria.",
           "fr": "Le nouveau gouvernement syrien a instauré un visa à l'arrivée pour la plupart des nationalités, dont le prix varie selon le pays (par exemple, 75 $ pour la plupart des Européens, 150 $ pour les Britanniques et les Australiens, et 200 $ pour les Américains, pour un visa de 30 jours).\n\nÀ noter que les Israéliens n'ont pas le droit de se rendre en Syrie.",
@@ -13040,6 +13174,47 @@
           "nl": "De nieuwe Syrische regering heeft een visumplicht bij aankomst ingevoerd voor de meeste nationaliteiten, met een vergoeding die afhankelijk is van het land (bijvoorbeeld $75 voor de meeste Europeanen, $150 voor Britten en Australiërs en $200 voor Amerikanen, voor een visum van 30 dagen).\nLet op: Israëliërs mogen Syrië niet bezoeken.",
           "pl": "Nowy rząd Syrii wprowadził obowiązek wizowy dla większości narodowości, z opłatą zależną od kraju (np. 75 dolarów dla większości Europejczyków, 150 dolarów dla Brytyjczyków i Australijczyków oraz 200 dolarów dla Amerykanów za wizę 30-dniową).\nNależy pamiętać, że Izraelczycy mają zakaz wjazdu do Syrii.",
           "ru": "Новое сирийское правительство ввело визу по прибытии для граждан большинства стран, стоимость которой зависит от страны (например, 75 долларов для большинства европейцев, 150 долларов для британцев, австралийцев и 200 долларов для американцев за 30-дневную визу).\nСледует отметить, что гражданам Израиля въезд в Сирию запрещен."
+        },
+        "insurance": 3,
+        "insurance_comment": "3rd party insurance not available. Drive at your own risk.",
+        "comment_translations": {
+          "en": "The situation is rather stable, there are lots of checkpoints across the country but no fighting.\nIndeed, during the 2026 Iran war, Syria was the only country not getting any missiles or bombing.",
+          "fr": "La situation est plutôt stable ; de nombreux points de contrôle sont disséminés à travers le pays, mais aucun combat n'est en cours.\n\nEn effet, lors de la guerre Iran-Sylvestre de 2026, la Syrie fut le seul pays à ne subir ni missiles ni bombardements.",
+          "de": "Die Lage ist recht stabil, es gibt zwar viele Kontrollpunkte im ganzen Land, aber keine Kämpfe.\nTatsächlich war Syrien während des Iran-Krieges 2026 das einzige Land, das weder Raketenangriffe noch Bombenangriffe erlitt.",
+          "it": "La situazione è piuttosto stabile, ci sono molti posti di blocco in tutto il paese ma non ci sono combattimenti.\nInfatti, durante la guerra con l'Iran del 2026, la Siria è stato l'unico paese a non subire attacchi missilistici o bombardamenti.",
+          "es": "La situación es bastante estable; hay numerosos puestos de control en todo el país, pero no hay combates.\n\nDe hecho, durante la guerra entre Irán y Siria en 2026, Siria fue el único país que no sufrió ataques con misiles ni bombardeos.",
+          "pt": "A situação é bastante estável, existem muitos postos de controle em todo o país, mas não há combates.\nDe fato, durante a guerra com o Irã em 2026, a Síria foi o único país que não recebeu mísseis nem bombardeios.",
+          "nl": "De situatie is tamelijk stabiel, er zijn veel controleposten in het hele land, maar er vinden geen gevechten plaats.\n\nSterker nog, tijdens de oorlog met Iran in 2026 was Syrië het enige land dat niet werd getroffen door raketten of bombardementen.",
+          "pl": "Sytuacja jest raczej stabilna, w całym kraju jest wiele punktów kontrolnych, ale nie toczą się żadne walki. Podczas wojny z Iranem w 2026 roku Syria była jedynym krajem, który nie został ostrzelany ani zbombardowany.",
+          "ru": "Ситуация достаточно стабильна, по всей стране много контрольно-пропускных пунктов, но боевых действий нет.\nДействительно, во время войны с Ираном в 2026 году Сирия была единственной страной, которая не подвергалась ракетным обстрелам или бомбардировкам."
+        },
+        "insurance_comment_translations": {
+          "en": "3rd party insurance not available. Drive at your own risk.",
+          "fr": "Assurance responsabilité civile non disponible. Conduisez à vos risques et périls.",
+          "de": "Haftpflichtversicherung nicht verfügbar. Fahren auf eigene Gefahr.",
+          "it": "Assicurazione di responsabilità civile non disponibile. Guida a tuo rischio e pericolo.",
+          "es": "No se ofrece seguro a terceros. Conduzca bajo su propia responsabilidad.",
+          "pt": "Seguro contra terceiros não disponível. Dirija por sua conta e risco.",
+          "nl": "Aansprakelijkheidsverzekering is niet beschikbaar. Rijden op eigen risico.",
+          "pl": "Ubezpieczenie OC niedostępne. Jeździsz na własne ryzyko.",
+          "ru": "Страхование гражданской ответственности недоступно. Управляйте автомобилем на свой страх и риск."
+        },
+        "money_translations": {
+          "en": "Credit cards are not accepted in Syria, as it is disconnected from the international banking system due to sanctions, so you'll need to bring in enough cash (USD preferred, but EUR or SAR/JOD/TRY are also easily changed).\nPrices are often quoted in USD, and dollars bills are often accepted for payment (syrian pounds are returned as change). In particular, VOA (visa at the border) can only be paid in cash in USD.\nThe current rates can be found here: https://sp-today.com",
+          "fr": "Les cartes de crédit ne sont pas acceptées en Syrie, car le pays est déconnecté du système bancaire international en raison des sanctions. Vous devrez donc prévoir suffisamment d'argent liquide (de préférence en dollars américains, mais les euros ou les riyals syriens, les dinars syriens et les livres turques sont également faciles à changer).\n\nLes prix sont souvent affichés en dollars américains et les billets de dollars sont généralement acceptés (la monnaie est rendue en livres syriennes). En particulier, le visa à l'arrivée (VOA) ne peut être payé qu'en espèces, en dollars américains.\n\nVous trouverez les taux de change actuels ici : https://sp-today.com",
+          "de": "In Syrien werden keine Kreditkarten akzeptiert, da das Land aufgrund von Sanktionen vom internationalen Bankensystem abgeschnitten ist. Sie benötigen daher ausreichend Bargeld (vorzugsweise US-Dollar, aber auch Euro oder syrische/jordanische Rupien können problemlos umgetauscht werden). Preise werden häufig in US-Dollar angegeben, und US-Dollar-Scheine werden oft als Zahlungsmittel akzeptiert (syrische Pfund werden als Wechselgeld zurückgegeben). Insbesondere das Visum bei Ankunft (VOA) kann nur in bar in US-Dollar bezahlt werden. Die aktuellen Wechselkurse finden Sie hier: https://sp-today.com",
+          "it": "In Siria le carte di credito non sono accettate, poiché il Paese è scollegato dal sistema bancario internazionale a causa delle sanzioni, quindi è necessario portare con sé una quantità sufficiente di contanti (preferibilmente dollari statunitensi, ma anche euro, riyal siriani, jodi o lire turche sono facilmente convertibili).\n\nI prezzi sono spesso indicati in dollari statunitensi e le banconote in dollari sono generalmente accettate come pagamento (il resto viene restituito in lire siriane). In particolare, il visto all'arrivo (VOA) può essere pagato solo in contanti in dollari statunitensi.\nI tassi di cambio aggiornati sono disponibili qui: https://sp-today.com",
+          "es": "En Siria no se aceptan tarjetas de crédito, ya que el país está aislado del sistema bancario internacional debido a las sanciones. Por lo tanto, deberá llevar suficiente efectivo (se prefiere USD, pero también se aceptan EUR, SAR, JOD y TRY, que se cambian fácilmente).\nLos precios suelen indicarse en USD, y los billetes de dólar se aceptan como forma de pago (se devuelven libras sirias como cambio). En particular, la visa a la llegada (VOA) solo se puede pagar en efectivo en USD.\n\nPuede consultar los tipos de cambio actuales aquí: https://sp-today.com",
+          "pt": "Cartões de crédito não são aceitos na Síria, pois o país está desconectado do sistema bancário internacional devido a sanções. Portanto, você precisará levar dinheiro em espécie suficiente (preferencialmente em dólares americanos, mas euros, riais sírios, dinares jordanianos e liras turcas também são facilmente trocados).\n\nOs preços geralmente são cotados em dólares americanos, e notas de dólar são frequentemente aceitas como pagamento (o troco é dado em libras sírias). Em particular, o visto na fronteira (VOA) só pode ser pago em dinheiro, em dólares americanos.\n\nAs taxas de câmbio atuais podem ser encontradas aqui: https://sp-today.com",
+          "nl": "Creditcards worden niet geaccepteerd in Syrië, omdat het land door sancties is afgesloten van het internationale banksysteem. U moet dus voldoende contant geld meenemen (USD heeft de voorkeur, maar EUR of SAR/JOD/TRY kunnen ook gemakkelijk worden gewisseld).\n\nPrijzen worden vaak in USD vermeld en dollarbiljetten worden vaak als betaalmiddel geaccepteerd (Syrische ponden worden als wisselgeld teruggegeven). Met name een VOA (visum aan de grens) kan alleen contant in USD worden betaald.\n\nDe actuele wisselkoersen vindt u hier: https://sp-today.com",
+          "pl": "Karty kredytowe nie są akceptowane w Syrii, ponieważ kraj ten jest odłączony od międzynarodowego systemu bankowego z powodu sankcji, dlatego należy zabrać ze sobą wystarczającą ilość gotówki (preferowane są USD, ale łatwo wymienić je można również na EUR lub SAR/JOD/TRY).\nCeny często podawane są w USD, a dolary są często akceptowane jako forma płatności (funty syryjskie są zwracane jako reszta). W szczególności VOA (wiza na granicy) można opłacić tylko gotówką w USD.\nAktualne kursy można znaleźć tutaj: https://sp-today.com",
+          "ru": "В Сирии кредитные карты не принимаются, так как страна отключена от международной банковской системы из-за санкций, поэтому вам потребуется взять с собой достаточно наличных денег (предпочтительно доллары США, но евро или сирийские арабские динары/иорданские динары/триллионные иены также легко обмениваются).\nЦены часто указываются в долларах США, и долларовые купюры часто принимаются к оплате (сдача выдается в сирийских фунтах). В частности, виза по прибытии (VOA) может быть оплачена только наличными в долларах США.\nАктуальные курсы можно найти здесь: https://sp-today.com"
+        },
+        "visapricecurrency": "USD",
+        "visaprice": 75,
+        "updatedat": {
+          "_seconds": 1795506819,
+          "_nanoseconds": 326000000
         }
       },
       "borderIds": [],
@@ -13206,9 +13381,11 @@
           "es": "Lom",
           "it": "Lom"
         },
+        "visaprice": 38,
+        "visapricecurrency": "EUR",
         "updatedat": {
-          "_seconds": 1770199401,
-          "_nanoseconds": 454000000
+          "_seconds": 1795458790,
+          "_nanoseconds": 668000000
         }
       },
       "borderIds": [],
@@ -13498,7 +13675,6 @@
         "insurance": 1,
         "tip": "You will need to pay various kind of taxes at the border, for a total of 200$ - 250$.",
         "stay_duration": "Limited by the duration of your visa.",
-        "comment": "On of the most interesting of the former USSR republics, with a lot of reminiscences of the former dictatorship.\nThe fuel there is incredibly cheap, but as a foreigner you'll have to pay an extra fuel tax, so it ends up being about 1$/liter or so.\nNote: the famous Darvaza crater that was burning gas has ben put out in 2025, so there isn't much to see nowadays, unfortunately.",
         "comment_translations": {
           "en": "On of the most interesting of the former USSR republics, with a lot of reminiscences of the former dictatorship.\nThe fuel there is incredibly cheap, but as a foreigner you'll have to pay an extra fuel tax, so it ends up being about 1$/liter or so.\nNote: the famous Darvaza crater that was burning gas has ben put out in 2025, so there isn't much to see nowadays, unfortunately.",
           "fr": "L'une des plus intéressantes des anciennes républiques soviétiques, qui conserve de nombreux vestiges de l'ancienne dictature.\n\nLe carburant y est incroyablement bon marché, mais en tant qu'étranger, vous devrez payer une taxe supplémentaire, ce qui porte le prix à environ 1 $ le litre.\n\nÀ noter : le célèbre cratère de Darvaza, qui était en proie aux flammes, a été éteint en 2025 ; il n'y a donc malheureusement plus grand-chose à voir aujourd'hui.",
@@ -13570,9 +13746,10 @@
           "pt": "Asgabate",
           "it": "Agabat"
         },
+        "comment": "One of the most interesting of the former USSR republics, with a lot of reminiscences of the former dictatorship.\nThe fuel there is incredibly cheap, but as a foreigner you'll have to pay an extra fuel tax, so it ends up being about 1$/liter or so.\nNote: the famous Darvaza crater that was burning gas has ben put out in 2025, so there isn't much to see nowadays, unfortunately.",
         "updatedat": {
-          "_seconds": 1770199401,
-          "_nanoseconds": 730000000
+          "_seconds": 1778504767,
+          "_nanoseconds": 894000000
         }
       },
       "borderIds": [],
@@ -13623,9 +13800,11 @@
           "zh": "帝力",
           "pt": "Díli"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 30,
         "updatedat": {
-          "_seconds": 1770199401,
-          "_nanoseconds": 818000000
+          "_seconds": 1795508105,
+          "_nanoseconds": 95000000
         }
       },
       "borderIds": [],
@@ -13771,9 +13950,11 @@
           "zh": "突尼斯",
           "pt": "Tunísia"
         },
+        "visa": 0,
+        "visa_comment": "Most countries can enter visa-free for 90 days.",
         "updatedat": {
-          "_seconds": 1770199402,
-          "_nanoseconds": 107000000
+          "_seconds": 1795450456,
+          "_nanoseconds": 43000000
         }
       },
       "borderIds": [],
@@ -13808,28 +13989,6 @@
         "visa": 0,
         "visa_comment": "You can stay a maximum of 90 days per period of 180 days (period starts at the date of first entry).\nIf you need to stay longer, you must apply for a Short Term Residence Permit (https://en.goc.gov.tr/residence-permit-types).",
         "carnet": 0,
-        "comment_translations": {
-          "en": "Officially called Republic of Türkiye since 2021, to avoid confusing it with the bird.\nYou can enter with your vehicle without paying any tax, and leave it in the country for a maximum of 2 years, but only if it hasn't spent more than 185 days in the previous year (365-days period before the entry date of the vehicle).\nIn other words, it's usually not an issue for overlanders limited to a 90-days stay anyway. It's there to prevent people with local residency keeping their foreign-plated car indefinitely in Turkey by doing a border run every other year.",
-          "fr": "Officiellement appelée République de Turquie depuis 2021, pour éviter toute confusion avec l'oiseau.\n\nVous pouvez entrer avec votre véhicule sans payer de taxe et le laisser dans le pays pendant deux ans maximum, à condition qu'il n'y ait pas passé plus de 185 jours au cours de l'année précédente (période de 365 jours précédant la date d'entrée du véhicule).\n\nAutrement dit, cela ne pose généralement pas de problème pour les voyageurs au long cours dont le séjour est limité à 90 jours. Cette mesure vise à empêcher les résidents turcs de conserver indéfiniment leur véhicule immatriculé à l'étranger en effectuant des allers-retours à la frontière tous les deux ans.",
-          "de": "Offiziell heißt das Land seit 2021 Republik Türkiye, um Verwechslungen mit dem türkischen Vogel zu vermeiden.\nSie können mit Ihrem Fahrzeug steuerfrei einreisen und es maximal zwei Jahre im Land lassen, sofern es sich im Vorjahr (365 Tage vor der Einreise) nicht länger als 185 Tage im Land aufgehalten hat.\nFür Reisende, die ohnehin nur 90 Tage bleiben dürfen, stellt dies in der Regel kein Problem dar. Die Regelung soll verhindern, dass Personen mit Wohnsitz in der Türkei ihre ausländischen Fahrzeuge durch regelmäßige Grenzübertritte unbegrenzt in der Türkei parken.",
-          "it": "Ufficialmente chiamata Repubblica di Turchia dal 2021, per evitare confusione con l'uccello.\nÈ possibile entrare con il proprio veicolo senza pagare alcuna tassa e lasciarlo nel Paese per un massimo di 2 anni, ma solo se non ha trascorso più di 185 giorni nell'anno precedente (periodo di 365 giorni prima della data di ingresso del veicolo).\nIn altre parole, di solito non è un problema per chi viaggia via terra e ha comunque un limite di soggiorno di 90 giorni. Serve a impedire alle persone residenti in Turchia di tenere la propria auto con targa estera a tempo indeterminato, effettuando un controllo di frontiera ogni due anni.",
-          "es": "Oficialmente llamado República de Turquía desde 2021, para evitar confundirlo con el ave.\nPuede entrar con su vehículo sin pagar impuestos y permanecer en el país durante un máximo de dos años, siempre que no haya permanecido más de 185 días en el año anterior (el período de 365 días anterior a la fecha de entrada del vehículo).\nEn otras palabras, no suele ser un problema para quienes viajan por tierra, con una estancia limitada a 90 días. Su objetivo es evitar que las personas con residencia local mantengan su vehículo con matrícula extranjera indefinidamente en Turquía pasando por la frontera cada dos años.",
-          "pt": "Oficialmente chamada de República da Turquia desde 2021, para evitar confusão com o pássaro.\nVocê pode entrar com seu veículo sem pagar nenhum imposto e deixá-lo no país por um máximo de 2 anos, mas somente se ele não tiver permanecido por mais de 185 dias no ano anterior (período de 365 dias antes da data de entrada do veículo).\nEm outras palavras, geralmente não é um problema para viajantes que têm uma estadia limitada a 90 dias. O objetivo é impedir que pessoas com residência local mantenham seus carros com placas estrangeiras indefinidamente na Turquia, fazendo uma viagem de ida e volta à fronteira a cada dois anos.",
-          "nl": "Officieel heet het sinds 2021 de Republiek Turkije, om verwarring met de vogel te voorkomen.\n\nJe kunt met je voertuig het land binnenkomen zonder belasting te betalen en het maximaal 2 jaar in het land laten staan, maar alleen als het in het voorgaande jaar (365 dagen vóór de datum van binnenkomst van het voertuig) niet langer dan 185 dagen in Turkije heeft doorgebracht.\n\nMet andere woorden, het is meestal geen probleem voor overlanders die sowieso beperkt zijn tot een verblijf van 90 dagen. Het is bedoeld om te voorkomen dat mensen met een lokale verblijfsvergunning hun auto met buitenlands kenteken onbeperkt in Turkije houden door elke twee jaar de grens over te steken.",
-          "pl": "Oficjalnie od 2021 roku nazywa się Republiką Turcji, aby uniknąć pomyłki z ptakiem.\nMożna wjechać samochodem bez płacenia podatku i pozostawić go w kraju maksymalnie na 2 lata, ale tylko pod warunkiem, że w poprzednim roku nie spędził on tam więcej niż 185 dni (365 dni przed datą wjazdu pojazdu).\nInnymi słowy, zazwyczaj nie stanowi to problemu dla osób podróżujących poza granicami kraju, których pobyt jest ograniczony do 90 dni. Ma to na celu uniemożliwienie osobom z lokalnym prawem pobytu bezterminowego przetrzymywania w Turcji samochodu na zagranicznych tablicach rejestracyjnych poprzez przekraczanie granicy co dwa lata.",
-          "ru": "Официально страна называется Республикой Турция с 2021 года, чтобы избежать путаницы с птицей.\nВы можете въехать на своем автомобиле без уплаты налогов и оставить его в стране максимум на 2 года, но только если он не находился в стране более 185 дней в предыдущем году (365 дней до даты въезда автомобиля).\nДругими словами, это обычно не проблема для путешественников, ограниченных 90 днями пребывания. Это сделано для того, чтобы предотвратить ситуацию, когда люди с местным видом на жительство будут оставлять свои автомобили с иностранными номерами в Турции на неопределенный срок, совершая пересечение границы каждые два года."
-        },
-        "visa_comment_translations": {
-          "en": "You can stay a maximum of 90 days per period of 180 days (period starts at the date of first entry).\nIf you need to stay longer, you must apply for a Short Term Residence Permit (https://en.goc.gov.tr/residence-permit-types).",
-          "fr": "Vous pouvez séjourner jusqu'à 90 jours par période de 180 jours (la période commençant à la date de votre première entrée).\n\nSi vous souhaitez prolonger votre séjour, vous devez demander un permis de séjour de courte durée (https://en.goc.gov.tr/residence-permit-types).",
-          "de": "Sie dürfen sich maximal 90 Tage innerhalb eines Zeitraums von 180 Tagen aufhalten (der Zeitraum beginnt mit dem Tag der ersten Einreise).\nWenn Sie länger bleiben möchten, müssen Sie eine Kurzzeit-Aufenthaltserlaubnis beantragen (https://en.goc.gov.tr/residence-permit-types).",
-          "it": "È possibile soggiornare per un massimo di 90 giorni per un periodo di 180 giorni (il periodo inizia dalla data del primo ingresso).\nSe si ha bisogno di rimanere più a lungo, è necessario richiedere un permesso di soggiorno di breve durata (https://en.goc.gov.tr/residence-permit-types).",
-          "es": "Puede permanecer un máximo de 90 días por cada periodo de 180 días (el periodo comienza en la fecha de la primera entrada). Si necesita permanecer más tiempo, debe solicitar un Permiso de Residencia de Corta Duración (https://en.goc.gov.tr/residence-permit-types).",
-          "pt": "Você pode permanecer por um máximo de 90 dias por período de 180 dias (o período começa na data da primeira entrada).\nSe precisar ficar por mais tempo, você deve solicitar uma Autorização de Residência de Curta Duração (https://en.goc.gov.tr/residence-permit-types).",
-          "nl": "Je mag maximaal 90 dagen verblijven binnen een periode van 180 dagen (de periode begint op de datum van eerste binnenkomst).\n\nAls je langer wilt blijven, moet je een kortlopende verblijfsvergunning aanvragen (https://en.goc.gov.tr/residence-permit-types).",
-          "pl": "Możesz przebywać maksymalnie 90 dni w okresie 180 dni (okres rozpoczyna się od daty pierwszego wjazdu).\nJeśli potrzebujesz dłuższego pobytu, musisz ubiegać się o zezwolenie na pobyt krótkoterminowy (https://en.goc.gov.tr/residence-permit-types).",
-          "ru": "Максимальный срок пребывания составляет 90 дней за период в 180 дней (период начинается с даты первого въезда).\nЕсли вам необходимо остаться дольше, вы должны подать заявку на получение краткосрочного вида на жительство (https://en.goc.gov.tr/residence-permit-types)."
-        },
         "bounding_box": [
           25.668945,
           35.831445,
@@ -13854,9 +14013,57 @@
           "pt": "Ancara"
         },
         "comment": "Officially called Republic of Türkiye since 2021, to avoid confusing it with the bird.\nYou can enter with your vehicle without paying any tax, and leave it in the country for a maximum of 2 years, but only if it hasn't spent more than 185 days in the previous year (365-days period before the entry date of the vehicle).\nIn other words, it's usually not an issue for overlanders limited to a 90-days stay anyway. It's there to prevent people with local residency keeping their foreign-plated car indefinitely in Turkey by doing a border run every other year.\nUseful web sites:\n- check your HGS account (motorway tolls): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- check if you have an speeding ticket to pay: https://dijital.gib.gov.tr",
+        "insurance_comment": "The green card usually includes Turkey (European vehicles).",
+        "comment_translations": {
+          "en": "Officially called Republic of Türkiye since 2021, to avoid confusing it with the bird.\nYou can enter with your vehicle without paying any tax, and leave it in the country for a maximum of 2 years, but only if it hasn't spent more than 185 days in the previous year (365-days period before the entry date of the vehicle).\nIn other words, it's usually not an issue for overlanders limited to a 90-days stay anyway. It's there to prevent people with local residency keeping their foreign-plated car indefinitely in Turkey by doing a border run every other year.\nUseful web sites:\n- check your HGS account (motorway tolls): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- check if you have an speeding ticket to pay: https://dijital.gib.gov.tr",
+          "fr": "Officiellement appelée République de Turquie depuis 2021, pour éviter toute confusion avec l'oiseau.\n\nVous pouvez entrer avec votre véhicule sans payer de taxe et le laisser dans le pays pendant deux ans maximum, à condition qu'il n'y ait pas passé plus de 185 jours au cours de l'année précédente (période de 365 jours précédant la date d'entrée du véhicule).\n\nAutrement dit, cela ne pose généralement pas de problème pour les voyageurs au long cours limités à un séjour de 90 jours. Cette mesure vise à empêcher les résidents turcs de conserver indéfiniment leur véhicule immatriculé à l'étranger en effectuant des allers-retours à la frontière tous les deux ans.\n\nSites web utiles :\n\n- Consultez votre compte HGS (péages autoroutiers) : https://hgs.ptt.gov.tr/mobil/hgs.jsf\n\n- Vérifiez si vous avez une contravention pour excès de vitesse à payer : https://dijital.gib.gov.tr",
+          "de": "Seit 2021 offiziell Republik Türkiye, um Verwechslungen mit dem türkischen Vogel zu vermeiden.\nSie können mit Ihrem Fahrzeug steuerfrei einreisen und es maximal zwei Jahre im Land lassen, sofern es sich im Vorjahr (365 Tage vor der Einreise) nicht länger als 185 Tage im Land aufgehalten hat.\nFür Reisende, die ohnehin nur 90 Tage bleiben dürfen, ist dies in der Regel kein Problem. Die Regelung soll verhindern, dass Personen mit Wohnsitz in der Türkei ihre ausländischen Fahrzeuge durch regelmäßige Grenzübertritte unbegrenzt in der Türkei parken.\nNützliche Websites:\n\n- HGS-Konto prüfen (Autobahngebühren): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- Offene Bußgelder wegen Geschwindigkeitsübertretung prüfen: https://dijital.gib.gov.tr",
+          "it": "Ufficialmente chiamata Repubblica di Turchia dal 2021, per evitare di confonderla con l'uccello.\n\nÈ possibile entrare con il proprio veicolo senza pagare alcuna tassa e lasciarlo nel paese per un massimo di 2 anni, ma solo se non ha trascorso più di 185 giorni nell'anno precedente (365 giorni prima della data di ingresso del veicolo).\n\nIn altre parole, di solito non è un problema per chi viaggia via terra e ha un limite di permanenza di 90 giorni. La norma serve a impedire ai residenti locali di tenere la propria auto con targa straniera indefinitamente in Turchia effettuando viaggi di andata e ritorno ogni due anni.\n\nSiti web utili:\n- controlla il tuo account HGS (pedaggi autostradali): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- controlla se hai una multa per eccesso di velocità da pagare: https://dijital.gib.gov.tr",
+          "es": "Oficialmente llamada República de Turquía desde 2021, para evitar confusiones con el ave.\n\nPuedes entrar con tu vehículo sin pagar impuestos y dejarlo en el país por un máximo de 2 años, siempre y cuando no haya permanecido más de 185 días en el año anterior (periodo de 365 días antes de la fecha de entrada).\n\nEn otras palabras, esto no suele ser un problema para los viajeros que realizan viajes por carretera y cuya estancia está limitada a 90 días. El objetivo es evitar que los residentes locales mantengan sus coches con matrícula extranjera indefinidamente en Turquía cruzando la frontera cada dos años.\n\nSitios web útiles:\n- Consulta tu cuenta HGS (peajes de autopista): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- Comprueba si tienes una multa por exceso de velocidad: https://dijital.gib.gov.tr",
+          "pt": "Oficialmente chamada de República da Turquia desde 2021, para evitar confusão com o pássaro.\nVocê pode entrar com seu veículo sem pagar nenhum imposto e deixá-lo no país por um máximo de 2 anos, mas somente se ele não tiver permanecido por mais de 185 dias no ano anterior (período de 365 dias antes da data de entrada do veículo).\nEm outras palavras, geralmente não é um problema para viajantes que têm uma estadia limitada a 90 dias. O objetivo é impedir que pessoas com residência local mantenham seus carros com placas estrangeiras indefinidamente na Turquia, fazendo uma viagem de ida e volta à fronteira a cada dois anos.\n\nSites úteis:\n- verifique sua conta HGS (pedágios de rodovias): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- verifique se você tem alguma multa por excesso de velocidade a pagar: https://dijital.gib.gov.tr",
+          "nl": "Officieel heet het sinds 2021 de Republiek Turkije, om verwarring met de vogel te voorkomen.\n\nJe kunt met je voertuig het land binnenkomen zonder belasting te betalen en het maximaal 2 jaar in het land laten staan, maar alleen als het in het voorgaande jaar (365 dagen vóór de datum van binnenkomst van het voertuig) niet langer dan 185 dagen in Turkije heeft doorgebracht.\n\nMet andere woorden, het is meestal geen probleem voor overlanders die sowieso beperkt zijn tot een verblijf van 90 dagen. Het is bedoeld om te voorkomen dat mensen met een lokale verblijfsvergunning hun auto met buitenlands kenteken onbeperkt in Turkije houden door elke twee jaar de grens over te steken.\n\nHandige websites:\n- controleer je HGS-account (tolwegen): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- controleer of je een snelheidsboete moet betalen: https://dijital.gib.gov.tr",
+          "pl": "Oficjalnie od 2021 roku nazywa się Republiką Turcji, aby uniknąć pomyłki z ptakiem.\nMożna wjechać samochodem bez płacenia podatku i pozostawić go w kraju maksymalnie na 2 lata, ale tylko pod warunkiem, że w poprzednim roku nie spędził on tam więcej niż 185 dni (365 dni przed datą wjazdu pojazdu).\nInnymi słowy, zazwyczaj nie stanowi to problemu dla osób podróżujących poza granicami kraju, których pobyt jest ograniczony do 90 dni. Ma to na celu uniemożliwienie osobom z lokalnym miejscem zamieszkania bezterminowego przetrzymywania w Turcji samochodu na zagranicznych tablicach rejestracyjnych poprzez coroczne przekraczanie granicy.\nPrzydatne strony internetowe:\n- sprawdź swoje konto HGS (opłaty za autostrady): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- sprawdź, czy masz do zapłacenia mandat za przekroczenie prędkości: https://dijital.gib.gov.tr",
+          "ru": "Официально страна называется Республикой Турция с 2021 года, чтобы избежать путаницы с птицей.\nВы можете въехать на своем автомобиле без уплаты налогов и оставить его в стране максимум на 2 года, но только если он не находился в стране более 185 дней в предыдущем году (365 дней до даты въезда автомобиля).\nДругими словами, это обычно не проблема для путешественников, ограниченных 90 днями пребывания. Это сделано для того, чтобы предотвратить ситуацию, когда люди с местным видом на жительство будут оставлять свои автомобили с иностранными номерами в Турции на неопределенный срок, совершая пересечение границы каждые два года.\nПолезные веб-сайты:\n- проверьте свой аккаунт HGS (плата за проезд по автомагистралям): https://hgs.ptt.gov.tr/mobil/hgs.jsf\n- проверьте, есть ли у вас штраф за превышение скорости: https://dijital.gib.gov.tr"
+        },
+        "insurance": 2,
+        "insurance_url": "https://ikamet.com/insurance/foreign-plate/",
+        "insurance_comment_translations": {
+          "en": "The green card usually includes Turkey (European vehicles).",
+          "fr": "La carte verte inclut généralement la Turquie (véhicules européens).",
+          "de": "Die Grüne Karte umfasst üblicherweise auch Fahrzeuge aus der Türkei (europäische Fahrzeuge).",
+          "it": "La carta verde di solito include la Turchia (veicoli europei).",
+          "es": "La tarjeta verde generalmente incluye Turquía (vehículos europeos).",
+          "pt": "O cartão verde geralmente inclui a Turquia (veículos europeus).",
+          "nl": "De groene kaart is doorgaans ook geldig voor Turkije (Europese voertuigen).",
+          "pl": "Zielona karta zazwyczaj obejmuje Turcję (pojazdy europejskie).",
+          "ru": "Зелёная карта обычно распространяется на Турцию (для автомобилей европейского производства)."
+        },
+        "stay_duration": "90 days within 185 days",
         "updatedat": {
-          "_seconds": 1774585517,
-          "_nanoseconds": 404000000
+          "_seconds": 1786980361,
+          "_nanoseconds": 252000000
+        },
+        "stay_duration_translations": {
+          "en": "90 days within 185 days",
+          "fr": "90 jours sur 185 jours",
+          "de": "90 Tage innerhalb von 185 Tagen",
+          "it": "90 giorni entro 185 giorni",
+          "es": "90 días dentro de 185 días",
+          "pt": "90 dias em 185 dias",
+          "nl": "90 dagen binnen 185 dagen",
+          "pl": "90 dni w ciągu 185 dni",
+          "ru": "90 дней в течение 185 дней"
+        },
+        "visa_comment_translations": {
+          "en": "You can stay a maximum of 90 days per period of 180 days (period starts at the date of first entry).\nIf you need to stay longer, you must apply for a Short Term Residence Permit (https://en.goc.gov.tr/residence-permit-types).",
+          "fr": "Vous pouvez séjourner jusqu'à 90 jours par période de 180 jours (la période commençant à la date de votre première entrée).\n\nSi vous souhaitez prolonger votre séjour, vous devez demander un permis de séjour de courte durée (https://en.goc.gov.tr/residence-permit-types).",
+          "de": "Sie dürfen sich maximal 90 Tage innerhalb eines Zeitraums von 180 Tagen aufhalten (der Zeitraum beginnt mit dem Tag der ersten Einreise).\nWenn Sie länger bleiben möchten, müssen Sie eine Kurzzeit-Aufenthaltserlaubnis beantragen (https://en.goc.gov.tr/residence-permit-types).",
+          "it": "È consentito soggiornare per un massimo di 90 giorni per ogni periodo di 180 giorni (il periodo inizia dalla data del primo ingresso).\nSe si necessita di un soggiorno più lungo, è necessario richiedere un permesso di soggiorno di breve durata (https://en.goc.gov.tr/residence-permit-types).",
+          "es": "Puedes permanecer un máximo de 90 días por cada período de 180 días (el período comienza en la fecha de tu primera entrada).\n\nSi necesitas permanecer más tiempo, debes solicitar un Permiso de Residencia de Corta Duración (https://en.goc.gov.tr/residence-permit-types).",
+          "pt": "Você pode permanecer por um máximo de 90 dias por período de 180 dias (o período começa na data da primeira entrada).\nSe precisar ficar por mais tempo, você deve solicitar uma Autorização de Residência de Curta Duração (https://en.goc.gov.tr/residence-permit-types).",
+          "nl": "Je mag maximaal 90 dagen verblijven binnen een periode van 180 dagen (de periode begint op de datum van eerste binnenkomst).\n\nAls je langer wilt blijven, moet je een kortlopende verblijfsvergunning aanvragen (https://en.goc.gov.tr/residence-permit-types).",
+          "pl": "Możesz przebywać maksymalnie 90 dni w okresie 180 dni (okres rozpoczyna się od daty pierwszego wjazdu).\nJeśli potrzebujesz dłuższego pobytu, musisz ubiegać się o zezwolenie na pobyt krótkoterminowy (https://en.goc.gov.tr/residence-permit-types).",
+          "ru": "Максимальный срок пребывания составляет 90 дней за период в 180 дней (период начинается с даты первого въезда).\nЕсли вам необходимо остаться дольше, вы должны подать заявку на получение краткосрочного вида на жительство (https://en.goc.gov.tr/residence-permit-types)."
         }
       },
       "borderIds": [],
@@ -13975,9 +14182,13 @@
           "ru": "Додома",
           "zh": "杜篤瑪"
         },
+        "tip": "The TIP is called a C32 form, valid in the EAC countries.\n41$ / 30 days (more than 2000 cc).\nC32 is free if you spend less than 14 days in the country.\nRoad tax: 5$ for 7 days.",
+        "carnet_comment": "Even if you have a CDP, you'll have to get a TIP.",
+        "visapricecurrency": "USD",
+        "visaprice": 50,
         "updatedat": {
-          "_seconds": 1770199402,
-          "_nanoseconds": 367000000
+          "_seconds": 1795506475,
+          "_nanoseconds": 984000000
         }
       },
       "borderIds": [],
@@ -14027,9 +14238,12 @@
           "ru": "Кампала",
           "zh": "坎帕拉"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 50,
+        "visa_comment": "East Africa Tourist Visa (Kenya, Uganda, Rwanda): 100 USD.",
         "updatedat": {
-          "_seconds": 1770199402,
-          "_nanoseconds": 474000000
+          "_seconds": 1795454346,
+          "_nanoseconds": 48000000
         }
       },
       "borderIds": [],
@@ -14217,9 +14431,12 @@
           "ru": "Вашингтон",
           "pt": "Washington, D.C."
         },
+        "eta": true,
+        "eta_website": "https://esta.eta.travel/",
+        "eta_price": "40.27 USD",
         "updatedat": {
-          "_seconds": 1770199402,
-          "_nanoseconds": 760000000
+          "_seconds": 1787987450,
+          "_nanoseconds": 611000000
         }
       },
       "borderIds": [],
@@ -14650,9 +14867,11 @@
           "pt": "Hanói",
           "it": "H Ni"
         },
+        "visapricecurrency": "USD",
+        "visaprice": 25,
         "updatedat": {
-          "_seconds": 1770199403,
-          "_nanoseconds": 504000000
+          "_seconds": 1795507828,
+          "_nanoseconds": 96000000
         }
       },
       "borderIds": [],
@@ -14805,32 +15024,8 @@
         "driving": "r",
         "iso_a2": "YE",
         "name": "Yemen",
-        "overlanding": 2,
         "population": 26832000,
         "timezone": "Asia/Aden",
-        "comment": "The whole north-west area around Sana'a and the saudi border is very unsafe. The east of the country is supposed to be stable, but still very difficult to get it.\nThe small island of Soccotra, which is part of Yemen, is safe and is the only place tourists can routinely visit, but only through a travel agency and by flying in from Abu Dhabi or Cairo.",
-        "comment_translations": {
-          "en": "The whole north-west area around Sana'a and the saudi border is very unsafe. The east of the country is supposed to be stable, but still very difficult to get it.\nThe small island of Soccotra, which is part of Yemen, is safe and is the only place tourists can routinely visit, but only through a travel agency and by flying in from Abu Dhabi or Cairo.",
-          "fr": "Toute la zone nord-ouest, autour de Sanaa et de la frontière saoudienne, est très dangereuse. L'est du pays est censé être stable, mais reste très difficile d'accès.\n\nLa petite île de Socotra, qui fait partie du Yémen, est sûre et constitue le seul endroit que les touristes peuvent visiter régulièrement, mais uniquement par le biais d'une agence de voyages et en arrivant par avion d'Abu Dhabi ou du Caire.",
-          "de": "Die gesamte nordwestliche Region um Sanaa und die saudische Grenze ist sehr unsicher. Der Osten des Landes gilt zwar als stabil, ist aber dennoch schwer zugänglich. Die kleine Insel Sokotra, die zu Jemen gehört, ist sicher und der einzige Ort, den Touristen regelmäßig besuchen können – allerdings nur über ein Reisebüro und per Flugzeug von Abu Dhabi oder Kairo aus.",
-          "it": "Tutta l'area nord-occidentale intorno a Sana'a e al confine con l'Arabia Saudita è molto insicura. La parte orientale del Paese dovrebbe essere stabile, ma è ancora molto difficile da raggiungere.\nLa piccola isola di Soccotra, che fa parte dello Yemen, è sicura ed è l'unico posto che i turisti possono visitare regolarmente, ma solo tramite un'agenzia di viaggi e volando da Abu Dhabi o dal Cairo.",
-          "es": "Toda la zona noroeste alrededor de Saná y la frontera saudí es muy insegura. Se supone que el este del país es estable, pero aún es muy difícil acceder a él.\nLa pequeña isla de Soccotra, que forma parte de Yemen, es segura y es el único lugar que los turistas pueden visitar habitualmente, pero solo a través de una agencia de viajes y volando desde Abu Dabi o El Cairo.",
-          "pt": "Toda a área noroeste em torno de Sana'a e da fronteira com a Arábia Saudita é muito insegura. O leste do país deveria ser estável, mas ainda é muito difícil chegar lá.\nA pequena ilha de Socotra, que faz parte do Iêmen, é segura e é o único lugar que os turistas podem visitar regularmente, mas apenas por meio de uma agência de viagens e voando de Abu Dhabi ou Cairo.",
-          "nl": "Het hele noordwestelijke gebied rond Sana'a en de Saoedische grens is erg onveilig. Het oosten van het land zou stabiel moeten zijn, maar het is nog steeds erg moeilijk om daar een veilig gebied te bereiken.\n\nHet kleine eiland Socotra, dat deel uitmaakt van Jemen, is veilig en is de enige plek die toeristen regelmatig kunnen bezoeken, maar alleen via een reisbureau en door te vliegen vanuit Abu Dhabi of Caïro.",
-          "pl": "Cały północno-zachodni obszar wokół Sany i granicy z Arabią Saudyjską jest bardzo niebezpieczny. Wschodnia część kraju ma być stabilna, ale wciąż trudno się tam dostać.\nMała wyspa Sokotra, należąca do Jemenu, jest bezpieczna i jest jedynym miejscem, które turyści mogą regularnie odwiedzać, ale tylko za pośrednictwem biura podróży i przylatując z Abu Zabi lub Kairu.",
-          "ru": "Весь северо-западный регион вокруг Саны и саудовской границы очень опасен. Восточная часть страны считается стабильной, но добраться туда по-прежнему очень сложно.\nНебольшой остров Соккотра, входящий в состав Йемена, безопасен и является единственным местом, которое туристы могут регулярно посещать, но только через туристическое агентство и прилетая из Абу-Даби или Каира."
-        },
-        "visa_comment_translations": {
-          "en": "Visas are granted through a travel agency only, and basically only together with a package tour to the island of Soccotra.",
-          "fr": "Les visas sont délivrés uniquement par l'intermédiaire d'une agence de voyages, et pratiquement uniquement dans le cadre d'un voyage organisé sur l'île de Soccotra.",
-          "de": "Visa werden ausschließlich über ein Reisebüro und grundsätzlich nur in Verbindung mit einer Pauschalreise auf die Insel Sokotra erteilt.",
-          "it": "I visti vengono rilasciati solo tramite un'agenzia di viaggi e, in genere, solo insieme a un pacchetto turistico per l'isola di Soccotra.",
-          "es": "Los visados se conceden únicamente a través de una agencia de viajes y básicamente sólo junto con un paquete turístico a la isla de Soccotra.",
-          "pt": "Os vistos são concedidos apenas por meio de uma agência de viagens e, basicamente, somente em conjunto com um pacote turístico para a ilha de Socotra.",
-          "nl": "Visa's worden uitsluitend via een reisbureau verstrekt, en in principe alleen in combinatie met een pakketreis naar het eiland Sociëtra.",
-          "pl": "Wizę wydaje się wyłącznie za pośrednictwem biur podróży i zasadniczo tylko w połączeniu z wycieczką zorganizowaną na wyspę Soccotra.",
-          "ru": "Визы оформляются только через туристическое агентство и, как правило, только в рамках пакетного тура на остров Соккотра."
-        },
         "visa": 4,
         "visa_comment": "Visas are granted through a travel agency only, and basically only together with a package tour to the island of Soccotra (Hadramour tours are also sometimes available).",
         "bounding_box": [
@@ -14860,9 +15055,33 @@
           "zh": "也门",
           "pt": "Iêmen"
         },
+        "overlanding": 1,
+        "comment": "The whole north-west area around Sana'a and the saudi border is very unsafe. The east of the country is supposed to be stable, but still very difficult to get it. There are agencies organizing tours in Hadramout, but you need to fly in (not overland).\nThe small island of Soccotra, which is part of Yemen, is safe and is the only place tourists can routinely visit, but only through a travel agency and by flying in from Abu Dhabi or Cairo (or Jeddah possibly).",
         "updatedat": {
-          "_seconds": 1770199403,
-          "_nanoseconds": 898000000
+          "_seconds": 1777216048,
+          "_nanoseconds": 450000000
+        },
+        "comment_translations": {
+          "en": "The whole north-west area around Sana'a and the saudi border is very unsafe. The east of the country is supposed to be stable, but still very difficult to get it. There are agencies organizing tours in Hadramout, but you need to fly in (not overland).\nThe small island of Soccotra, which is part of Yemen, is safe and is the only place tourists can routinely visit, but only through a travel agency and by flying in from Abu Dhabi or Cairo (or Jeddah possibly).",
+          "fr": "Toute la région nord-ouest, autour de Sanaa et de la frontière saoudienne, est très dangereuse. L'est du pays est censé être stable, mais reste très difficile d'accès. Des agences organisent des circuits dans le Hadramaout, mais il faut s'y rendre par avion (pas par voie terrestre).\n\nLa petite île de Socotra, qui fait partie du Yémen, est sûre et constitue le seul endroit que les touristes peuvent visiter régulièrement, mais uniquement par le biais d'une agence de voyages et en arrivant par avion depuis Abou Dabi ou le Caire (ou éventuellement Djeddah).",
+          "de": "Die gesamte nordwestliche Region um Sanaa und die saudische Grenze ist sehr unsicher. Der Osten des Landes gilt als stabil, ist aber dennoch schwer zugänglich. Es gibt Reiseveranstalter, die Touren in Hadramaut anbieten, die jedoch nur per Flugzeug (nicht auf dem Landweg) möglich sind. Die kleine Insel Sokotra, die zu Jemen gehört, ist sicher und der einzige Ort, den Touristen regelmäßig besuchen können, allerdings nur über ein Reisebüro und per Flugzeug von Abu Dhabi oder Kairo (oder möglicherweise Dschidda).",
+          "it": "Tutta la zona nord-occidentale intorno a Sana'a e al confine con l'Arabia Saudita è molto pericolosa. La parte orientale del paese dovrebbe essere stabile, ma è comunque molto difficile da raggiungere. Ci sono agenzie che organizzano tour nell'Hadramaut, ma è necessario arrivarci in aereo (non via terra).\nLa piccola isola di Soccotra, che fa parte dello Yemen, è sicura ed è l'unico luogo che i turisti possono visitare regolarmente, ma solo tramite un'agenzia di viaggi e arrivando in aereo da Abu Dhabi o dal Cairo (o eventualmente da Gedda).",
+          "es": "Toda la zona noroeste, alrededor de Saná y la frontera con Arabia Saudí, es muy insegura. Se supone que el este del país es estable, pero aun así es muy difícil acceder a él. Hay agencias que organizan excursiones en Hadramout, pero es necesario volar (no se puede viajar por tierra).\n\nLa pequeña isla de Socotra, que forma parte de Yemen, es segura y es el único lugar que los turistas pueden visitar con regularidad, pero solo a través de una agencia de viajes y volando desde Abu Dabi o El Cairo (o posiblemente Yeda).",
+          "pt": "Toda a área noroeste em torno de Sana'a e da fronteira com a Arábia Saudita é muito insegura. O leste do país é considerado estável, mas ainda é muito difícil chegar lá. Existem agências que organizam excursões em Hadramout, mas é preciso chegar de avião (não por terra).\nA pequena ilha de Socotra, que faz parte do Iêmen, é segura e é o único lugar que os turistas podem visitar regularmente, mas apenas por meio de uma agência de viagens e voando de Abu Dhabi ou Cairo (ou possivelmente Jeddah).",
+          "nl": "Het hele noordwestelijke gebied rond Sana'a en de Saoedische grens is erg onveilig. Het oosten van het land zou stabiel moeten zijn, maar het is nog steeds erg moeilijk om er te komen. Er zijn reisbureaus die tours naar Hadramout organiseren, maar je moet erheen vliegen (niet over land).\n\nHet kleine eiland Socotra, dat deel uitmaakt van Jemen, is veilig en is de enige plek die toeristen regelmatig kunnen bezoeken, maar alleen via een reisbureau en door te vliegen vanuit Abu Dhabi of Caïro (of mogelijk Jeddah).",
+          "pl": "Cały północno-zachodni obszar wokół Sany i granicy z Arabią Saudyjską jest bardzo niebezpieczny. Sytuacja na wschodzie kraju powinna być stabilna, ale wciąż trudno się tam dostać. W Hadramout działają agencje organizujące wycieczki, ale trzeba tam dotrzeć samolotem (nie drogą lądową).\nMała wyspa Sokotra, należąca do Jemenu, jest bezpieczna i jest jedynym miejscem, które turyści mogą regularnie odwiedzać, ale tylko za pośrednictwem biura podróży i przylatując z Abu Zabi lub Kairu (ewentualnie z Dżuddy).",
+          "ru": "Весь северо-западный регион вокруг Саны и саудовской границы очень небезопасен. Восточная часть страны считается стабильной, но добраться туда по-прежнему очень сложно. Есть агентства, организующие туры в Хадрамаут, но туда нужно добираться самолетом (не наземным транспортом).\nНебольшой остров Соккотра, входящий в состав Йемена, безопасен и является единственным местом, которое туристы могут регулярно посещать, но только через туристическое агентство и самолетом из Абу-Даби или Каира (или, возможно, Джидды)."
+        },
+        "visa_comment_translations": {
+          "en": "Visas are granted through a travel agency only, and basically only together with a package tour to the island of Soccotra (Hadramour tours are also sometimes available).",
+          "fr": "Les visas sont délivrés uniquement par l'intermédiaire d'une agence de voyages, et généralement seulement dans le cadre d'un voyage organisé sur l'île de Soccotra (des circuits à Hadramour sont parfois également disponibles).",
+          "de": "Visa werden ausschließlich über ein Reisebüro und grundsätzlich nur in Verbindung mit einer Pauschalreise zur Insel Sokotra erteilt (Hadramour-Reisen sind gelegentlich ebenfalls möglich).",
+          "it": "I visti vengono rilasciati esclusivamente tramite agenzie di viaggio, e in genere solo in abbinamento a un pacchetto turistico per l'isola di Soccotra (a volte sono disponibili anche tour organizzati da Hadramaur).",
+          "es": "Los visados se conceden únicamente a través de una agencia de viajes, y básicamente solo junto con un paquete turístico a la isla de Soccotra (en ocasiones también se ofrecen excursiones a Hadramour).",
+          "pt": "Os vistos são concedidos apenas por meio de agências de viagens e, basicamente, somente em conjunto com um pacote turístico para a ilha de Socotra (excursões da Hadramour também estão disponíveis ocasionalmente).",
+          "nl": "Visa's worden uitsluitend via een reisbureau verstrekt, en in principe alleen in combinatie met een pakketreis naar het eiland Sociëtra (soms zijn er ook Hadramour-excursies beschikbaar).",
+          "pl": "Wizę wydaje się wyłącznie za pośrednictwem biur podróży i zasadniczo tylko w połączeniu z wycieczką zorganizowaną na wyspę Soccotra (czasami dostępne są również wycieczki Hadramour).",
+          "ru": "Визы оформляются только через туристическое агентство и, как правило, только в комплекте с пакетным туром на остров Соккотра (иногда также доступны туры в Хадрамур)."
         }
       },
       "borderIds": [],
@@ -14885,7 +15104,6 @@
         },
         "capital": "Pretoria",
         "carnet": 1,
-        "carnet_comment": "A carnet is required only if you're shipping into the country, not when entering through a land border",
         "continent": "Africa",
         "currency": "ZAR",
         "currency_symbol": "R",
@@ -14895,44 +15113,9 @@
         "overlanding": 3,
         "population": 54957000,
         "timezone": "Africa/Johannesburg",
-        "carnet_comment_translations": {
-          "en": "A carnet is required only if you're shipping into the country, not when entering through a land border",
-          "fr": "Un carnet ATA n'est requis que pour l'importation de marchandises dans le pays, et non pour l'entrée par voie terrestre.",
-          "de": "Ein Carnet ist nur erforderlich, wenn Sie Waren in das Land versenden, nicht bei der Einreise über eine Landgrenze.",
-          "it": "Il carnet è richiesto solo se si spedisce nel paese, non quando si entra attraverso una frontiera terrestre",
-          "es": "Solo se requiere un carnet si se realiza un envío al país, no cuando se ingresa a través de una frontera terrestre.",
-          "pt": "O Carnet de Passagem só é necessário se você estiver enviando mercadorias para o país, não ao entrar por uma fronteira terrestre.",
-          "nl": "Een carnet is alleen vereist als u goederen het land in verzendt, niet wanneer u via een landgrens binnenkomt.",
-          "pl": "Karnet jest wymagany tylko w przypadku wysyłki do kraju, a nie przy przekraczaniu granicy lądowej",
-          "ru": "Карнет требуется только при ввозе товаров в страну, а не при пересечении сухопутной границы."
-        },
         "visa": 0,
-        "visa_comment": "90 days visa-free for most nationalities.",
         "stay_duration": "3 months",
         "insurance": 0,
-        "insurance_comment": "A 3rd-party insurance is automatically available to all vehicles driving in South Africa, paid for by a levy taken on fuel sales.",
-        "visa_comment_translations": {
-          "en": "90 days visa-free for most nationalities.",
-          "fr": "Séjour de 90 jours sans visa pour la plupart des nationalités.",
-          "de": "Für die meisten Nationalitäten gilt eine visumfreie Einreise für 90 Tage.",
-          "it": "90 giorni senza visto per la maggior parte delle nazionalità.",
-          "es": "90 días sin visa para la mayoría de las nacionalidades.",
-          "pt": "90 dias sem visto para a maioria das nacionalidades.",
-          "nl": "90 dagen visumvrij voor de meeste nationaliteiten.",
-          "pl": "90 dni bez wizy dla większości narodowości.",
-          "ru": "Для граждан большинства стран безвизовый въезд на 90 дней."
-        },
-        "insurance_comment_translations": {
-          "en": "A 3rd-party insurance is automatically available to all vehicles driving in South Africa, paid for by a levy taken on fuel sales.",
-          "fr": "Une assurance responsabilité civile est automatiquement proposée à tous les véhicules circulant en Afrique du Sud, financée par une taxe prélevée sur les ventes de carburant.",
-          "de": "In Südafrika ist für alle Fahrzeuge automatisch eine Haftpflichtversicherung verfügbar, die durch eine Abgabe auf den Kraftstoffverkauf finanziert wird.",
-          "it": "Per tutti i veicoli circolanti in Sudafrica è automaticamente disponibile un'assicurazione di responsabilità civile, pagata tramite una tassa prelevata sulle vendite di carburante.",
-          "es": "Un seguro a terceros está disponible automáticamente para todos los vehículos que circulan en Sudáfrica, y se paga mediante un impuesto aplicado a las ventas de combustible.",
-          "pt": "O seguro de responsabilidade civil contra terceiros está automaticamente disponível para todos os veículos que circulam na África do Sul, sendo financiado por uma taxa cobrada sobre a venda de combustível.",
-          "nl": "Een WA-verzekering is automatisch beschikbaar voor alle voertuigen die in Zuid-Afrika rijden. Deze verzekering wordt gefinancierd door een heffing op brandstofverkopen.",
-          "pl": "Ubezpieczenie OC jest automatycznie dostępne dla wszystkich pojazdów poruszających się po Republice Południowej Afryki, a jego koszt pokrywany jest z opłaty pobieranej od sprzedaży paliwa.",
-          "ru": "Страхование гражданской ответственности автоматически предоставляется всем транспортным средствам, эксплуатируемым в Южной Африке, и оплачивается за счет сбора с продаж топлива."
-        },
         "stay_duration_translations": {
           "en": "3 months",
           "fr": "3 mois",
@@ -14967,9 +15150,46 @@
           "zh": "比勒陀利亞",
           "pt": "Pretória"
         },
+        "insurance_comment": "Note that insurance is automatically provided to all vehicles driving in South Africa, funded by a levy on fuel sales. However, this insurance only covers injuries or death caused to other people; it does not cover damage to third-party vehicles.",
+        "visa_comment_translations": {
+          "en": "90 days visa-free for most nationalities.",
+          "fr": "Séjour de 90 jours sans visa pour la plupart des nationalités.",
+          "de": "Für die meisten Nationalitäten gilt eine visumfreie Einreise für 90 Tage.",
+          "it": "Soggiorno senza visto di 90 giorni per la maggior parte delle nazionalità.",
+          "es": "Noventa días sin visado para la mayoría de las nacionalidades.",
+          "pt": "90 dias sem visto para a maioria das nacionalidades.",
+          "nl": "90 dagen visumvrij voor de meeste nationaliteiten.",
+          "pl": "90 dni bez wizy dla większości narodowości.",
+          "ru": "Для граждан большинства стран безвизовый въезд на 90 дней."
+        },
+        "carnet_comment_translations": {
+          "en": "A carnet is required only if you're shipping into the country, not when entering through a land border",
+          "fr": "Un carnet ATA n'est requis que pour l'importation de marchandises dans le pays, et non pour l'entrée par voie terrestre.",
+          "de": "Ein Carnet ist nur erforderlich, wenn Sie Waren in das Land versenden, nicht bei der Einreise über eine Landgrenze.",
+          "it": "Il carnet è necessario solo se si effettua una spedizione nel paese, non quando si entra attraverso un confine terrestre.",
+          "es": "El carné solo es necesario si se realiza un envío al país, no al entrar por una frontera terrestre.",
+          "pt": "O Carnet de Passagem só é necessário se você estiver enviando mercadorias para o país, não ao entrar por uma fronteira terrestre.",
+          "nl": "Een carnet is alleen vereist als u goederen het land in verzendt, niet wanneer u via een landgrens binnenkomt.",
+          "pl": "Karnet jest wymagany tylko w przypadku wysyłki do kraju, a nie przy przekraczaniu granicy lądowej",
+          "ru": "Карнет требуется только при ввозе товаров в страну, а не при пересечении сухопутной границы."
+        },
+        "insurance_comment_translations": {
+          "en": "Note that insurance is automatically provided to all vehicles driving in South Africa, funded by a levy on fuel sales. However, this insurance only covers injuries or death caused to other people; it does not cover damage to third-party vehicles.",
+          "fr": "Il convient de noter que tous les véhicules circulant en Afrique du Sud sont automatiquement assurés, grâce à une taxe sur les ventes de carburant. Toutefois, cette assurance ne couvre que les blessures aux personnes et les décès ; elle ne couvre pas les dommages causés aux véhicules.",
+          "de": "Beachten Sie, dass in Südafrika alle Fahrzeuge automatisch versichert sind. Die Versicherung wird durch eine Abgabe auf den Kraftstoffverkauf finanziert. Diese Versicherung deckt jedoch nur Verletzungen oder Todesfälle anderer Personen ab; Schäden an Fahrzeugen Dritter sind nicht abgedeckt.",
+          "it": "Si noti che in Sudafrica tutti i veicoli che circolano sono assicurati automaticamente e finanziati da un'imposta sulle vendite di carburante. Tuttavia, questa assicurazione copre solo lesioni o decessi causati a terzi; non copre i danni ai veicoli di terzi.",
+          "es": "Cabe destacar que todos los vehículos que circulan por Sudáfrica cuentan con seguro automático, financiado mediante un impuesto sobre la venta de combustible. Sin embargo, este seguro solo cubre lesiones o fallecimiento de otras personas; no cubre daños a vehículos de terceros.",
+          "pt": "Note que o seguro é fornecido automaticamente a todos os veículos que circulam na África do Sul, financiado por uma taxa sobre a venda de combustíveis. No entanto, esse seguro cobre apenas lesões ou morte causadas a terceiros; não cobre danos a veículos de terceiros.",
+          "nl": "Houd er rekening mee dat alle voertuigen die in Zuid-Afrika rijden automatisch verzekerd zijn. Deze verzekering wordt gefinancierd door een heffing op brandstof. De verzekering dekt echter alleen letsel of overlijden van andere personen; schade aan voertuigen van derden valt hier niet onder.",
+          "pl": "Należy pamiętać, że ubezpieczenie jest automatycznie przyznawane wszystkim pojazdom poruszającym się po RPA, a jego finansowanie pochodzi z podatku od sprzedaży paliwa. Ubezpieczenie to obejmuje jednak wyłącznie obrażenia ciała lub śmierć innych osób; nie obejmuje ono uszkodzeń pojazdów osób trzecich.",
+          "ru": "Обратите внимание, что страхование автоматически предоставляется всем транспортным средствам, эксплуатируемым в Южной Африке, и финансируется за счет сбора с продажи топлива. Однако это страхование покрывает только травмы или смерть, причиненные другим людям; оно не покрывает ущерб транспортным средствам третьих лиц."
+        },
+        "visa_comment": "90 days visa-free for most nationalities. Check that you actually get 90 days at the border, if that's important to you.",
+        "carnet_comment": "A carnet is required only if you're shipping into the country, not when entering through a land border.",
+        "tip": "You get a TIP at the border, free.",
         "updatedat": {
-          "_seconds": 1770199403,
-          "_nanoseconds": 987000000
+          "_seconds": 1795505856,
+          "_nanoseconds": 895000000
         }
       },
       "borderIds": [],
@@ -14982,15 +15202,6 @@
       "parameters": {
         "adm0_a3": "ZMB",
         "area": 752610,
-        "borders": {
-          "-KwAYrkCOzApwhMsWCwI": "ZWE",
-          "-KwAYrkFcKjI2_gzi73R": "MWI",
-          "-KwAYrkLTqshBwGbGsoF": "TZA",
-          "-KwAYrkO6QEBSZi_7G9g": "AGO",
-          "-KwAYrkbGsDRCQszWqHs": "MOZ",
-          "-KwAYrkivs5KrwBns9Si": "COD",
-          "-KwAYrktQRLFY0co1xfm": "NAM"
-        },
         "capital": "Lusaka",
         "continent": "Africa",
         "currency": "ZMW",
@@ -15036,6 +15247,16 @@
         "updatedat": {
           "_seconds": 1770199404,
           "_nanoseconds": 77000000
+        },
+        "borders": {
+          "-KwAYrktQRLFY0co1xfm": "NAM",
+          "-KwAYrkLTqshBwGbGsoF": "TZA",
+          "-KwAYrkCOzApwhMsWCwI": "ZWE",
+          "-KwAYrkbGsDRCQszWqHs": "MOZ",
+          "-KwAYrkFcKjI2_gzi73R": "MWI",
+          "-KwAYrkivs5KrwBns9Si": "COD",
+          "-KwAYrkO6QEBSZi_7G9g": "AGO",
+          "DBY5ps41rHsN3zcLMSV3": "BWA"
         }
       },
       "borderIds": [],

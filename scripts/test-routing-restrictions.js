@@ -2,12 +2,14 @@
 const assert = require('node:assert/strict')
 const { indexPlannerGraph, routeIsConnected } = require('../src/lib/route-planner')
 const { editRouteWaypoint, replanWithRestrictions, removeRouteWaypoint } = require('../src/lib/waypoint-routing')
-const { blockedCountryReason, DEFAULT_ROUTING_RESTRICTIONS } = require('../src/lib/routing-restrictions')
+const { blockedCountryReason, borderPostBlocksRouting, DEFAULT_ROUTING_RESTRICTIONS, routeAllowed } = require('../src/lib/routing-restrictions')
 const { planRoutingLabels } = require('../src/lib/plan-routing-i18n')
 const { SUPPORTED_LANGUAGES } = require('../src/lib/i18n')
 const { planLabels } = require('../src/lib/plan-i18n')
 
 const safe = DEFAULT_ROUTING_RESTRICTIONS
+for (const value of [0, 1, '0', '1']) assert.equal(borderPostBlocksRouting(value), true)
+for (const value of [2, 3, null, undefined, '', 'unknown', false]) assert.equal(borderPostBlocksRouting(value), false)
 const all = { avoidUnsafe: false, avoidRestricted: false }
 const allowUnsafe = { avoidUnsafe: false, avoidRestricted: true }
 const allowRestricted = { avoidUnsafe: true, avoidRestricted: false }
@@ -55,6 +57,25 @@ assert.deepEqual(forbiddenAnchor.segmentIds, ['forbidden'], 'A failed replan mus
 const onlyUnsafe = indexPlannerGraph({ segments: [edge('a', 'A', 'B', 1, 3), edge('bad', 'B', 'C', 1, 0), edge('c', 'C', 'D', 1, 3)] })
 const one = editRouteWaypoint(empty, { type: 'append', waypointId: 'one', segmentId: 'a', coordinate: [0, 0] }, onlyUnsafe, safe)
 assert.equal(editRouteWaypoint(one, { type: 'append', waypointId: 'two', segmentId: 'c', coordinate: [0, 0] }, onlyUnsafe, safe), null)
+const borderGraph = indexPlannerGraph({ segments: [edge('a', 'S', 'X', 1, 3), edge('b', 'X', 'T', 1, 3),
+  edge('d1', 'S', 'Y', 5, 3), edge('d2', 'Y', 'T', 5, 3), edge('c', 'T', 'E', 1, 3)] })
+borderGraph.closedBorderNodes = new Set(['X'])
+const borderOff = { ...safe, excludeClosedBorders: false }
+const borderOn = { ...safe, excludeClosedBorders: true }
+const addBorder = (r, id, segment, filters) => editRouteWaypoint(r, { type: 'append', waypointId: id, segmentId: segment, coordinate: [0, 0] }, borderGraph, filters)
+const borderStart = addBorder(empty, 'first', 'a', borderOff)
+const crossing = addBorder(borderStart, 'last', 'c', borderOff)
+assert.deepEqual(crossing.segmentIds, ['a', 'b', 'c'])
+assert.equal(routeAllowed(crossing, borderGraph, borderOn), false)
+const detour = replanWithRestrictions(crossing, borderGraph, borderOn)
+assert.deepEqual(detour.segmentIds, ['a', 'd1', 'd2', 'c'])
+assert.equal(routeAllowed(detour, borderGraph, borderOn), true)
+assert.deepEqual(replanWithRestrictions(detour, borderGraph, borderOff).segmentIds, ['a', 'b', 'c'])
+const isolated = indexPlannerGraph({ segments: [edge('a', 'S', 'X', 1, 3), edge('b', 'X', 'T', 1, 3)] })
+isolated.closedBorderNodes = new Set(['X'])
+const a = editRouteWaypoint(empty, { type: 'append', waypointId: 'a', segmentId: 'a', coordinate: [0, 0] }, isolated, borderOn)
+assert(a, 'A segment incident to a closed border remains selectable')
+assert.equal(editRouteWaypoint(a, { type: 'append', waypointId: 'b', segmentId: 'b', coordinate: [0, 0] }, isolated, borderOn), null)
 assert.equal(planLabels('en').mode, 'Plan your overland trip')
 for (const { code } of SUPPORTED_LANGUAGES) {
   const labels = planRoutingLabels(code)

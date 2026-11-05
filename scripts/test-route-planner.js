@@ -146,13 +146,17 @@ const map = {
   getLayer: id => layers.find(layer => layer.id === id) || (id === 'route-land' ? {} : undefined),
   project: ([x, y]) => ({ x, y }), queryRenderedFeatures: () => features,
   addLayer: layer => layers.push(layer), setFilter: (id, filter) => { map.getLayer(id).filter = filter },
-  setLayoutProperty: (id, key, value) => { map.getLayer(id).layout[key] = value }, moveLayer: () => {}
+  setLayoutProperty: (id, key, value) => { map.getLayer(id).layout[key] = value },
+  setPaintProperty: (id, key, value) => { map.getLayer(id).paint[key] = value }, moveLayer: () => {}
 }
 assert.equal(closestRenderedSegment(map, 50, 1), 'line')
 assert.equal(closestRenderedSegment(map, 50, 9), 'near')
 assert.equal(closestRenderedSegment(map, 200, 200), 'line')
 syncPlanLayers(map, ['a', 'b'], true)
 assert.equal(map.getLayer('planned-route').paint['line-color'], '#ff0000')
+syncPlanLayers(map, ['a', 'b'], true, [], '#009944')
+assert.equal(map.getLayer('planned-route').paint['line-color'], '#009944')
+syncPlanLayers(map, ['a', 'b'], true)
 const redWidth = expression.createExpression(map.getLayer('planned-route').paint['line-width']).value
 assert.equal(redWidth.evaluate({ zoom: 5 }), 14)
 assert.equal(redWidth.evaluate({ zoom: 10 }), 28)

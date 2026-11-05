@@ -4,12 +4,14 @@ import { indexPlannerGraph, routeIsConnected, updateRouteDistances, migratePlann
 import { editRouteWaypoint, initializeRouteWaypoints, removeRouteWaypoint, trimRouteSegment, replanWithRestrictions, replanRouteEndpoints, type WaypointEdit } from '../lib/waypoint-routing'
 import { readPlannedRoutes, writePlannedRoutes, removePlannedRoute } from '../lib/route-storage'
 import { RouteHistory } from '../lib/route-history'
-import { blockedCountryReason, DEFAULT_ROUTING_RESTRICTIONS, segmentAllowed, type RoutingRestrictions, type BlockedCountryReason } from '../lib/routing-restrictions'
+import { blockedCountryReason, borderPostBlocksRouting, DEFAULT_ROUTING_RESTRICTIONS, routeAllowed, type RoutingRestrictions, type BlockedCountryReason } from '../lib/routing-restrictions'
 import { loadCountryData } from '../lib/data-loader'
+import { loadBorderPosts } from '../lib/border-post-data'
 import { planRoutingLabels } from '../lib/plan-routing-i18n'
 import type { SupportedLanguage } from '../lib/i18n'
-import { RouteGeometryStore, trimRouteGeometry } from '../lib/route-geometry'
+import { displayGeometryKey, fullRouteGeometry, RouteGeometryStore, trimRouteGeometry } from '../lib/route-geometry'
 import { usePlanRouteGeometry } from './usePlanRouteGeometry'
+import { routeUrls } from '../lib/route-urls'
 
 const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
 const distanceKey = (route: PlannedRoute) => JSON.stringify([route.segmentIds, route.startNode, route.endNode,
@@ -30,6 +32,7 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
   const [blockedRequest, setBlockedRequest] = useState<{ reason: BlockedCountryReason; edit: WaypointEdit; routeId: string | null } | null>(null)
   const graph = useRef<IndexedGraph | null>(null)
   const geometryStore = useRef<RouteGeometryStore | null>(null)
+  const geometryVersion = useRef('')
   const pendingEndpointOptimization = useRef<string | null>(null)
   const routesRef = useRef<PlannedRoute[]>([])
   const activeRef = useRef<string | null>(null)
@@ -59,7 +62,12 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
       history.current.record({ routes: routesRef.current, activeId: activeRef.current }, action)
       setCanUndo(history.current.canUndo)
     }
-    const withDistances = next.map(route => {
+    const withDistances = next.map(original => {
+      let route = original
+      if (geometryVersion.current && route.displayGeometry && route.displayGeometryKey !== displayGeometryKey(route, geometryVersion.current)) {
+        const { displayGeometry: _geometry, displayGeometryKey: _key, ...rest } = route
+        route = rest
+      }
       if (!route.segmentIds.length) return route.distance_m === 0 ? route : { ...route, distance_m: 0 }
       const first = geometryStore.current?.peek(route.segmentIds[0])
       const last = geometryStore.current?.peek(route.segmentIds[route.segmentIds.length - 1])
@@ -84,24 +92,29 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     catch (err) { console.error('Could not save route:', err); setSaved(false); setError('Could not save routes on this device.') }
   }, [])
 
+  const needsSavedGeometry = routes.some(route => route.segmentIds.length > 0 && !route.displayGeometry)
   useEffect(() => {
-    if (!enabled || graph.current) return
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
-    const archive = process.env.NEXT_PUBLIC_ROUTES_PMTILES_URL || `${basePath}/routes.pmtiles`
-    const graphUrl = process.env.NEXT_PUBLIC_ROUTES_GRAPH_URL || `${archive}.graph.json`
-    const tracksUrl = process.env.NEXT_PUBLIC_ROUTES_TRACKS_URL || `${archive}.tracks.json`
+    if ((!enabled && !needsSavedGeometry) || graph.current) return
+    const urls = routeUrls()
     const controller = new AbortController()
     setReady(false)
     if (loaded.current) setError(null)
     Promise.all([
-      fetch(graphUrl, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Graph HTTP ${response.status}`); return response.json() as Promise<PlannerGraph> }),
-      fetch(tracksUrl, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Track index HTTP ${response.status}`); return response.json() }),
-      loadCountryData().catch(() => null)
-    ]).then(([data, tracks, countryData]) => {
+      fetch(urls.graph, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Graph HTTP ${response.status}`); return response.json() as Promise<PlannerGraph> }),
+      fetch(urls.tracks, { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Track index HTTP ${response.status}`); return response.json() }),
+      loadCountryData().catch(() => null),
+      loadBorderPosts()
+    ]).then(([data, tracks, countryData, borderPosts]) => {
       if (data.archive_sha256 && tracks.archive_sha256 && data.archive_sha256 !== tracks.archive_sha256) throw new Error('Route graph does not match the displayed archive index')
-      graph.current = indexPlannerGraph(data)
-      geometryStore.current = data.geometry_sha256 ? new RouteGeometryStore(
-        process.env.NEXT_PUBLIC_ROUTES_GEOMETRY_URL || `${archive}.geometry`, data.geometry_sha256) : null
+      const indexed = indexPlannerGraph(data)
+      if (!Object.keys(borderPosts).length) throw new Error('Border post statuses are unavailable')
+      indexed.closedBorderNodes = new Set(Array.from(indexed.adjacency.keys()).filter(node => {
+        const post = borderPosts[indexed.borderPostNodes?.get(node) || node]
+        return borderPostBlocksRouting(post?.is_open)
+      }))
+      graph.current = indexed
+      geometryVersion.current = data.geometry_sha256 || ''
+      geometryStore.current = data.geometry_sha256 ? new RouteGeometryStore(urls.geometry, data.geometry_sha256) : null
       pendingEndpointOptimization.current = activeRef.current
       if (countryData) {
         const statuses = new Map<string, number>()
@@ -120,10 +133,10 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
       if (loaded.current && refreshed.some((route, index) => route !== routesRef.current[index])) update(refreshed, activeRef.current)
       setReady(true)
     }).catch(err => {
-      if (err.name !== 'AbortError') { console.error('Could not load route graph:', err); setError('Could not load the route graph. Check the archive and its graph file.') }
+      if (err.name !== 'AbortError') { console.error('Could not load route graph:', err); setError('Could not load the route graph or border-post statuses. Check the route files and border-post data.') }
     })
     return () => controller.abort()
-  }, [enabled, update])
+  }, [enabled, needsSavedGeometry, update])
 
   const selectRoute = useCallback((id: string) => {
     pendingEndpointOptimization.current = id
@@ -150,6 +163,13 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     const route = routesRef.current.find(item => item.id === id)
     if (!route || route.name === name) return
     update(routesRef.current.map(item => item.id === id ? { ...item, name } : item), activeRef.current, `rename:${id}`)
+  }, [update])
+  const setRouteColor = useCallback((id: string, color: string) => {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return
+    update(routesRef.current.map(route => route.id === id ? { ...route, color } : route), activeRef.current, `color:${id}`)
+  }, [update])
+  const setRouteVisibility = useCallback((id: string, visible: boolean) => {
+    update(routesRef.current.map(route => route.id === id ? { ...route, visible } : route), activeRef.current, 'visibility')
   }, [update])
   const finishRename = useCallback(() => { history.current.finishAction() }, [])
   const undo = useCallback(() => {
@@ -222,14 +242,41 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
   useEffect(() => {
     if (!ready || !graph.current) return
     const route = routesRef.current.find(item => item.id === activeRef.current)
-    if (!route || route.segmentIds.every(id => segmentAllowed(graph.current!, id, restrictionsRef.current))) return
+    if (!route || routeAllowed(route, graph.current, restrictionsRef.current)) return
     const planned = replanWithRestrictions(route, graph.current, restrictionsRef.current)
     if (planned) update(routesRef.current.map(item => item.id === route.id ? planned : item), route.id)
   }, [activeId, ready, update])
   const activeRoute = preview || routes.find(route => route.id === activeId) || null
-  const policyConflict = !!(graph.current && activeRoute?.segmentIds.some(id => !segmentAllowed(graph.current!, id, restrictions)))
+  const policyConflict = !!(graph.current && activeRoute && !routeAllowed(activeRoute, graph.current, restrictions))
   const displayedRoutes = preview ? routes.map(route => route.id === preview.id ? preview : route) : routes
   const geometry = usePlanRouteGeometry(enabled, ready, activeRoute, graph.current, geometryStore.current)
+  useEffect(() => {
+    const indexed = graph.current, store = geometryStore.current, version = geometryVersion.current
+    if ((!enabled && !needsSavedGeometry) || !ready || !indexed || !store || !version || preview) return
+    let active = true
+    const pending = routes.find(route => route.segmentIds.length && route.waypoints?.length &&
+      route.displayGeometryKey !== displayGeometryKey(route, version))
+    if (!pending) return
+    const expected = displayGeometryKey(pending, version)
+    ;(async () => {
+      const geometries = new Map<string, import('../lib/route-geometry').SegmentGeometry>()
+      for (const id of Array.from(new Set(pending.segmentIds))) {
+        const segment = indexed.segments.get(id)
+        if (!segment) throw new Error(`Missing segment ${id}`)
+        geometries.set(id, await store.get(segment))
+        if (!active) return
+      }
+      const displayGeometry = fullRouteGeometry(pending, indexed, geometries)
+      if (!active) return
+      const current = routesRef.current.find(route => route.id === pending.id)
+      if (!current || displayGeometryKey(current, version) !== expected) return
+      const next = routesRef.current.map(route => route.id === current.id ? { ...route, displayGeometry, displayGeometryKey: expected } : route)
+      routesRef.current = next; setRoutes(next)
+      try { writePlannedRoutes(localStorage, next); setSaved(true) }
+      catch (error) { console.error('Could not save route geometry:', error); setSaved(false); setError('Could not save routes on this device.') }
+    })().catch(error => { if (active) { console.error('Could not load saved route geometry:', error); setError('Could not load the complete route geometry.') } })
+    return () => { active = false }
+  }, [enabled, needsSavedGeometry, ready, routes, preview])
   const distanceMetres = activeRoute ? geometry.trimmed?.distance_m ?? null : null
   useEffect(() => {
     if (!geometry.trimmed || !activeRoute || preview || !graph.current || pendingEndpointOptimization.current !== activeRoute.id) return
@@ -257,6 +304,6 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
   return { routes: displayedRoutes, activeId, activeRoute, distanceMetres, canUndo, segmentInfo, borderPostForNode,
     restrictions, changeRestrictions, blockedRequest, confirmBlockedCountry, dismissBlockedCountry, policyConflict,
     trimmedRoute: geometry.trimmed, geometryLoading: geometry.loading, geometryError: geometry.error,
-    ready, error, saved, selectRoute, newRoute, deleteRoute, rename, finishRename, undo,
+    ready, error, saved, selectRoute, newRoute, deleteRoute, rename, setRouteColor, setRouteVisibility, finishRename, undo,
     editWaypoint, cancelPreview, removeWaypoint, removeEndSegment }
 }
