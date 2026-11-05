@@ -36,8 +36,20 @@ export function useSavedRouteOverlay(mapRef: RefObject<maplibregl.Map | null>, l
       const before = !planMode && map.getLayer('border_post') ? 'border_post' : undefined
       map.moveLayer(LINE, before); map.moveLayer(POINT, before)
     }
+    const enter = () => { if (!planMode) map.getCanvas().style.cursor = 'pointer' }
+    const leave = () => { map.getCanvas().style.cursor = '' }
     sync(); map.on('style.load', sync)
-    return () => { map.off('style.load', sync) }
+    for (const id of SAVED_ROUTE_LAYER_IDS) {
+      map.on('mouseenter', id, enter)
+      map.on('mouseleave', id, leave)
+    }
+    return () => {
+      map.off('style.load', sync)
+      for (const id of SAVED_ROUTE_LAYER_IDS) {
+        map.off('mouseenter', id, enter)
+        map.off('mouseleave', id, leave)
+      }
+    }
   }, [mapRef, loaded, planMode])
   useEffect(() => {
     const map = mapRef.current

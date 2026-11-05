@@ -292,8 +292,13 @@ and select, create, rename or delete routes. Trimming moves the endpoint flag
 to the new end. Undo reverses each completed edit; a drag is one undo action.
 Routes, waypoint coordinates and total distances are saved in the browser's
 local storage on this device. Undo history lasts for the current page session.
-Leaving trip planning hides the planned route and restores
-the previous map mode and camera view.
+Leaving trip planning restores the previous map mode and camera view.
+The **My trips** checkbox in the title bar controls saved trip visibility.
+Outside planning mode, click a saved trip on the map to open its details in
+the right-hand sidebar. This read-only view lists its segments and border posts
+with the same country and transport tiles as planning mode, but no waypoints,
+route editing, or deletion controls. Country and border-post names open their
+usual detail panels.
 
 The tool strip above the map contains Undo and two country filters. Both start
 on: **Unsafe countries** excludes unsafe and forbidden countries (overlanding

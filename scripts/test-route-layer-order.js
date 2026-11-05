@@ -42,8 +42,8 @@ const map = {
     map.addLayer(layer, before)
   },
   setLayoutProperty: (id, name, value) => { map.getLayer(id).layout[name] = value },
-  on: (event, listener) => { assert.equal(event, 'style.load'); listeners.add(listener) },
-  off: (event, listener) => { assert.equal(event, 'style.load'); listeners.delete(listener) }
+  on: (event, listener) => { if (event === 'style.load') listeners.add(listener) },
+  off: (event, listener) => { if (event === 'style.load') listeners.delete(listener) }
 }
 const ref = { current: map }
 const saved = ['saved-user-routes-line', 'saved-user-routes-point']

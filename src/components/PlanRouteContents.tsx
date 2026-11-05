@@ -9,19 +9,29 @@ import { getTranslatedCountryName, getTranslatedOverlandingStatus, getTranslated
 import { groupRouteTiles, planRouteNodes, needsCarnetIcon, overlandingBadgeClass } from '../lib/plan-route-tiles'
 import { planLabels } from '../lib/plan-i18n'
 
-interface Props {
+interface RouteContentsProps {
   route: PlannedRoute
   language: SupportedLanguage
   segmentInfo: (id: string) => PlannerSegment | undefined
   borderPostForNode?: (nodeId: string) => string
   lengths?: number[] | null
+  onOpenCountry?: (code: string, country: CountryData | null) => void
+  onOpenBorderPost?: (post: BorderPostDetail) => void
+}
+
+type Props = RouteContentsProps & ({
+  readOnly: true
+  selectedSegments?: never
+  onSelect?: never
+  onRemoveWaypoint?: never
+  onRemoveEnd?: never
+} | {
+  readOnly?: false
   selectedSegments: string[]
   onSelect: (ids: string[]) => void
   onRemoveWaypoint: (id: string) => void
   onRemoveEnd: (end: 'start' | 'end') => void
-  onOpenCountry?: (code: string, country: CountryData | null) => void
-  onOpenBorderPost?: (post: BorderPostDetail) => void
-}
+})
 
 function TransportIcon({ mode }: { mode: 'ferry' | 'shipping' }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-blue-700">
@@ -57,7 +67,7 @@ export default function PlanRouteContents(props: Props) {
   return <PlanRouteTileList {...props} countries={countries} borderPosts={borderPosts} />
 }
 
-export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, selectedSegments, onSelect, onRemoveWaypoint, onRemoveEnd,
+export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, readOnly = false, selectedSegments = [], onSelect, onRemoveWaypoint, onRemoveEnd,
   onOpenCountry, onOpenBorderPost, countries, borderPosts = new Map() }: Props & { countries: ReadonlyMap<string, CountryData>; borderPosts?: ReadonlyMap<string, BorderPostDetail> }) {
   const labels = planLabels(language)
   const unknown = getRoutePopupLabels(language).unknown
@@ -65,10 +75,10 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
   const nodes = planRouteNodes(route, segmentInfo)
   const postNodes = new Set((nodes || []).filter(nodeId => borderPosts.has(borderPostForNode?.(nodeId) || nodeId)))
   const tiles = groupRouteTiles(route, segmentInfo, lengths, postNodes)
-  return <ol aria-label={labels.routeContents} className="mt-2 space-y-2 border-t border-gray-200 pt-2">
+  return <ol aria-label={readOnly ? `${labels.segments} · ${getTranslatedLabel('border_posts', language)}` : labels.routeContents} className="mt-2 space-y-2 border-t border-gray-200 pt-2">
     {tiles.map(tile => {
       const isSelected = tile.segmentIds.every(id => selected.has(id))
-      const flags = (route.waypoints || []).filter(point => point.segmentIndex >= tile.startIndex && point.segmentIndex <= tile.endIndex)
+      const flags = readOnly ? [] : (route.waypoints || []).filter(point => point.segmentIndex >= tile.startIndex && point.segmentIndex <= tile.endIndex)
       const nodeId = tile.startIndex > 0 && nodes ? nodes[tile.startIndex] : undefined
       const post = nodeId ? borderPosts.get(borderPostForNode?.(nodeId) || nodeId) : undefined
       const postStatus = post ? getBorderPostStatus(post.is_open, language) : null
@@ -81,16 +91,18 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
           <span className={`shrink-0 rounded px-2 py-1 text-xs font-medium ${postStatus.color}`}>{postStatus.label}</span>
         </li>}
       <li className={`overflow-hidden rounded border ${isSelected ? 'border-yellow-500 bg-yellow-50 ring-1 ring-yellow-500' : 'border-gray-200 bg-white'}`}>
-        <div role="button" tabIndex={0} aria-pressed={isSelected}
-          aria-label={`${labels.highlightSegments}: ${tile.startIndex + 1}–${tile.endIndex + 1}`}
-          onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onSelect(tile.segmentIds) } }}
-          onClick={() => onSelect(tile.segmentIds)}
-          className="flex w-full cursor-pointer items-center gap-2 p-2 text-left hover:bg-gray-50">
-          {tile.mode !== 'land' && <button type="button" onClick={event => { event.stopPropagation(); onSelect(tile.segmentIds) }} aria-pressed={isSelected}
+        <div role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-pressed={readOnly ? undefined : isSelected}
+          aria-label={readOnly ? undefined : `${labels.highlightSegments}: ${tile.startIndex + 1}–${tile.endIndex + 1}`}
+          onKeyDown={readOnly ? undefined : event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onSelect?.(tile.segmentIds) } }}
+          onClick={readOnly ? undefined : () => onSelect?.(tile.segmentIds)}
+          className={`flex w-full items-center gap-2 p-2 text-left ${readOnly ? '' : 'cursor-pointer hover:bg-gray-50'}`}>
+          {tile.mode !== 'land' && (readOnly
+            ? <span role="img" aria-label={labels[tile.mode]} title={labels[tile.mode]}><TransportIcon mode={tile.mode} /></span>
+            : <button type="button" onClick={event => { event.stopPropagation(); onSelect?.(tile.segmentIds) }} aria-pressed={isSelected}
             aria-label={`${labels.highlightSegments}: ${tile.startIndex + 1}–${tile.endIndex + 1}`}
             className="shrink-0 rounded p-1 text-gray-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
             <span role="img" aria-label={labels[tile.mode]} title={labels[tile.mode]}><TransportIcon mode={tile.mode} /></span>
-          </button>}
+          </button>)}
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {tile.mode !== 'land' ? <span className="text-sm font-medium">{tile.name || labels[tile.mode]}</span>
               : tile.countries.length === 0 ? <span className="px-2 py-1 text-sm text-gray-500">{unknown}</span> : tile.countries.map(code => {
@@ -119,13 +131,13 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
           return <div key={point.id} className="flex items-center gap-2 rounded border border-gray-200 bg-gray-50 p-2 text-xs">
             <svg width="15" height="18" viewBox="0 0 32 38" aria-hidden="true" className="shrink-0"><path d="M5 36V3" stroke="#1f2937" strokeWidth="3" /><path d="M6 3H29L23 12L29 21H6Z" fill={color} stroke="#1f2937" strokeWidth="2" /></svg>
             <span className="min-w-0 flex-1" title={point.coordinate.join(', ')}>{labels.waypoint} {index + 1}</span>
-            <button type="button" onClick={() => onRemoveWaypoint(point.id)} aria-label={`${labels.deleteWaypoint} ${index + 1}`}
+            <button type="button" onClick={() => onRemoveWaypoint?.(point.id)} aria-label={`${labels.deleteWaypoint} ${index + 1}`}
               className="rounded px-2 py-1 text-red-700 hover:bg-red-100">{labels.deleteRoute}</button>
           </div>
         })}</div>}
-        {(tile.startIndex === 0 || tile.endIndex === route.segmentIds.length - 1) && <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-2 py-1">
-          {tile.startIndex === 0 && <button type="button" onClick={() => onRemoveEnd('start')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteFirstSegment}</button>}
-          {tile.endIndex === route.segmentIds.length - 1 && tile.endIndex !== 0 && <button type="button" onClick={() => onRemoveEnd('end')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteLastSegment}</button>}
+        {!readOnly && (tile.startIndex === 0 || tile.endIndex === route.segmentIds.length - 1) && <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-2 py-1">
+          {tile.startIndex === 0 && <button type="button" onClick={() => onRemoveEnd?.('start')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteFirstSegment}</button>}
+          {tile.endIndex === route.segmentIds.length - 1 && tile.endIndex !== 0 && <button type="button" onClick={() => onRemoveEnd?.('end')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteLastSegment}</button>}
         </div>}
       </li></Fragment>
     })}

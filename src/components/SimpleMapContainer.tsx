@@ -12,7 +12,7 @@ import { COLOR_SCHEMES } from '../lib/color-expressions'
 import LegendExplanationPopup from './LegendExplanationPopup'
 import ColorSchemeHelpPopup from './ColorSchemeHelpPopup'
 import AppStoreButtons from './AppStoreButtons'
-import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
+import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, SAVED_ROUTE_LAYER_IDS, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
 import { getCountryByADM0A3 } from '../lib/data-loader'
 import { usePlanMap } from '../hooks/usePlanMap'
 import { usePlanWaypoints } from '../hooks/usePlanWaypoints'
@@ -97,6 +97,7 @@ interface SimpleMapContainerProps {
   planRoute?: PlannedRoute | null
   savedRoutes?: PlannedRoute[]
   showSavedRoutes?: boolean
+  onSavedRouteClick?: (id: string) => void
   planTrimmed?: TrimmedRoute | null
   planGeometryError?: boolean
   planHideRoute?: boolean
@@ -126,6 +127,7 @@ export default function SimpleMapContainer({
   planRoute = null,
   savedRoutes = [],
   showSavedRoutes = true,
+  onSavedRouteClick,
   planTrimmed = null,
   planGeometryError = false,
   planHideRoute = false,
@@ -159,6 +161,8 @@ export default function SimpleMapContainer({
   showRoutesRef.current = (showRoutes || planMode) && colorScheme === 'overlanding'
   const planModeRef = useRef(planMode)
   planModeRef.current = planMode
+  const savedRouteClickRef = useRef(onSavedRouteClick)
+  savedRouteClickRef.current = onSavedRouteClick
   const selectedRouteRef = useRef<string | null>(null)
   const selectedSegmentRef = useRef<string | null>(null)
   const selectedRouteLengthRef = useRef<number | null>(null)
@@ -731,6 +735,15 @@ export default function SimpleMapContainer({
           onBorderPostClick(borderPostId, null, borderPostFeature)
         }
       }
+      return
+    }
+
+    const savedRouteFeature = features.find(feature => SAVED_ROUTE_LAYER_IDS.some(id => id === feature.layer.id))
+    const savedRouteId = savedRouteFeature?.properties?.routeId
+    if (typeof savedRouteId === 'string' && savedRouteClickRef.current) {
+      clearAllHighlights()
+      routePopupRef.current?.remove()
+      savedRouteClickRef.current(savedRouteId)
       return
     }
 

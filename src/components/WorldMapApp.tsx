@@ -19,6 +19,7 @@ import PlanRouteContents from './PlanRouteContents'
 import { PlanTools, CountryRoutingPrompt } from './PlanTools'
 import { planRoutingLabels } from '../lib/plan-routing-i18n'
 import AppStoreButtons from './AppStoreButtons'
+import TripDetails from './TripDetails'
 
 interface SelectedFeature {
   type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary'
@@ -55,11 +56,21 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   const [showOnboardingTooltip, setShowOnboardingTooltip] = useState(false)
   const [planMode, setPlanMode] = useState(false)
   const [showSavedRoutes, setShowSavedRoutes] = useState(true)
+  const [selectedTripId, setSelectedTripId] = useState<string | null>(null)
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null)
   const [collapsedRoutes, setCollapsedRoutes] = useState<Set<string>>(() => new Set())
   const [planDetailsOpen, setPlanDetailsOpen] = useState(false)
   const previousScheme = useRef(colorScheme)
   const planner = useRoutePlanner(planMode, language)
+  const selectedTrip = planner.routes.find(route => route.id === selectedTripId) || null
+  useEffect(() => {
+    if (!selectedTripId) return
+    if (selectedFeature) setSelectedTripId(null)
+    else if (planMode || !showSavedRoutes) {
+      setSelectedTripId(null)
+      setSidebarOpen(false)
+    }
+  }, [selectedFeature, selectedTripId, planMode, showSavedRoutes])
   const [planSelectedSegments, setPlanSelectedSegments] = useState<string[]>([])
   useEffect(() => { setPlanSelectedSegments([]) }, [planner.activeId, planner.activeRoute?.segmentIds, planMode])
   const planText = planLabels(language)
@@ -436,6 +447,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
    */
   const handleSelectionClear = useCallback(() => {
 
+    setSelectedTripId(null)
     setSelectedFeature(null)
     setSidebarOpen(false)
   }, [])
@@ -444,6 +456,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
    * Handle sidebar close
    */
   const handleSidebarClose = useCallback(() => {
+    setSelectedTripId(null)
     setSidebarOpen(false)
     setPlanDetailsOpen(false)
     // Clear selected feature state
@@ -459,6 +472,14 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       mapInteractions.clearSelection()
     }
   }, [mapInteractions, isHandlingPopState])
+
+  const handleSavedRouteClick = useCallback((id: string) => {
+    setSelectedFeature(null)
+    setSelectedTripId(id)
+    setSidebarOpen(true)
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+    window.history.pushState({ type: 'home' }, '', basePath || '/')
+  }, [])
 
   /**
    * Handle country selection from sidebar
@@ -565,6 +586,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = async () => {
+      setSelectedTripId(null)
       const path = window.location.pathname
 
       
@@ -815,6 +837,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           planMode={planMode}
           savedRoutes={planner.routes}
           showSavedRoutes={showSavedRoutes}
+          onSavedRouteClick={handleSavedRouteClick}
           planRoute={planner.activeRoute}
           planTrimmed={planner.trimmedRoute}
           planGeometryError={planner.geometryError}
@@ -938,7 +961,12 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         onBorderPostZoom={handleBorderPostZoom}
         onItineraryZoom={handleItineraryZoom}
         onItineraryClick={handleItineraryClick}
-      />
+      >
+        {selectedTrip && !planMode && showSavedRoutes && (
+          <TripDetails key={selectedTrip.id} route={selectedTrip} language={language} onClose={handleSidebarClose}
+            onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost} />
+        )}
+      </DetailSidebar>
 
       {/* Disclaimer Popup */}
       <DisclaimerPopup

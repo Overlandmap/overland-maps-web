@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
 import { CountryData, BorderData } from '../types'
 import { 
   formatCountryName, 
@@ -121,6 +121,7 @@ interface DetailSidebarProps {
   onItineraryZoom?: (bounds: [[number, number], [number, number]]) => void
   onItineraryClick?: (itineraryId: string, itineraryData: any, feature?: any) => void
   className?: string
+  children?: ReactNode
 }
 
 interface SidebarState {
@@ -318,6 +319,7 @@ export default function DetailSidebar({
   onBorderPostZoom,
   onItineraryZoom,
   onItineraryClick,
+  children,
   className = ""
 }: DetailSidebarProps) {
   const { language } = useLanguage()
@@ -2085,7 +2087,7 @@ export default function DetailSidebar({
     <div className={`fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'} flex flex-col ${className}`}>
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4">
-        {sidebarState.isLoading ? (
+        {children ?? (sidebarState.isLoading ? (
           <div className="flex items-center justify-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
           </div>
@@ -2110,7 +2112,7 @@ export default function DetailSidebar({
           <div className="text-center py-8 text-gray-500">
             Click on a country, border, zone, or itinerary to view details
           </div>
-        )}
+        ))}
       </div>
     </div>
   )
