@@ -863,23 +863,21 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       </div>
 
       {planMode && (
-        <aside aria-label={planText.routes} className="absolute left-0 top-32 bottom-0 z-30 w-72 max-w-[80vw] overflow-y-auto bg-white p-4 shadow-lg">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{planText.routes}</h2>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={planner.newRoute} className="rounded bg-blue-700 px-2 py-1 text-sm text-white">{planText.newRoute}</button>
-            </div>
+        <aside aria-label={planText.routes} className="compass-planner">
+          <div className="compass-planner-header">
+            <h2>{planText.routes}</h2>
+            <button type="button" onClick={planner.newRoute} className="compass-primary">{planText.newRoute}</button>
           </div>
-          <p className="mt-3 text-sm text-gray-600">{planText.hint}</p>
-          <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3">
-            <p className="mb-2 text-sm text-gray-700">{planText.installMessage}</p>
+          <p className="compass-planner-hint">{planText.hint}</p>
+          <div className="compass-planner-promo">
+            <p className="mb-2 text-xs text-slate-600">{planText.installMessage}</p>
             <AppStoreButtons size="small" />
           </div>
           {!planner.ready && !planner.error && <p className="mt-3 text-sm">{planText.loading}</p>}
           {planner.geometryLoading && <p role="status" className="mt-3 text-sm text-gray-600">{planRoutingLabels(language).geometryLoading}</p>}
           {planner.geometryError && <p role="alert" className="mt-3 text-sm text-red-700">{planRoutingLabels(language).geometryUnavailable}</p>}
           {planner.activeRoute && (
-            <p className="mt-3 text-sm font-medium" aria-live="polite">
+            <p className="compass-planner-distance" aria-live="polite">
               {planText.distance}: {planner.policyConflict || planner.distanceMetres === null ? '—' : (planner.distanceMetres / 1000).toLocaleString(language, { maximumFractionDigits: 2 })} km
             </p>
           )}
@@ -887,9 +885,9 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           {planner.policyConflict && <p role="status" className="mt-3 text-sm text-amber-800">{planRoutingLabels(language).conflict}</p>}
           {!planner.saved && <p role="status" className="mt-3 text-sm text-red-700">{planText.unsaved}</p>}
           {planner.routes.length === 0 && <p className="mt-4 text-sm text-gray-500">{planText.empty}</p>}
-          <ul className="mt-4 space-y-2">
+          <ul className="compass-planner-routes">
             {planner.routes.map(route => (
-              <li key={route.id} className={`rounded border p-2 ${route.id === planner.activeId ? 'border-blue-600 bg-blue-50' : 'border-gray-200'}`}>
+              <li key={route.id} className={`compass-planner-route-card ${route.id === planner.activeId ? 'compass-planner-route-active' : ''}`}>
                 <div className="flex items-center gap-1">
                   <button type="button" aria-expanded={route.id === planner.activeId && !collapsedRoutes.has(route.id)}
                     aria-label={`${route.id === planner.activeId && !collapsedRoutes.has(route.id) ? planText.collapseRoute : planText.expandRoute}: ${route.name || planText.routeName}`}
@@ -963,8 +961,18 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         onItineraryClick={handleItineraryClick}
       >
         {selectedTrip && !planMode && showSavedRoutes && (
-          <TripDetails key={selectedTrip.id} route={selectedTrip} language={language} onClose={handleSidebarClose}
-            onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost} />
+          <TripDetails
+            key={selectedTrip.id}
+            route={selectedTrip}
+            language={language}
+            onClose={handleSidebarClose}
+            onPreview={bounds => {
+              handleItineraryZoom(bounds)
+              if (window.innerWidth < 1024) handleSidebarClose()
+            }}
+            onOpenCountry={openPlannedCountry}
+            onOpenBorderPost={openPlannedBorderPost}
+          />
         )}
       </DetailSidebar>
 

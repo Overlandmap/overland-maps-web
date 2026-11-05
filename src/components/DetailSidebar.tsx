@@ -21,6 +21,8 @@ import { processItineraryText, setupItineraryLinkHandlers } from '../lib/text-fi
 import CountryFlag from './CountryFlag'
 import AppStoreButtons from './AppStoreButtons'
 import { getBorderPostStatus } from '../lib/border-post-status'
+import DetailPanelHeader from './DetailPanelHeader'
+import { compassLabels } from '../lib/compass-i18n'
 
 /**
  * Renders text with URLs automatically converted to clickable links.
@@ -263,7 +265,7 @@ function CountryNameDisplay({ countryCode, language, onCountryClick }: CountryNa
 
   return (
     <div 
-      className={`flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200 transition-all duration-200 ${
+      className={`compass-country-card flex items-center p-3 bg-gray-50 rounded-lg border border-gray-200 transition-all duration-200 ${
         onCountryClick ? 'hover:bg-blue-50 hover:border-blue-200 cursor-pointer group' : ''
       }`}
       onClick={() => onCountryClick?.(countryCode)}
@@ -661,59 +663,44 @@ export default function DetailSidebar({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="-mx-4 bg-gray-50 border-b border-gray-200">
-          <div className="p-1.5 flex items-center space-x-4">
-            <div className="flex-shrink-0">
-              <CountryFlag 
-                countryCode={countryData.parameters?.adm0_a3 || countryData.id}
-                alt={`Flag of ${formatCountryName(countryData, properties, language)}`}
-                className="w-24 max-h-18"
-              />
-            </div>
-            <div className="flex-1 min-w-0 flex items-center justify-between">
-              <div className="flex-1 min-w-0">
-                <h2 className="text-2xl font-bold text-gray-900 truncate">
-                  {formatCountryName(countryData, properties, language)}
-                </h2>
-              </div>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors ml-4 flex-shrink-0"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          </div>
+        <DetailPanelHeader
+          title={formatCountryName(countryData, properties, language)}
+          category={compassLabels(language).countries}
+          language={language}
+          onClose={onClose}
+          icon={
+            <CountryFlag
+              countryCode={countryData.parameters?.adm0_a3 || countryData.id}
+              alt={`Flag of ${formatCountryName(countryData, properties, language)}`}
+              className="w-10 h-7 rounded"
+            />
+          }
+          status={
+            countryData.parameters?.overlanding !== undefined && (
+              <span className={`compass-pill ${
+                countryData.parameters.overlanding === 3 ? 'compass-pill-green' :
+                countryData.parameters.overlanding === 2 ? 'compass-pill-amber' :
+                countryData.parameters.overlanding === 1 || countryData.parameters.overlanding === 0 ? 'compass-pill-red' :
+                'compass-pill-neutral'
+              }`}>
+                ● {getTranslatedOverlandingStatus(countryData.parameters.overlanding, language)}
+              </span>
+            )
+          }
+        >
           {(() => {
             const disputedText = getTranslatedDisputed(countryData, language)
             return disputedText && (
-              <p className="px-1.5 pb-2 text-sm text-gray-700 italic">
+              <p className="mt-2 text-xs text-slate-500 italic">
                 {disputedText}
               </p>
             )
           })()}
-        </div>
-
-        {/* Overlanding Status Badge */}
-        {countryData.parameters?.overlanding !== undefined && (
-          <div className="-mt-6 px-4">
-            <span className={`px-3 py-1 text-sm font-medium rounded-full ${
-              countryData.parameters.overlanding === 3 ? 'bg-green-500 text-white' :
-              countryData.parameters.overlanding === 2 ? 'bg-yellow-500 text-white' :
-              countryData.parameters.overlanding === 1 ? 'bg-red-500 text-white' :
-              countryData.parameters.overlanding === 0 ? 'bg-black text-white' :
-              'bg-gray-100 text-gray-800'
-            }`}>
-              {getTranslatedOverlandingStatus(countryData.parameters.overlanding, language)}
-            </span>
-          </div>
-        )}
+        </DetailPanelHeader>
 
         {/* Data Coming Soon Message */}
         {hasNoTravelData && (
-          <div className="px-4 -mt-2">
+          <div>
             <p className="text-sm text-gray-500 italic">
               {getTranslatedLabel('data_coming_soon', language)}
             </p>
@@ -721,49 +708,35 @@ export default function DetailSidebar({
         )}
 
         {/* Tabs */}
-        <div className="border-b border-gray-200 -mt-4">
-          <div className="flex space-x-1">
-            <button
-              onClick={() => setActiveCountryTab('general')}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                activeCountryTab === 'general'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {getTranslatedLabel('general', language)}
-            </button>
-            <button
-              onClick={() => setActiveCountryTab('visa')}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                activeCountryTab === 'visa'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {getTranslatedLabel('visa', language)}
-            </button>
-            <button
-              onClick={() => setActiveCountryTab('driving')}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                activeCountryTab === 'driving'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {getTranslatedLabel('vehicle', language)}
-            </button>
-            <button
-              onClick={() => setActiveCountryTab('borders')}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
-                activeCountryTab === 'borders'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
-            >
-              {getTranslatedLabel('borders', language)}
-            </button>
-          </div>
+        <div className="compass-tabs">
+          <button
+            type="button"
+            onClick={() => setActiveCountryTab('general')}
+            className={activeCountryTab === 'general' ? 'active' : ''}
+          >
+            {getTranslatedLabel('general', language)}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCountryTab('visa')}
+            className={activeCountryTab === 'visa' ? 'active' : ''}
+          >
+            {getTranslatedLabel('visa', language)}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCountryTab('driving')}
+            className={activeCountryTab === 'driving' ? 'active' : ''}
+          >
+            {getTranslatedLabel('vehicle', language)}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCountryTab('borders')}
+            className={activeCountryTab === 'borders' ? 'active' : ''}
+          >
+            {getTranslatedLabel('borders', language)}
+          </button>
         </div>
 
         {/* Tab Content */}
@@ -1270,26 +1243,17 @@ export default function DetailSidebar({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-gray-200 pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4 flex-1">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {translatedBorderTitle || properties.name || 'Border Details'}
-              </h2>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <span className={`px-3 py-1 text-sm font-medium rounded-full ${getBorderStatusColorClasses(properties.is_open || 0)}`}>
-              {getTranslatedBorderStatus(properties.is_open || 0, language as any)}
+        <DetailPanelHeader
+          title={translatedBorderTitle || properties.name || 'Border Details'}
+          category={getTranslatedLabel('borders', language)}
+          language={language}
+          onClose={onClose}
+          status={
+            <span className={`compass-pill ${getBorderStatusColorClasses(properties.is_open || 0)}`}>
+              ● {getTranslatedBorderStatus(properties.is_open || 0, language as any)}
             </span>
-          </div>
-        </div>
+          }
+        />
 
         {/* Adjacent Countries */}
         <div className="space-y-4">
@@ -1614,23 +1578,12 @@ export default function DetailSidebar({
     if (!properties) {
       return (
         <div className="space-y-6">
-          <div className="border-b border-gray-200 pb-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4 flex-1">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  🛂 Border Post
-                </h2>
-                <button
-                  onClick={onClose}
-                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
+          <DetailPanelHeader
+            title={getTranslatedLabel('border_posts', language)}
+            category={getTranslatedLabel('borders', language)}
+            language={language}
+            onClose={onClose}
+          />
           <div className="text-center py-8 text-gray-500">
             No border post data available
           </div>
@@ -1643,26 +1596,17 @@ export default function DetailSidebar({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-gray-200 pb-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4 flex-1">
-              <h2 className="text-2xl font-bold text-gray-900">
-                🛂 {properties.name || 'Border Post'}
-              </h2>
-              <button
-                onClick={onClose}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <span className={`px-3 py-1 text-sm font-medium rounded-full ${status.color}`}>
-              {status.label}
+        <DetailPanelHeader
+          title={properties.name || 'Border Post'}
+          category={getTranslatedLabel('border_posts', language)}
+          language={language}
+          onClose={onClose}
+          status={
+            <span className={`compass-pill ${status.color}`}>
+              ● {status.label}
             </span>
-          </div>
-        </div>
+          }
+        />
 
         {/* Zoom Button */}
         {(() => {
@@ -1798,26 +1742,17 @@ export default function DetailSidebar({
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="border-b border-gray-200 pb-4">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-2xl font-bold text-gray-900 flex-1">
-              🚫 {properties.name || 'Restricted Zone'}
-            </h2>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          
-          {/* Status Badge */}
-          <span className={`inline-block px-3 py-1 text-sm font-medium rounded-full ${zoneType.color}`}>
-            {zoneType.label}
-          </span>
-        </div>
+        <DetailPanelHeader
+          title={properties.name || 'Restricted Zone'}
+          category={getTranslatedLabel('restricted_areas', language)}
+          language={language}
+          onClose={onClose}
+          status={
+            <span className={`compass-pill ${zoneType.color}`}>
+              ● {zoneType.label}
+            </span>
+          }
+        />
 
         {/* Zone Information */}
         <div className="space-y-4">
@@ -1942,19 +1877,12 @@ export default function DetailSidebar({
     return (
       <div className="space-y-4">
         {/* Header with trackPackName and close button */}
-        <div className="flex items-center justify-between border-b border-gray-200 pb-4">
-          <h1 className="text-xl font-semibold text-gray-900">
-            {properties.trackPackName || getTranslatedLabel('track_pack', language)}
-          </h1>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+        <DetailPanelHeader
+          title={properties.trackPackName || getTranslatedLabel('track_pack', language)}
+          category={getTranslatedLabel('itineraries', language)}
+          language={language}
+          onClose={onClose}
+        />
 
         {/* Zoom Button */}
         {(() => {
@@ -2084,9 +2012,9 @@ export default function DetailSidebar({
   }
 
   return (
-    <div className={`fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-xl z-50 transform transition-transform duration-300 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'} flex flex-col ${className}`}>
+    <aside aria-hidden={!isOpen} className={`compass-panel ${isOpen ? 'compass-panel-open' : ''} ${className}`}>
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="compass-panelbody">
         {children ?? (sidebarState.isLoading ? (
           <div className="flex items-center justify-center py-8">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -2114,6 +2042,6 @@ export default function DetailSidebar({
           </div>
         ))}
       </div>
-    </div>
+    </aside>
   )
 }

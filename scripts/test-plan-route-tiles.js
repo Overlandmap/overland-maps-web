@@ -114,7 +114,7 @@ assert(crossingMarkup.includes(getBorderPostStatus(3, 'fr').label))
 const crossingButtons = elements(PlanRouteTileList(boundaryProps)).filter(element => element.type === 'button')
 crossingButtons.find(button => button.props['aria-label'] === 'Pays A: Ouvert').props.onClick({ stopPropagation() { stopped++ } })
 assert.equal(openedCountry.code, 'AAA'); assert.equal(openedCountry.data.name, 'Country A'); assert.equal(stopped, 1)
-crossingButtons.find(button => button.props.children === 'Alpha crossing').props.onClick()
+crossingButtons.find(button => button.props['aria-label'] === 'Alpha crossing').props.onClick()
 assert.equal(openedPost.id, 'post-1')
 const extendedSegments = new Map([
   ['one', { ...boundarySegments.get('one'), end_node: 'node-extended-1' }],

@@ -35,7 +35,16 @@ export function readPlannedRoutes(storage: Pick<Storage, 'getItem'>): PlannedRou
 }
 
 export function writePlannedRoutes(storage: Pick<Storage, 'setItem'>, routes: PlannedRoute[]): void {
-  storage.setItem(PLANNED_ROUTES_KEY, JSON.stringify(routes))
+  const serialize = (items: PlannedRoute[]) => JSON.stringify(items)
+  try {
+    storage.setItem(PLANNED_ROUTES_KEY, serialize(routes))
+  } catch (error) {
+    // Full displayGeometry is a cache that can be rebuilt from the route graph;
+    // strip it one route at a time (or all if still needed) if localStorage quota is exceeded.
+    if (!routes.some(route => route.displayGeometry !== undefined)) throw error
+    const stripped = routes.map(({ displayGeometry: _geometry, displayGeometryKey: _key, ...rest }) => rest)
+    storage.setItem(PLANNED_ROUTES_KEY, serialize(stripped))
+  }
 }
 
 /** Keep another route selected when the active one is removed. */
