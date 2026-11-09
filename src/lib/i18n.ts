@@ -157,6 +157,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   en: {
     'closed': 'Closed',
     'bilateral': 'Bilateral',
+    'dangerous': 'Dangerous',
     'open': 'Open',
     'restricted': 'Restricted',
     'temporary_closed': 'Temporary closed',
@@ -165,6 +166,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   de: {
     'closed': 'Geschlossen',
     'bilateral': 'Bilateral',
+    'dangerous': 'Gefährlich',
     'open': 'Offen',
     'restricted': 'Eingeschränkt',
     'temporary_closed': 'Vorübergehend geschlossen',
@@ -173,6 +175,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   es: {
     'closed': 'Cerrado',
     'bilateral': 'Bilateral',
+    'dangerous': 'Peligroso',
     'open': 'Abierto',
     'restricted': 'Restringido',
     'temporary_closed': 'Cerrado temporalmente',
@@ -181,6 +184,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   fr: {
     'closed': 'Fermé',
     'bilateral': 'Bilatéral',
+    'dangerous': 'Dangereux',
     'open': 'Ouvert',
     'restricted': 'Restreint',
     'temporary_closed': 'Fermé temporairement',
@@ -189,6 +193,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   it: {
     'closed': 'Chiuso',
     'bilateral': 'Bilaterale',
+    'dangerous': 'Pericoloso',
     'open': 'Aperto',
     'restricted': 'Limitato',
     'temporary_closed': 'Chiuso temporaneamente',
@@ -197,6 +202,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   ru: {
     'closed': 'Закрыто',
     'bilateral': 'Двусторонний',
+    'dangerous': 'Опасно',
     'open': 'Открыто',
     'restricted': 'Ограничено',
     'temporary_closed': 'Временно закрыто',
@@ -205,6 +211,7 @@ const BORDER_STATUS_TRANSLATIONS: Record<SupportedLanguage, Record<string, strin
   nl: {
     'closed': 'Gesloten',
     'bilateral': 'Bilateraal',
+    'dangerous': 'Gevaarlijk',
     'open': 'Open',
     'restricted': 'Beperkt',
     'temporary_closed': 'Tijdelijk gesloten',

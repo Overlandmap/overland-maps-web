@@ -411,7 +411,7 @@ export default function DetailSidebar({
     const loadBorderPostsForBorder = async () => {
       if (selectedFeature?.type === 'border' && selectedFeature.data) {
         const borderData = selectedFeature.data
-        const borderPostsField = (borderData as any).border_posts
+        const borderPostsField = (borderData as any)?.properties?.border_posts || (borderData as any)?.border_posts
         
         // border_posts is a map of ID → name from Firestore
         if (borderPostsField && typeof borderPostsField === 'object') {
@@ -539,7 +539,7 @@ export default function DetailSidebar({
   useEffect(() => {
     const loadTranslatedTitle = async () => {
       if (selectedFeature?.type === 'border') {
-        const properties = selectedFeature.feature?.properties || selectedFeature.data || {}
+        const properties = selectedFeature.feature?.properties || selectedFeature.data?.properties || selectedFeature.data || {}
         const borderName = properties.name || ''
         
         if (borderName) {
@@ -1189,8 +1189,9 @@ export default function DetailSidebar({
                       {borderDetails.map((border) => {
                         const neighborCountry = border.neighborCountry
                         const translatedName = border.neighborCountryName || neighborCountry
-                        const borderStatus = getTranslatedBorderStatus((border.data as any)?.is_open || 0, language as any)
-                        const statusColorClass = getBorderStatusColorClasses((border.data as any)?.is_open || 0)
+                        const isOpen = (border.data as any)?.properties?.is_open ?? (border.data as any)?.is_open ?? 0
+                        const borderStatus = getTranslatedBorderStatus(isOpen, language as any)
+                        const statusColorClass = getBorderStatusColorClasses(isOpen)
                         
                         return (
                           <div 
@@ -1238,7 +1239,7 @@ export default function DetailSidebar({
    * Render border information (read-only)
    */
   const renderBorderDetails = (borderData: any, feature: any) => {
-    const properties = feature?.properties || borderData || {}
+    const properties = feature?.properties || borderData?.properties || borderData || {}
     
     return (
       <div className="space-y-6">
@@ -1249,8 +1250,8 @@ export default function DetailSidebar({
           language={language}
           onClose={onClose}
           status={
-            <span className={`compass-pill ${getBorderStatusColorClasses(properties.is_open || 0)}`}>
-              ● {getTranslatedBorderStatus(properties.is_open || 0, language as any)}
+            <span className={`compass-pill ${getBorderStatusColorClasses(properties.is_open ?? 0)}`}>
+              ● {getTranslatedBorderStatus(properties.is_open ?? 0, language as any)}
             </span>
           }
         />

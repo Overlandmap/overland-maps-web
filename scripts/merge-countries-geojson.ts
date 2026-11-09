@@ -1,14 +1,14 @@
 #!/usr/bin/env ts-node
 
 /**
- * Script to merge countries-50m.geojson with Firestore data
+ * Script to merge countries-10m.geojson with Firestore data
  * Adds overlanding, iso_a2, driving, and carnet properties from Firestore
  * Exports as countries-merged.geojson
  * 
  * Usage: npm run merge-countries-geojson
  * 
  * The script:
- * 1. Loads the countries-50m.geojson file
+ * 1. Loads the countries-10m.geojson file
  * 2. Fetches all countries from Firestore
  * 3. Matches GeoJSON features with Firestore documents by ISO codes and names
  * 4. Adds overlanding, iso_a2, driving, and carnet properties to matched features
@@ -83,10 +83,12 @@ function initializeFirebase() {
  * Load countries GeoJSON file
  */
 function loadCountriesGeoJSON(): CountryGeoJSON {
-  const geoJsonPath = path.join(process.cwd(), 'public', 'data', 'countries-50m.geojson')
+  const publicGeoJsonPath = path.join(process.cwd(), 'public', 'data', 'countries-10m.geojson')
+  const rootGeoJsonPath = path.join(process.cwd(), 'countries-10m.geojson')
+  const geoJsonPath = fs.existsSync(publicGeoJsonPath) ? publicGeoJsonPath : rootGeoJsonPath
   
   if (!fs.existsSync(geoJsonPath)) {
-    console.error(`❌ GeoJSON file not found: ${geoJsonPath}`)
+    console.error(`❌ GeoJSON file not found: ${publicGeoJsonPath}`)
     process.exit(1)
   }
 
@@ -94,11 +96,32 @@ function loadCountriesGeoJSON(): CountryGeoJSON {
     const geoJsonContent = fs.readFileSync(geoJsonPath, 'utf-8')
     const geoJson = JSON.parse(geoJsonContent) as CountryGeoJSON
     
-    console.log(`✅ Loaded GeoJSON with ${geoJson.features.length} features`)
+    console.log(`✅ Loaded GeoJSON (${path.relative(process.cwd(), geoJsonPath)}) with ${geoJson.features.length} features`)
     return geoJson
   } catch (error) {
     console.error('❌ Failed to load GeoJSON file:', error)
     process.exit(1)
+  }
+}
+
+/**
+ * Load countries from public/data/countries.json if available
+ */
+function loadCountriesJson(): Array<{ id: string; name: string; iso_a3?: string; adm0_a3?: string }> {
+  const countriesJsonPath = path.join(process.cwd(), 'public', 'data', 'countries.json')
+  if (!fs.existsSync(countriesJsonPath)) return []
+  try {
+    const parsed = JSON.parse(fs.readFileSync(countriesJsonPath, 'utf-8'))
+    const list = Array.isArray(parsed?.countries) ? parsed.countries : []
+    return list.map((c: any) => ({
+      id: c.id || '',
+      name: c.name || c.parameters?.name || '',
+      iso_a3: c.iso_a3 || c.parameters?.iso_a3,
+      adm0_a3: c.adm0_a3 || c.parameters?.adm0_a3
+    }))
+  } catch (error) {
+    console.warn('⚠️ Failed to read public/data/countries.json:', error)
+    return []
   }
 }
 
@@ -141,7 +164,7 @@ async function fetchFirestoreCountries(db: FirebaseFirestore.Firestore): Promise
 /**
  * Create lookup maps for efficient matching
  */
-function createLookupMaps(firestoreCountries: FirestoreCountryData[]) {
+function createLookupMaps(firestoreCountries: FirestoreCountryData[], logStats = true) {
   const byISO3 = new Map<string, FirestoreCountryData>()
   const byADM0A3 = new Map<string, FirestoreCountryData>()
   const byName = new Map<string, FirestoreCountryData>()
@@ -165,16 +188,18 @@ function createLookupMaps(firestoreCountries: FirestoreCountryData[]) {
     byName.set(normalizedName, country)
   })
 
-  // Show data availability stats
-  const countriesWithData = firestoreCountries.filter(country => 
-    country.overlanding !== undefined || country.iso_a2 !== undefined || country.driving !== undefined || country.carnet !== undefined
-  )
-  console.log(`📊 Found ${countriesWithData.length} countries with overlanding/iso_a2/driving/carnet data`)
+  if (logStats) {
+    // Show data availability stats
+    const countriesWithData = firestoreCountries.filter(country =>
+      country.overlanding !== undefined || country.iso_a2 !== undefined || country.driving !== undefined || country.carnet !== undefined
+    )
+    console.log(`📊 Found ${countriesWithData.length} countries with overlanding/iso_a2/driving/carnet data`)
 
-  console.log(`📊 Created lookup maps:`)
-  console.log(`   - ISO3: ${byISO3.size} entries`)
-  console.log(`   - ADM0_A3: ${byADM0A3.size} entries`)
-  console.log(`   - Names: ${byName.size} entries`)
+    console.log(`📊 Created lookup maps:`)
+    console.log(`   - ISO3: ${byISO3.size} entries`)
+    console.log(`   - ADM0_A3: ${byADM0A3.size} entries`)
+    console.log(`   - Names: ${byName.size} entries`)
+  }
 
   return { byISO3, byADM0A3, byName }
 }
@@ -236,14 +261,16 @@ function mergeData(geoJson: CountryGeoJSON, firestoreCountries: FirestoreCountry
   const lookupMaps = createLookupMaps(firestoreCountries)
   let matchedCount = 0
   let unmatchedFeatures: string[] = []
+  const matchedCountryIds = new Set<string>()
 
   const mergedFeatures = geoJson.features.map(feature => {
     const matchingCountry = findMatchingCountry(feature, lookupMaps)
     
     if (matchingCountry) {
       matchedCount++
-      
-
+      matchedCountryIds.add(matchingCountry.id.toUpperCase())
+      if (matchingCountry.adm0_a3) matchedCountryIds.add(matchingCountry.adm0_a3.toUpperCase())
+      if (matchingCountry.iso_a3) matchedCountryIds.add(matchingCountry.iso_a3.toUpperCase())
       
       // Add the properties from Firestore
       const mergedFeature: CountryGeoJSONFeature = {
@@ -271,14 +298,36 @@ function mergeData(geoJson: CountryGeoJSON, firestoreCountries: FirestoreCountry
 
   console.log(`✅ Merge complete:`)
   console.log(`   - Matched: ${matchedCount}/${geoJson.features.length} features`)
-  console.log(`   - Unmatched: ${unmatchedFeatures.length} features`)
+  console.log(`   - Unmatched GeoJSON features: ${unmatchedFeatures.length} features`)
   
   if (unmatchedFeatures.length > 0) {
-    console.log(`⚠️ Unmatched features:`)
+    console.log(`⚠️ Unmatched GeoJSON features:`)
     unmatchedFeatures.slice(0, 10).forEach(name => console.log(`   - ${name}`))
     if (unmatchedFeatures.length > 10) {
       console.log(`   ... and ${unmatchedFeatures.length - 10} more`)
     }
+  }
+
+  // Check countries in countries.json (or fallback to firestoreCountries) with no correspondent in the GeoJSON file
+  const localCountries = loadCountriesJson()
+  const referenceCountries = localCountries.length > 0 ? localCountries : firestoreCountries
+  const jsonLookupMaps = createLookupMaps(referenceCountries as FirestoreCountryData[], false)
+  const matchedJsonCountryIds = new Set<string>()
+  for (const feature of geoJson.features) {
+    const matched = findMatchingCountry(feature, jsonLookupMaps)
+    if (matched) matchedJsonCountryIds.add(matched.id)
+  }
+  const missingInGeoJson = referenceCountries.filter(c => !matchedJsonCountryIds.has(c.id))
+
+  console.log(`\n📋 Countries in countries.json without a correspondent in countries-10m.geojson (${missingInGeoJson.length}):`)
+  if (missingInGeoJson.length === 0) {
+    console.log('   - None (all countries in countries.json matched a GeoJSON feature)')
+  } else {
+    missingInGeoJson
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .forEach(country => {
+        console.log(`   - ${country.id}: ${country.name}`)
+      })
   }
 
   return {

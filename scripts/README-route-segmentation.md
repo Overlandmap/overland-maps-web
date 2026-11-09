@@ -96,9 +96,13 @@ boundary can change an ID. Adding or removing parallel segments can also add or
 remove a suffix.
 
 Country overlanding statuses come from `public/data/countries.json`, or the
-file specified by `--country-statuses`. For multiple countries the lowest
+file specified by `--country-statuses` (or directly from `overlanding` properties
+on the country features). For multiple countries the lowest
 known value (most restrictive) is used; segments with no known country status
-omit the field. Old geometry-based IDs are retained as `legacy_id` for saved
+omit the field. Restricted zones are read from `public/data/zones.geojson` (or
+`--zones`): when a land or shipping segment lies at least **80%** inside a zone
+polygon, the segment includes `"zone"` with that zone's `id` (`documentId`).
+Old geometry-based IDs are retained as `legacy_id` for saved
 route migration when geometry and node connectivity are still known. Regenerate
 both the network and its PMTiles archive to use the new IDs.
 
@@ -193,6 +197,19 @@ This writes a separate set of `route-segmented.*` files. The earlier
   parallel geometry is **not deduplicated**. One closest point is selected for
   each connected group of nearby source edges. A border post does not create a
   node or a split by itself.
+- Before indexing, route endpoints within **50 m**
+  (`ENDPOINT_CLUSTER_RADIUS_M`, capped at the tolerance) of each other are
+  snapped to a single representative coordinate (one of the endpoints), so
+  tracks that begin or end at the same place share one node. After segmentation,
+  any segment that runs from a node back to itself over less than
+  `MIN_INTERSECTION_SEGMENT_M` is dissolved: the two near-coincident boundary
+  coordinates are collapsed to one in the source geometry (keeping the most
+  anchored of the two -- a border crossing, then a route endpoint, then a
+  junction) and the pass is repeated. Out-and-back spurs shorter than the limit
+  are removed by collapsing their interior vertices. Route geometry is otherwise
+  preserved: collapsing only moves terminal/near-coincident vertices by at most
+  the radius. The report records `endpoint_clusters`,
+  `dissolved_tiny_self_loops` and `tiny_self_loops_remaining`.
 - After country assignment, a node joining segments with disjoint country
   lists can additionally match the closest compatible border post within
   **3 km**. Posts with known incompatible country pairs are excluded; posts
@@ -236,7 +253,8 @@ This writes a separate set of `route-segmented.*` files. The earlier
 | `tracks-segmented.nodes.csv` | Node location, optional border-post ID, and one row for each attached segment and its `start` or `end`. Loops have both rows. |
 | `tracks-segmented.segments.csv` | Segment ID, country list and assignment status, land/ferry/shipping mode, endpoint node IDs, length and point count. |
 | `tracks-segmented.json` | The complete graph and route definitions, source-core ranges and endpoint connections, suitable for inspection and a later Firebase importer. |
-| `tracks-segmented.report.json` | Counts, ambiguities, suppressed short crossing pairs, validation results and SHA-256 hashes of all input files. |
+| `tracks-segmented.report.json` | Counts, ambiguities, suppressed short crossing pairs, validation results and SHA-256 hashes of all input files. Includes `short_segments` (<1 km) and `tiny_segments` (<10 m), each with coordinates and the causing routes, border or endpoint. |
+| `tracks-segmented-short.gpx` | Only the short (<1 km) and tiny (<10 m) segments, one track per segment with its length and cause in the track name, description and `om:segment` extension, plus the endpoint nodes as waypoints. For reviewing and fixing the responsible input geometry. |
 
 The generator verifies every original route against the exact ordered noded
 source edges, including traversal direction and repetition. It verifies that

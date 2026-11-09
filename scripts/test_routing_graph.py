@@ -23,6 +23,8 @@ class RoutingGraphTests(unittest.TestCase):
         self.assertEqual(json.loads(gzip.decompress(base64.b64decode(''.join(edge['geometry_chunks'])))), source['segments'][0]['coordinates'])
         self.assertEqual(edge['data']['directionality'], 'unknown')
         self.assertEqual(edge['data']['overlanding'], 0)
+        self.assertEqual(edge['data']['country'], 'AAA')
+        self.assertNotIn('countries', edge['data'])
         self.assertEqual(graph['nodes'][0]['data']['geohash'], 's02equ0')
         self.assertEqual(edge['data']['observed_directions'], ['reverse'])
         self.assertGreater(edge['data']['end_connector_m'], 1)

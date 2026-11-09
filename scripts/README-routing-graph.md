@@ -20,15 +20,10 @@ it: port names and ferry endpoint countries will then not be enriched.
 The uploader uses `FIREBASE_SERVICE_ACCOUNT_KEY` (a JSON service account, as in
 the other project scripts) or Application Default Credentials. `--project` is
 required for writes; it must match the service account project when specified.
-Set `FIRESTORE_EMULATOR_HOST` to target an emulator. By default the script
-checks for existing segment/node IDs and refuses to overwrite them. Use
-`--execute --project PROJECT_ID --overwrite` only when replacement is intended.
-It never deletes records that aren't in the new graph. A failed upload can be
-partial; after investigating, `--overwrite` can resume it. Extra geometry
-chunk documents from older versions are ignored because readers must read
-exactly `geometry_chunk_count` chunks. If a previous graph has different
-segment/node IDs, old documents remain; query on `graph_id` or explicitly
-manage their removal separately. Writes are not atomic across the entire graph.
+Set `FIRESTORE_EMULATOR_HOST` to target an emulator. Running with
+`--execute --project PROJECT_ID` replaces existing `segment`, `node`, and
+`geometry` documents in Firestore, deleting any obsolete documents that are no
+longer present in the new graph.
 
 ## Model
 
@@ -36,9 +31,11 @@ manage their removal separately. Writes are not atomic across the entire graph.
   Firestore document IDs in `node`. `start_vertex` and `end_vertex` describe
   the first and last original geometry vertices. `length_m` is the original
   geometry length; `routing_length_m` also includes the straight connectors to
-  the linked nodes. `countries` contains land associations or, for a ferry,
-  the two endpoint codes in segment geometry order. `tracks` records every
-  original track, its zero-based segment index and traversal direction.
+  the linked nodes. If a `land` segment is matched to a single country, its code
+  is stored in `country` (with no `countries` field); multi-country or `ferry`
+  segments store `countries`. `overlanding` and `zone` are included when present
+  on the segment. `tracks` records every original track, its zero-based segment
+  index and traversal direction.
 - `node/{node_id}` has a `location`, optional border-post details or port name,
   and `connections`. Each connection specifies `segment_id`, which `end` of
   that segment meets this node, `other_node_id`, and the outward `direction`:

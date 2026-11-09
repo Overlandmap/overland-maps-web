@@ -83,9 +83,9 @@ def create_graph(network, source_hash, post_features, tile_report=None):
                 raise ValueError(f'Ferry endpoint country missing in PMTiles report for {sid}')
             countries = [evidence[key]['country'] for key in keys]
         data = {
-            'graph_id': graph_id, 'id': sid, 'mode': s.get('mode', 'land'),
+            'graph_id': graph_id, 'id': sid, 'mode': mode,
             'name': ferry_name(refs[sid][0]['track_name']) if mode == 'ferry' else refs[sid][0]['track_name'],
-            'track_index': refs[sid][0]['index'], 'countries': countries,
+            'track_index': refs[sid][0]['index'],
             'start_node_id': start, 'end_node_id': end,
             'start_vertex': point(coords[0]), 'end_vertex': point(coords[-1]),
             'start_connector_m': gaps['start'], 'end_connector_m': gaps['end'],
@@ -95,8 +95,14 @@ def create_graph(network, source_hash, post_features, tile_report=None):
             'geometry_encoding': 'gzip-base64-json-lon-lat', 'geometry_chunk_count': len(chunks),
             'geometry_coordinate_count': len(coords), 'geometry_sha256': hashlib.sha256(raw_geometry).hexdigest(),
         }
+        if mode == 'land' and len(countries) == 1:
+            data['country'] = countries[0]
+        else:
+            data['countries'] = countries
         if s.get('overlanding') is not None:
             data['overlanding'] = s['overlanding']
+        if s.get('zone') is not None:
+            data['zone'] = s['zone']
         edges.append({'id': sid, 'data': data, 'geometry_chunks': chunks})
         for side, node_id, other, direction in (('start', start, end, 'forward'), ('end', end, start, 'reverse')):
             adjacency[node_id].append({'segment_id': sid, 'end': side, 'direction': direction,

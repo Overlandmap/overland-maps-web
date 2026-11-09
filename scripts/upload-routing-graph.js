@@ -5,8 +5,12 @@
 const fs = require('fs');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const dotenv = require('dotenv');
 const { initializeApp, cert, applicationDefault } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
+
+dotenv.config({ path: '.env.local' });
+dotenv.config();
 
 function parseArgs(argv) {
   const args = { input: 'routing-graph.json', execute: false, overwrite: false };
@@ -23,6 +27,19 @@ function parseArgs(argv) {
   if (args.execute && !args.project) throw new Error('--execute requires an explicit --project');
   if (args.overwrite && !args.execute) throw new Error('--overwrite requires --execute');
   return args;
+}
+
+function formatSegmentData(data) {
+  const formatted = { ...data };
+  if (formatted.mode === 'land') {
+    if (Array.isArray(formatted.countries) && formatted.countries.length === 1) {
+      formatted.country = formatted.countries[0];
+      delete formatted.countries;
+    } else if (typeof formatted.country === 'string' && formatted.country) {
+      delete formatted.countries;
+    }
+  }
+  return formatted;
 }
 
 function validateGraph(graph) {
@@ -45,6 +62,7 @@ function validateGraph(graph) {
     }
   }
   for (const segment of graph.segments) {
+    segment.data = formatSegmentData(segment.data);
     const d = segment.data;
     if (!idOkay(segment.id) || d.id !== segment.id || d.graph_id !== graph.graph_id ||
         !nodeMap.has(d.start_node_id) || !nodeMap.has(d.end_node_id) ||
@@ -75,24 +93,53 @@ function validateGraph(graph) {
 
 async function upload(graph, args) {
   let credential;
+  let projectId = args.project;
   if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
     let account;
     try { account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY); }
     catch (_) { throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY must contain valid JSON'); }
-    if (account.project_id && account.project_id !== args.project) throw new Error('Service account project does not match --project');
+    if (projectId && account.project_id && account.project_id !== projectId)
+      throw new Error('Service account project does not match --project');
+    projectId = projectId || account.project_id;
     credential = cert(account);
   } else credential = applicationDefault();
-  const app = initializeApp({ credential, projectId: args.project });
+  if (!projectId) throw new Error('--execute requires --project or a project_id in FIREBASE_SERVICE_ACCOUNT_KEY');
+  const app = initializeApp({ credential, projectId });
   const db = getFirestore(app);
   const segments = graph.segments.map(s => db.collection('segment').doc(s.id));
   const nodes = graph.nodes.map(n => db.collection('node').doc(n.id));
-  if (!args.overwrite) {
-    // Prevent avoidable partial uploads if any destination document already exists.
-    for (let i = 0; i < segments.length + nodes.length; i += 100) {
-      const docs = [...segments, ...nodes].slice(i, i + 100);
-      const existing = await db.getAll(...docs);
-      const collision = existing.find(doc => doc.exists);
-      if (collision) throw new Error(`Document already exists: ${collision.ref.path}; use --overwrite only if replacement is intended`);
+  const newSegmentIds = new Set(graph.segments.map(s => s.id));
+  const newNodeIds = new Set(graph.nodes.map(n => n.id));
+  const existingSegmentRefs = await db.collection('segment').listDocuments();
+  const existingNodeRefs = await db.collection('node').listDocuments();
+  const staleSegmentRefs = existingSegmentRefs.filter(ref => !newSegmentIds.has(ref.id));
+  const staleNodeRefs = existingNodeRefs.filter(ref => !newNodeIds.has(ref.id));
+  const deleteRefs = [...staleSegmentRefs, ...staleNodeRefs];
+  for (const segRef of staleSegmentRefs) {
+    const geomRefs = await segRef.collection('geometry').listDocuments();
+    deleteRefs.push(...geomRefs);
+  }
+  for (let i = 0; i < graph.segments.length; i++) {
+    const segment = graph.segments[i];
+    const geomRefs = await segments[i].collection('geometry').listDocuments();
+    for (const geomRef of geomRefs) {
+      const idx = Number(geomRef.id);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= segment.geometry_chunks.length) {
+        deleteRefs.push(geomRef);
+      }
+    }
+  }
+  if (deleteRefs.length) {
+    let deleted = 0;
+    for (let i = 0; i < deleteRefs.length; i += 100) {
+      const writer = db.bulkWriter();
+      const pending = deleteRefs.slice(i, i + 100).map(ref =>
+        writer.delete(ref).then(() => null, e => `${ref.path}: ${e.message}`));
+      await writer.close();
+      const failures = (await Promise.all(pending)).filter(Boolean);
+      if (failures.length) throw new Error(`Cleanup incomplete: ${failures.length} delete(s) failed; first: ${failures[0]}`);
+      deleted += pending.length;
+      console.log(`Deleted ${deleted}/${deleteRefs.length} obsolete documents`);
     }
   }
   const jobs = [];
@@ -103,14 +150,14 @@ async function upload(graph, args) {
       jobs.push({ ref, data: { graph_id: graph.graph_id, index: c, content: segment.geometry_chunks[c] } });
     }
   }
-  for (let i = 0; i < graph.segments.length; i++) jobs.push({ ref: segments[i], data: graph.segments[i].data });
+  for (let i = 0; i < graph.segments.length; i++) jobs.push({ ref: segments[i], data: formatSegmentData(graph.segments[i].data) });
   for (let i = 0; i < graph.nodes.length; i++) jobs.push({ ref: nodes[i], data: graph.nodes[i].data });
   // Bounded writes prevent buffering the whole network and permit safe retries.
   let completed = 0;
   for (let i = 0; i < jobs.length; i += 100) {
     const writer = db.bulkWriter();
     const pending = jobs.slice(i, i + 100).map(({ ref, data }) =>
-      (args.overwrite ? writer.set(ref, data) : writer.create(ref, data)).then(() => null, e => `${ref.path}: ${e.message}`));
+      writer.set(ref, data).then(() => null, e => `${ref.path}: ${e.message}`));
     await writer.close();
     const failures = (await Promise.all(pending)).filter(Boolean);
     if (failures.length) throw new Error(`Upload incomplete: ${failures.length} write(s) failed; first: ${failures[0]}`);
@@ -134,4 +181,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(`Error: ${error.message}`); process.exitCode = 1; });
-module.exports = { parseArgs, validateGraph };
+module.exports = { parseArgs, validateGraph, formatSegmentData };

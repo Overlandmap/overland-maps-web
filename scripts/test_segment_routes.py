@@ -1,4 +1,5 @@
 """Topology regressions: run with python -m unittest discover -s scripts -p test_segment_routes.py."""
+from collections import defaultdict
 import contextlib
 import csv
 import hashlib
@@ -12,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
-from segment_routes import GPX, OM, NetworkBuilder, check_shapely, load_gpx, significant_countries, write_outputs, metres
+from segment_routes import GPX, OM, NetworkBuilder, check_shapely, load_gpx, matched_zone, significant_countries, write_outputs, metres
 
 
 def route(name, *paths):
@@ -30,9 +31,10 @@ def border(code="AB", x=0, first="A", second="B"):
             "geometry": {"type": "LineString", "coordinates": [[x, -1], [x, 1]]}}
 
 
-def build(routes, countries=None, posts=None, borders=None, tolerance=0):
+def build(routes, countries=None, posts=None, borders=None, tolerance=0, zones=None, country_statuses=None):
     with contextlib.redirect_stdout(io.StringIO()):
-        return NetworkBuilder(routes, countries or [], borders or [], posts or [], tolerance).build()
+        return NetworkBuilder(routes, countries or [], borders or [], posts or [], tolerance,
+                              zone_features=zones, country_statuses=country_statuses).build()
 
 
 class SegmentRoutesTests(unittest.TestCase):
@@ -102,6 +104,7 @@ class SegmentRoutesTests(unittest.TestCase):
             command = [sys.executable, str(Path(__file__).with_name("segment_routes.py")),
                        "--input", str(a), str(b), "--input", str(c), "--output", str(output),
                        "--countries", str(empty), "--borders", str(empty), "--border-posts", str(empty),
+                       "--zones", str(empty),
                        "--tolerance", "0"]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -290,6 +293,115 @@ class SegmentRoutesTests(unittest.TestCase):
                          route("b", [(-0.01, 0.0005), (0.01, 0.0005)])], tolerance=100)
         refs = [{ref["segment_id"] for ref in r["parts"][0]["segments"]} for r in network["routes"]]
         self.assertFalse(refs[0] & refs[1])
+
+    def test_intersection_near_a_route_endpoint_snaps_onto_it(self):
+        # Route "b" ends ~0.2 m past where its final edge crosses route "a"
+        # (the test1.gpx case). The crossing must move onto b's endpoint so the
+        # tracks meet at one node instead of leaving a ~0.2 m, 2-point stub.
+        routes = [route("a", [(-0.001, 0), (0.001, 0)]),
+                  route("b", [(0, 0.0005), (0, -0.0000018)])]
+        network = build([dict(r) for r in routes], tolerance=100)
+        lengths = sorted(s["length_m"] for s in network["segments"])
+        self.assertTrue(all(length >= 10 for length in lengths),
+                        f"crossing near an endpoint must not leave a tiny segment: {lengths[:3]}")
+        self.assertFalse(any(s["coordinates"][0] == s["coordinates"][-1] for s in network["segments"]),
+                         "snapping must not produce a degenerate self-loop segment")
+        # Route "a" and route "b" meet at exactly one shared node.
+        nodes_of = defaultdict(set)
+        for node in network["nodes"]:
+            for connection in node["connections"]:
+                nodes_of[connection["segment_id"]].add(node["id"])
+        owners = {r["id"]: {ref["segment_id"] for part in r["parts"] for ref in part["segments"]}
+                  for r in network["routes"]}
+        shared = set().union(*(nodes_of[s] for s in owners["a"])) & set().union(*(nodes_of[s] for s in owners["b"]))
+        self.assertEqual(len(shared), 1, "routes a and b must meet at exactly one node")
+
+    def test_nearby_endpoints_unify_into_one_node_without_tiny_loops(self):
+        # Two routes end ~1-2 m from each other near a point on a through route,
+        # the "several endpoints meeting nearby" case. They must collapse to one
+        # shared node with no tiny self-loop segment, and the through route's
+        # endpoints must be preserved exactly.
+        routes = [route("a", [(-0.01, 0), (0.01, 0)]),
+                  route("b", [(0, 0.01), (0.0, 0.00001)]),
+                  route("c", [(0.00002, 0.01), (0.00002, 0.0)])]
+        network = build([dict(r) for r in routes], tolerance=100)
+        loops = [s for s in network["segments"]
+                 if s["start_node"] == s["end_node"] and s["length_m"] < MIN_INTERSECTION_SEGMENT_M]
+        self.assertEqual(loops, [], "nearby endpoints must not leave a tiny self-loop")
+        self.assertEqual(network["report"]["tiny_self_loops_remaining"], 0)
+        # Routes a, b and c all meet at a single shared node.
+        nodes_of = defaultdict(set)
+        for node in network["nodes"]:
+            for connection in node["connections"]:
+                nodes_of[connection["segment_id"]].add(node["id"])
+        owners = {r["id"]: {ref["segment_id"] for part in r["parts"] for ref in part["segments"]}
+                  for r in network["routes"]}
+
+        def route_nodes(route_id):
+            return set().union(*(nodes_of[s] for s in owners[route_id]))
+
+        self.assertTrue(route_nodes("a") & route_nodes("b") & route_nodes("c"),
+                        "routes a, b and c must share a node")
+        # The through route keeps its exact terminal coordinates.
+        a_coords = []
+        by_id = {s["id"]: s for s in network["segments"]}
+        for ref in network["routes"][0]["parts"][0]["segments"]:
+            seg = by_id[ref["segment_id"]]
+            coords = seg["coordinates"] if ref["direction"] == "forward" else list(reversed(seg["coordinates"]))
+            a_coords.extend(coords)
+        self.assertEqual((a_coords[0], a_coords[-1]), ((-0.01, 0), (0.01, 0)))
+
+    def test_near_junction_crossing_is_moved_off_a_tiny_segment(self):
+        # Route "a" crosses "c" exactly at (0, 0), making (0, 0) a boundary on
+        # "a". Route "b" starts ~5.5 m past that boundary, so its near-junction
+        # projection onto "a" would otherwise carve off a sub-10 m segment.
+        routes = [route("a", [(-0.01, 0), (0.01, 0)]),
+                  route("c", [(0, -0.01), (0, 0.01)]),
+                  route("b", [(0.00005, 0.00003), (0.00005, 0.01)])]
+        network = build([dict(r) for r in routes], tolerance=100)
+        lengths = [s["length_m"] for s in network["segments"]]
+        self.assertTrue(all(length >= 10 for length in lengths),
+                        f"snapped crossings must not leave sub-10 m segments: {sorted(lengths)[:3]}")
+        # The projected junction snapped onto the existing (0, 0) crossing, so
+        # route "b" still connects to the same node that "a" and "c" meet at.
+        nodes_of = defaultdict(set)
+        for node in network["nodes"]:
+            for connection in node["connections"]:
+                nodes_of[connection["segment_id"]].add(node["id"])
+        owners = {r["id"]: {ref["segment_id"] for part in r["parts"] for ref in part["segments"]}
+                  for r in network["routes"]}
+
+        def route_nodes(route_id):
+            return set().union(*(nodes_of[s] for s in owners[route_id]))
+
+        self.assertTrue(route_nodes("a") & route_nodes("b"),
+                        "route b must share a node with route a after snapping")
+
+    def test_short_segments_are_written_to_a_companion_gpx(self):
+        # Route "a" is crossed by "c" and "d" ~130 m apart, so "a" has one short
+        # (<1 km) segment between the crossings plus several more short pieces.
+        routes = [route("a", [(-0.01, 0), (0.01, 0)]),
+                  route("c", [(0, -0.005), (0, 0.005)]),
+                  route("d", [(0.0015, -0.005), (0.0015, 0.005)])]
+        network = build([dict(r) for r in routes], tolerance=100)
+        short_ids = {e["segment_id"] for e in network["report"]["short_segments"]}
+        self.assertTrue(short_ids, "scenario should produce short segments")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "net.gpx"
+            with contextlib.redirect_stdout(io.StringIO()):
+                write_outputs(network, output)
+            short_path = output.with_name(output.stem + "-short" + output.suffix)
+            self.assertTrue(short_path.exists(), "companion -short.gpx must be written")
+            root = ET.parse(short_path).getroot()
+            seg_ids = {e.attrib["id"] for e in
+                       root.findall(f"{{{GPX}}}trk/{{{GPX}}}extensions/{{{OM}}}segment")}
+            self.assertEqual(seg_ids, short_ids,
+                             "short file must contain exactly the reported short segments")
+            # Every short track carries its cause and the main file still has all segments.
+            self.assertTrue(all(t.find(f"{{{GPX}}}extensions/{{{OM}}}segment/{{{OM}}}cause") is not None
+                                for t in root.findall(f"{{{GPX}}}trk")))
+            self.assertEqual(len(ET.parse(output).getroot().findall(f"{{{GPX}}}trk")),
+                             len(network["segments"]))
 
     def test_border_post_id_and_gpx_roundtrip(self):
         post = {"type": "Feature", "properties": {"id": "existing-firestore-id", "name": "Test"},
@@ -805,6 +917,26 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(len(builder.nodes), 1)
         self.assertEqual(builder.nodes[0]["coordinate"], b)
         self.assertEqual(builder.report["ambiguous_near_junctions"], [])
+
+    def test_segment_overlanding_status_and_zone_threshold(self):
+        country_a = country("AAA", -1, 1)
+        country_a["properties"]["overlanding"] = 2
+        zone_feature = {"type": "Feature", "properties": {"id": "zone-doc-1"},
+                        "geometry": {"type": "Polygon", "coordinates": [[[0, -1], [0.016, -1], [0.016, 1], [0, 1], [0, -1]]]}}
+        # 80% inside zone -> matched
+        network_in = build([route("in-zone", [(0, 0), (0.016, 0), (0.02, 0)])],
+                           countries=[country_a], zones=[zone_feature])
+        seg_in = network_in["segments"][0]
+        self.assertEqual(seg_in["overlanding"], 2)
+        self.assertEqual(seg_in["zone"], "zone-doc-1")
+        # <80% inside zone -> not matched
+        network_out = build([route("out-zone", [(0, 0), (0.016, 0), (0.021, 0)])],
+                            countries=[country_a], zones=[zone_feature])
+        seg_out = network_out["segments"][0]
+        self.assertEqual(seg_out["overlanding"], 2)
+        self.assertNotIn("zone", seg_out)
+        self.assertEqual(matched_zone({"z1": 80.0}, 100.0), "z1")
+        self.assertIsNone(matched_zone({"z1": 79.999}, 100.0))
 
 
 if __name__ == "__main__":

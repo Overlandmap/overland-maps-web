@@ -17,7 +17,7 @@ from pathlib import Path
 import time
 import xml.etree.ElementTree as ET
 from network_geohash import geohash
-from network_country_status import load_country_statuses, overlanding_status
+from network_country_status import extract_country_statuses, load_country_statuses, overlanding_status
 
 # Shapely 1.x also lacks the vectorized operations and STRtree query behavior
 # used below, so substituting only make_valid would not make it compatible.
@@ -59,7 +59,19 @@ GPX = "http://www.topografix.com/GPX/1/1"
 OM = "https://overland-maps.org/xmlns/route-network/1"
 GEOD = Geod(ellps="WGS84")
 COUNTRY_MIN_FRACTION = 0.10
+ZONE_MIN_FRACTION = 0.80
 BORDER_OSCILLATION_LIMIT_M = 10000
+SHORT_SEGMENT_LIMIT_M = 1000
+# Intersection cuts closer than this (measured in metres along the edge) to an
+# edge endpoint or to an already-placed cut are moved onto that existing break
+# point, so crossings of near-duplicate tracks never carve off a sub-metre atom.
+MIN_INTERSECTION_SEGMENT_M = 50
+# Route endpoints within this distance of each other are unified into a single
+# shared graph node (keeping each track's own coordinate), so tracks that start
+# and end at the same real-world place meet at one node instead of leaving short
+# stubs. Must stay well under the node tolerance so the merged node's anchor is
+# within tolerance of every member endpoint.
+ENDPOINT_CLUSTER_RADIUS_M = 50
 COUNTRY_TRANSITION_POST_TOLERANCE_M = 3000
 BORDER_POST_CROSSING_RADIUS_M = 10000
 BORDER_POST_TRACK_DISTANCE_M = 1000
@@ -92,6 +104,19 @@ def significant_countries(evidence, segment_length_m):
     minimum = COUNTRY_MIN_FRACTION * segment_length_m
     return sorted(code for code, length in evidence.items()
                   if code is not None and length >= minimum and length > 0)
+
+
+def matched_zone(evidence, segment_length_m):
+    """Return the zone covering at least 80% of the entire segment length."""
+    if segment_length_m <= 0:
+        return None
+    minimum = ZONE_MIN_FRACTION * segment_length_m
+    qualifying = [(length, zone_id) for zone_id, length in evidence.items()
+                  if zone_id is not None and length + 1e-9 >= minimum and length > 0]
+    if not qualifying:
+        return None
+    # Prefer highest coverage, then deterministic zone ID tie-break.
+    return min(qualifying, key=lambda item: (-item[0], item[1]))[1]
 
 
 def log(message):
@@ -199,7 +224,8 @@ def nearest_fraction(p, a, b):
 
 
 class NetworkBuilder:
-    def __init__(self, routes, country_features, border_features, post_features, tolerance=1000):
+    def __init__(self, routes, country_features, border_features, post_features, tolerance=1000,
+                 zone_features=None, country_statuses=None):
         self.routes = routes
         self.tolerance = tolerance
         self.ferry_ids = {r["id"] for r in routes if r["name"].lstrip().casefold().startswith("ferry")}
@@ -220,6 +246,23 @@ class NetworkBuilder:
                     iso_candidates[iso.upper()].append((code != properties.get("ISO_A3"), code != properties.get("ISO_A3_EH"), code))
         self.countries.sort(key=lambda item: (item[1].area, item[0]))
         self.country_tree = STRtree([g for _, g in self.countries])
+        self.country_statuses = dict(extract_country_statuses(country_features))
+        if country_statuses:
+            for code, status in country_statuses.items():
+                if isinstance(code, str) and code.strip() and isinstance(status, int) and not isinstance(status, bool) and status in range(4):
+                    self.country_statuses[code.strip().upper()] = status
+        self.zones = []
+        for feature in (zone_features or ()):
+            properties = feature.get("properties") if isinstance(feature, dict) else None
+            zone_id = (properties.get("id") or properties.get("documentId")) if isinstance(properties, dict) else None
+            if zone_id is None and isinstance(feature, dict):
+                zone_id = feature.get("id") or feature.get("documentId")
+            if not isinstance(zone_id, str) or not zone_id.strip():
+                raise ValueError("Zone feature must have a non-empty id or documentId")
+            geom = shapely.make_valid(shape(feature["geometry"]))
+            self.zones.append((zone_id.strip(), geom))
+        self.zones.sort(key=lambda item: (item[1].area, item[0]))
+        self.zone_tree = STRtree([g for _, g in self.zones])
         iso_codes = {iso: min(candidates)[2] for iso, candidates in iso_candidates.items()}
         normalized = []
         for feature in border_features:
@@ -279,6 +322,31 @@ class NetworkBuilder:
                 pair = self.border_country_pairs.get(border_id)
                 if pair:
                     self.post_country_pairs[post_id].add(pair)
+        # Pristine source geometry so a rebuild pass can re-apply the current
+        # coordinate snaps from scratch rather than compounding them.
+        self.original_paths = {route["id"]: [list(path) for path in route["paths"]] for route in self.routes}
+        self.coordinate_snap = {}
+        self.reset_build_state()
+        self.report = {"tolerance_m": tolerance, "split_method": "border_crossings_adjusted_to_nearby_posts_and_inter_route_junctions",
+                       "border_post_crossing_radius_m": BORDER_POST_CROSSING_RADIUS_M,
+                       "border_post_track_distance_m": BORDER_POST_TRACK_DISTANCE_M,
+                       "country_sampling_max_step_m": 1000, "country_min_segment_fraction": COUNTRY_MIN_FRACTION,
+                       "zone_min_segment_fraction": ZONE_MIN_FRACTION,
+                       "warnings": []}
+        missing_pairs = sum("osm_way_id" in f.get("properties", {}) and
+                            str(f["properties"]["id"]) not in self.border_country_pairs
+                            for f in border_features)
+        self.report["border_ways_without_country_pair"] = missing_pairs
+        if missing_pairs:
+            self.report["warnings"].append(f"{missing_pairs} OSM border ways have no mapped country pair; country-specific post checks and oscillation suppression cannot be applied to those ways.")
+
+    def reset_build_state(self):
+        """Clear the per-pass geometry/topology state so build() can re-run.
+
+        Called before each segmentation pass. It does not touch the country,
+        border, post or zone inputs (those are built once in __init__), only the
+        structures derived from the (possibly coordinate-snapped) track paths.
+        """
         self.edges = []
         self.edge_lookup = {}
         self.owners = []
@@ -292,17 +360,26 @@ class NetworkBuilder:
         self.relocated_genuine_crossings = set()
         self.near_pairs = set()
         self.forced = set()
-        self.report = {"tolerance_m": tolerance, "split_method": "border_crossings_adjusted_to_nearby_posts_and_inter_route_junctions",
-                       "border_post_crossing_radius_m": BORDER_POST_CROSSING_RADIUS_M,
-                       "border_post_track_distance_m": BORDER_POST_TRACK_DISTANCE_M,
-                       "country_sampling_max_step_m": 1000, "country_min_segment_fraction": COUNTRY_MIN_FRACTION,
-                       "warnings": []}
-        missing_pairs = sum("osm_way_id" in f.get("properties", {}) and
-                            str(f["properties"]["id"]) not in self.border_country_pairs
-                            for f in border_features)
-        self.report["border_ways_without_country_pair"] = missing_pairs
-        if missing_pairs:
-            self.report["warnings"].append(f"{missing_pairs} OSM border ways have no mapped country pair; country-specific post checks and oscillation suppression cannot be applied to those ways.")
+
+    def apply_coordinate_snaps(self):
+        """Rewrite the source paths from pristine geometry using coordinate_snap.
+
+        Starting from the untouched original paths keeps repeated passes
+        idempotent: each pass applies the full accumulated snap map once, so a
+        chain A->B->C collapses correctly without order effects.
+        """
+        snap = self.coordinate_snap
+
+        def resolve(p):
+            seen = set()
+            while p in snap and p not in seen:
+                seen.add(p)
+                p = snap[p]
+            return p
+
+        for route in self.routes:
+            route["paths"] = [[resolve(p) for p in path]
+                              for path in self.original_paths[route["id"]]]
 
     def index_source(self):
         original_edges = 0
@@ -362,8 +439,54 @@ class NetworkBuilder:
             self.events[p].add(event)
         return p
 
+    def break_points_on(self, eid):
+        """Existing split points on an edge: its endpoints and every prior cut.
+
+        A crossing snapped onto one of these cannot create a new sub-segment,
+        because the two share an exact coordinate once snapped.
+        """
+        a, b = self.edges[eid]
+        yield a
+        yield b
+        yield from self.cuts.get(eid, {})
+
+    def snap_crossing(self, eid, q, limit_m):
+        """Move a crossing on an edge onto the nearest existing break point.
+
+        Returns the break point when q lies within limit_m of one (so no very
+        short segment is carved off), otherwise returns q unchanged. Only
+        movable crossings (route intersections and near-junction projections)
+        are snapped; border crossings and source vertices are never moved.
+        """
+        if limit_m <= 0:
+            return q
+        nearest = min(self.break_points_on(eid), key=lambda point: metres(q, point))
+        return nearest if metres(q, nearest) < limit_m else q
+
+    def snap_intersection(self, i, j, p, limit_m):
+        """Pick a shared coordinate for a crossing of edges i and j.
+
+        When the crossing lands within limit_m of an existing break point on
+        either edge, return that break point so the crossing is moved onto it;
+        both edges are then cut at the identical coordinate, keeping the routes
+        joined at one node instead of leaving a sub-10 m stub. A route endpoint
+        wins ties because that is where the terminating track should meet the
+        crossing. Otherwise the crossing stays where shapely placed it.
+        """
+        if limit_m <= 0:
+            return p
+        candidates = []
+        for eid in (i, j):
+            for point in self.break_points_on(eid):
+                distance = metres(p, point)
+                if distance < limit_m:
+                    # Prefer forced endpoints, then the closest point.
+                    candidates.append((point not in self.forced, distance, point))
+        return min(candidates)[2] if candidates else p
+
     def node_intersections(self):
         count = 0
+        snapped = 0
         for start in range(0, len(self.land_lines), 20000):
             local, other = self.land_tree.query(self.land_lines[start:start + 20000], predicate="intersects")
             first = local + start
@@ -382,11 +505,24 @@ class NetworkBuilder:
                     # Shared sampled vertices are already noded by edge keys.
                     inserted = p not in self.edges[i] or p not in self.edges[j]
                     event = "intersection" if inserted else None
+                    # Move the crossing onto a nearby existing break point when
+                    # it would otherwise carve off a sub-10 m segment -- most
+                    # often a route endpoint that terminates a few decimetres
+                    # from where it crosses another track. The chosen point is
+                    # written to BOTH edges, so the two routes still meet
+                    # exactly there (the other edge gains a vertex at it).
+                    target = self.snap_intersection(int(i), int(j), p, MIN_INTERSECTION_SEGMENT_M)
+                    if target != p:
+                        p = target
+                        inserted = p not in self.edges[i] or p not in self.edges[j]
+                        snapped += 1
                     self.add_cut(int(i), p, event)
                     self.add_cut(int(j), p, event)
                     count += int(inserted)
         self.report["intersection_cut_events"] = count
-        log(f"Noded route crossings ({count:,} cut events)")
+        self.report["intersection_crossings_snapped"] = snapped
+        self.report["min_intersection_segment_m"] = MIN_INTERSECTION_SEGMENT_M
+        log(f"Noded route crossings ({count:,} cut events, {snapped:,} crossings snapped to a shared break point)")
 
     def cut_boundaries(self):
         boundaries = defaultdict(set)
@@ -547,12 +683,74 @@ class NetworkBuilder:
                         self.add_cut(eid, p, "near_junction")
                         matches += 1
                     continue
+                # Move the projected junction onto an existing break point when
+                # it would otherwise split off a sub-10 m piece of this edge.
+                q = self.snap_crossing(eid, q, MIN_INTERSECTION_SEGMENT_M)
                 q = self.add_cut(eid, q, "near_junction")
                 self.events[p].add("near_junction")
                 self.near_pairs.add((p, q))
                 matches += 1
         self.report["near_junction_matches"] = matches
         log(f"Matched {matches} nearby junctions within {self.tolerance:g} m")
+
+    def cluster_endpoints(self):
+        """Snap route endpoints that sit within a short radius onto one point.
+
+        Tracks that start or end at the same real-world place are often
+        digitized a few tens of metres apart. This rewrites every cluster of
+        endpoints within ENDPOINT_CLUSTER_RADIUS_M to a single representative
+        coordinate (one of the endpoints themselves) in the raw source paths,
+        BEFORE indexing. As a result those tracks share one graph node, and any
+        tiny terminal stub between an endpoint and an adjacent vertex collapses
+        to a zero-length edge that index_source drops -- so no short self-loop
+        is produced. Only terminal vertices move, by at most the radius.
+        """
+        radius = min(ENDPOINT_CLUSTER_RADIUS_M, self.tolerance)
+        endpoints = sorted({p for route in self.routes for path in route["paths"]
+                            if path for p in (path[0], path[-1])})
+        self.report["endpoint_cluster_radius_m"] = radius
+        if radius <= 0 or len(endpoints) < 2:
+            self.report["endpoint_clusters"] = []
+            return
+        tree = STRtree([Point(p) for p in endpoints])
+        parent = list(range(len(endpoints)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for i, p in enumerate(endpoints):
+            for j in tree.query(near_box(p, radius)):
+                j = int(j)
+                if j > i and metres(p, endpoints[j]) <= radius + 1e-6:
+                    parent[find(i)] = find(j)
+        clusters = defaultdict(list)
+        for i in range(len(endpoints)):
+            clusters[find(i)].append(endpoints[i])
+        # Rewrite every clustered endpoint to the representative (the smallest
+        # coordinate, so the choice is deterministic and is one of the inputs).
+        snapped = 0
+        report = []
+        for coordinates in clusters.values():
+            if len(coordinates) < 2:
+                continue
+            anchor = min(coordinates)
+            for p in coordinates:
+                if p != anchor:
+                    self.coordinate_snap[p] = anchor
+                    snapped += 1
+            report.append({"anchor": anchor, "endpoints": sorted(coordinates),
+                           "span_m": round(max(metres(a, b) for a in coordinates for b in coordinates), 3),
+                           "routes": sorted({rid for p in coordinates for rid in self.routes_through_endpoint(p)})})
+        self.apply_coordinate_snaps()
+        self.report["endpoint_clusters"] = report
+        log(f"Snapped {snapped} route endpoints into {len(report)} shared coordinates within {radius:g} m")
+
+    def routes_through_endpoint(self, p):
+        return sorted({route["id"] for route in self.routes
+                       for path in route["paths"] if path and (path[0] == p or path[-1] == p)})
 
     def nearby_post_ids(self, p, radius=None):
         """Return posts close to a track vertex without changing that vertex."""
@@ -729,6 +927,10 @@ class NetworkBuilder:
                     visits[points[i]][route["id"]].add(tuple(sorted(neighbors)))
         self.junctions = {p for p, owners in visits.items()
                           if len(owners) > 1 and len({frozenset(v) for v in owners.values()}) > 1}
+        # Remember which junctions are genuine multi-route meeting points (from
+        # route continuations) as opposed to near-junction promotions, so the
+        # tiny-self-loop dissolve can safely demote only the movable ones.
+        self.topological_junctions = set(self.junctions)
         self.junctions.update(p for pair in self.near_pairs for p in pair)
         for p in self.junctions:
             self.events[p].add("intersection")
@@ -772,6 +974,138 @@ class NetworkBuilder:
         self.report["shipping_routes"] = len(self.shipping_ids)
         self.report["inter_route_junctions"] = len(self.junctions)
         log(f"Assembled {len(self.segments):,} border/junction segments before assigning countries")
+        # Keep which routes pass through each vertex so short-segment reporting
+        # (run after final segment IDs are assigned) can name the routes that
+        # meet at an intersection.
+        self.point_routes = {point: sorted(owners) for point, owners in visits.items()}
+
+    def routes_through(self, point):
+        """Return (route_id, route_name) for every route passing through point."""
+        names = {route["id"]: route["name"] for route in self.routes}
+        return sorted(((rid, names.get(rid, rid)) for rid in self.point_routes.get(point, ())),
+                      key=lambda item: item[0])
+
+    def describe_point(self, point):
+        """Explain why a segment boundary sits at point, in human terms.
+
+        The cause is read from the same events that drive splitting: database
+        border crossings (with the countries involved), inter-route junctions
+        (with the routes that meet), near-junction matches, and route
+        endpoints. The returned dict is both logged and stored in the report so
+        the responsible input geometry can be located and fixed.
+        """
+        tags = self.events.get(point, set())
+        causes = []
+
+        border_ids = sorted(tag.split(":", 1)[1] for tag in tags if tag.startswith("border:"))
+        for border_id in border_ids:
+            pair = self.border_country_pairs.get(border_id)
+            causes.append({"kind": "border_crossing", "border_id": border_id,
+                           "countries": sorted(pair) if pair else None})
+
+        routes_here = self.routes_through(point)
+        if point in self.junctions:
+            # A junction exists because two or more routes meet with different
+            # continuations; list them so the crossing can be inspected.
+            if any(point in pair for pair in self.near_pairs):
+                causes.append({"kind": "near_junction",
+                               "routes": [{"id": rid, "name": name} for rid, name in routes_here]})
+            else:
+                causes.append({"kind": "intersection",
+                               "routes": [{"id": rid, "name": name} for rid, name in routes_here]})
+
+        if point in self.forced:
+            causes.append({"kind": "route_endpoint",
+                           "routes": [{"id": rid, "name": name} for rid, name in routes_here]})
+
+        if not causes:
+            # Should not happen: every boundary is a border point or junction.
+            causes.append({"kind": "unknown", "events": sorted(tags),
+                           "routes": [{"id": rid, "name": name} for rid, name in routes_here]})
+        return causes
+
+    def report_short_segments(self):
+        """Flag segments shorter than 1 km (and zero-length points) with cause.
+
+        These usually come from two split-worthy features (a border crossing
+        and a junction, or two crossings) falling almost on top of each other in
+        the source tracks. Reporting the coordinates and the responsible routes
+        or borders lets the input GPX/border data be corrected.
+        """
+        flagged = []
+        for segment in self.segments:
+            length = segment["length_m"]
+            if length >= SHORT_SEGMENT_LIMIT_M:
+                continue
+            start, end = segment["coordinates"][0], segment["coordinates"][-1]
+            is_point = len(segment["coordinates"]) == 1 or start == end
+            entry = {
+                "segment_id": segment["id"],
+                "mode": segment["mode"],
+                "length_m": round(length, 3),
+                "point": is_point,
+                "start": {"lon": start[0], "lat": start[1], "causes": self.describe_point(start)},
+                "end": {"lon": end[0], "lat": end[1], "causes": self.describe_point(end)},
+            }
+            flagged.append(entry)
+
+        flagged.sort(key=lambda e: e["length_m"])
+        self.report["short_segments"] = flagged
+        self.report["short_segment_limit_m"] = SHORT_SEGMENT_LIMIT_M
+
+        # Segments below the intersection minimum are the ones snapping could
+        # not remove (route-endpoint stubs, or near-duplicate tracks crossing
+        # twice within metres). Surface them separately so the responsible input
+        # geometry can be merged or trimmed.
+        tiny = [e for e in flagged if e["length_m"] < MIN_INTERSECTION_SEGMENT_M]
+        self.report["tiny_segments"] = tiny
+        self.report["tiny_segment_limit_m"] = MIN_INTERSECTION_SEGMENT_M
+        if tiny:
+            self.report["warnings"].append(
+                f"{len(tiny)} segments are shorter than {MIN_INTERSECTION_SEGMENT_M:g} m "
+                f"({sum(e['point'] for e in tiny)} are single points). These were not removed by "
+                "crossing snapping; check the input tracks for near-duplicate geometry or route "
+                "endpoints that fall within metres of a junction. See tiny_segments.")
+            log(f"WARNING: {len(tiny)} segments shorter than {MIN_INTERSECTION_SEGMENT_M:g} m remain "
+                f"({sum(e['point'] for e in tiny)} single points) and need input fixes:")
+            for entry in tiny:
+                kind = "point" if entry["point"] else f"{entry['length_m']:.3f} m"
+                log(f"  {kind} segment {entry['segment_id']} ({entry['mode']})")
+                for label, boundary in (("start", entry["start"]), ("end", entry["end"])):
+                    log(f"    {label}: lon={boundary['lon']}, lat={boundary['lat']}")
+                    for cause in boundary["causes"]:
+                        log(f"      {self.format_cause(cause)}")
+
+        if not flagged:
+            log(f"No segments shorter than {SHORT_SEGMENT_LIMIT_M:g} m")
+            return
+        self.report["warnings"].append(
+            f"{len(flagged)} segments are shorter than {SHORT_SEGMENT_LIMIT_M:g} m "
+            f"({sum(e['point'] for e in flagged)} are single points); see short_segments for coordinates and causes.")
+        log(f"WARNING: {len(flagged)} segments shorter than {SHORT_SEGMENT_LIMIT_M:g} m "
+            f"({sum(e['point'] for e in flagged)} single points):")
+        for entry in flagged:
+            kind = "point" if entry["point"] else f"{entry['length_m']:.1f} m"
+            log(f"  {kind} segment {entry['segment_id']} ({entry['mode']})")
+            for label, boundary in (("start", entry["start"]), ("end", entry["end"])):
+                log(f"    {label}: lon={boundary['lon']}, lat={boundary['lat']}")
+                for cause in boundary["causes"]:
+                    log(f"      {self.format_cause(cause)}")
+
+    @staticmethod
+    def format_cause(cause):
+        kind = cause["kind"]
+        if kind == "border_crossing":
+            countries = "/".join(cause["countries"]) if cause["countries"] else "unknown countries"
+            return f"border crossing {cause['border_id']} ({countries})"
+        if kind in ("intersection", "near_junction"):
+            routes = ", ".join(f"{route['id']} \"{route['name']}\"" for route in cause["routes"]) or "no routes recorded"
+            label = "intersection of routes" if kind == "intersection" else "near-junction match between routes"
+            return f"{label}: {routes}"
+        if kind == "route_endpoint":
+            routes = ", ".join(f"{route['id']} \"{route['name']}\"" for route in cause["routes"]) or "no routes recorded"
+            return f"route endpoint: {routes}"
+        return f"{kind}: {cause.get('events', '')}"
 
     def assign_countries(self):
         """Label finalized segments with point-in-polygon samples, never cuts.
@@ -794,6 +1128,7 @@ class NetworkBuilder:
                 sample_atoms.append(aid)
                 weights.append(length / count)
         evidence = defaultdict(lambda: defaultdict(float))
+        zone_evidence = defaultdict(lambda: defaultdict(float))
         overlapping = 0
         for start in range(0, len(samples), 20000):
             batch = samples[start:start + 20000]
@@ -808,15 +1143,26 @@ class NetworkBuilder:
                 overlapping += int(len(candidates) > 1)
                 index = start + i
                 evidence[sample_atoms[index]][code] += weights[index]
+            if self.zones:
+                local_z, zone_idx = self.zone_tree.query(points, predicate="covered_by")
+                for i, j in zip(local_z, zone_idx):
+                    index = start + int(i)
+                    zone_id = self.zones[int(j)][0]
+                    zone_evidence[sample_atoms[index]][zone_id] += weights[index]
         self.atom_country_evidence = evidence
+        self.atom_zone_evidence = zone_evidence
         multi_country = []
         ignored_memberships = 0
+        matched_zones = 0
         for segment in self.segments:
             totals = defaultdict(float)
+            zone_totals = defaultdict(float)
             if segment["mode"] != "ferry":
                 for aid, _ in self.segment_atoms[segment["id"]]:
                     for code, weight in evidence[aid].items():
                         totals[code] += weight
+                    for zone_id, weight in zone_evidence[aid].items():
+                        zone_totals[zone_id] += weight
             candidates = significant_countries(totals, segment["length_m"])
             ignored = sorted(code for code in totals if code is not None and code not in candidates)
             ignored_memberships += len(ignored)
@@ -838,10 +1184,22 @@ class NetworkBuilder:
             else:
                 status = "unassigned"
             segment["country_status"] = status
+            overlanding = overlanding_status(candidates, self.country_statuses)
+            if overlanding is not None:
+                segment["overlanding"] = overlanding
+            else:
+                segment.pop("overlanding", None)
+            zone_id = matched_zone(zone_totals, segment["length_m"]) if segment["mode"] != "ferry" else None
+            if zone_id is not None:
+                segment["zone"] = zone_id
+                matched_zones += 1
+            else:
+                segment.pop("zone", None)
         self.report["multi_country_segments"] = multi_country
         self.report["ignored_country_memberships"] = ignored_memberships
         self.report["overlapping_country_samples"] = overlapping
         self.report["country_samples"] = len(samples)
+        self.report["zone_segments"] = matched_zones
         if overlapping:
             self.report["warnings"].append("Overlapping polygons at country samples: the smallest-area polygon wins, then country id.")
         log(f"Assigned country lists using polygon point samples; {len(multi_country)} multi-country segments")
@@ -988,6 +1346,61 @@ class NetworkBuilder:
         if unresolved:
             self.report["warnings"].append(f"{len(unresolved)} nearby junction matches could not share a node without conflicting with other node matches.")
         log(f"Built {len(self.nodes):,} nodes, reusing {sum(n['border_post_id'] is not None for n in self.nodes)} border-post ids")
+
+    def plan_self_loop_snaps(self):
+        """Queue source-coordinate snaps that remove tiny self-loop segments.
+
+        A segment whose start_node == end_node spans a node back to itself; when
+        it is shorter than the limit it is not a meaningful graph edge. The two
+        boundary coordinates both belong to one node, so collapsing them to a
+        single coordinate in the source geometry makes the degenerate edge
+        vanish (index_source drops the zero-length edge) while the surrounding
+        geometry -- and thus every route's shape -- is preserved. The coordinate
+        that is kept is the most semantically anchored one (border crossing,
+        then route endpoint, then junction), so borders and termini do not move.
+        Returns the number of new snaps queued; build() re-runs while > 0.
+        """
+        limit = MIN_INTERSECTION_SEGMENT_M
+
+        def keep_rank(p):
+            # Lower sorts first == preferred to KEEP (snap the other onto it).
+            if self.is_border_point(p):
+                return 0
+            if p in self.forced:
+                return 1
+            if p in self.topological_junctions:
+                return 2
+            return 3
+
+        def resolve(p):
+            while p in self.coordinate_snap:
+                p = self.coordinate_snap[p]
+            return p
+
+        added = 0
+        for segment in self.segments:
+            if segment["start_node"] != segment["end_node"] or segment["length_m"] >= limit:
+                continue
+            coordinates = segment["coordinates"]
+            p0, p1 = coordinates[0], coordinates[-1]
+            if p0 == p1:
+                # Out-and-back spur: the route leaves the node and returns to the
+                # same coordinate. Collapse the whole spur by snapping its
+                # interior vertices onto the shared endpoint, dropping the tiny
+                # dead-end geometry (below the limit it is not a real segment).
+                keep = resolve(p0)
+                for interior in coordinates[1:-1]:
+                    if resolve(interior) != keep:
+                        self.coordinate_snap[interior] = keep
+                        added += 1
+                continue
+            keep, drop = sorted((p0, p1), key=keep_rank)
+            keep = resolve(keep)
+            if resolve(drop) == keep:
+                continue
+            self.coordinate_snap[drop] = keep
+            added += 1
+        return added
 
     def preserve_source_geometry(self):
         """Keep compatibility metadata without adding border-post connectors."""
@@ -1137,7 +1550,10 @@ class NetworkBuilder:
                            same_country_border_crossings=same_country_borders)
         log("Validated route reconstruction, border/junction split provenance and country-label evidence")
 
-    def build(self):
+    def segment_pass(self):
+        """One full segmentation pass over the current (snapped) geometry."""
+        self.reset_build_state()
+        self.apply_coordinate_snaps()
         self.index_source()
         self.node_intersections()
         self.cut_boundaries()
@@ -1146,7 +1562,27 @@ class NetworkBuilder:
         self.make_segments()
         self.match_posts()
         self.make_nodes()
+
+    def build(self):
+        # Endpoint clustering seeds the coordinate snaps; subsequent passes add
+        # snaps that dissolve any remaining tiny self-loop (a segment from a
+        # node back to itself over less than MIN_INTERSECTION_SEGMENT_M).
+        self.cluster_endpoints()
+        dissolved = 0
+        for _ in range(len(self.routes) + 2):
+            self.segment_pass()
+            added = self.plan_self_loop_snaps()
+            if not added:
+                break
+            dissolved += added
+        remaining = sum(s["start_node"] == s["end_node"]
+                        and s["length_m"] < MIN_INTERSECTION_SEGMENT_M
+                        for s in self.segments)
+        self.report["dissolved_tiny_self_loops"] = dissolved
+        self.report["tiny_self_loops_remaining"] = remaining
+        log(f"Dissolved {dissolved} tiny self-loop segments (<{MIN_INTERSECTION_SEGMENT_M:g} m); {remaining} irreducible")
         self.assign_segment_ids()
+        self.report_short_segments()
         self.preserve_source_geometry()
         self.assign_countries()
         self.match_country_transition_posts()
@@ -1202,6 +1638,8 @@ def write_outputs(network, output):
                           sourceCoreStart=segment["source_core_range"][0], sourceCoreEnd=segment["source_core_range"][1])
         if segment.get("overlanding") is not None:
             details.set("overlanding", str(segment["overlanding"]))
+        if segment.get("zone") is not None:
+            details.set("zone", str(segment["zone"]))
         for connection in segment["endpoint_connections"]:
             element(details, "endpointConnection", namespace=OM, end=connection["end"],
                     borderPostId=connection["border_post_id"], lengthM=round(connection["length_m"], 3),
@@ -1258,10 +1696,85 @@ def write_outputs(network, output):
     table(".nodes.csv", ["node_id", "longitude", "latitude", "geohash", "border_post_id", "segment_id", "end"],
           ((n["id"], *n["coordinate"], n["geohash"], n["border_post_id"] or "", c["segment_id"], c["end"])
            for n in network["nodes"] for c in n["connections"]))
-    table(".segments.csv", ["segment_id", "country", "country_status", "countries", "overlanding", "mode", "start_node", "end_node", "length_m", "points"],
-          ((s["id"], s["country"] or "", s["country_status"], "|".join(s["countries"]), s.get("overlanding", ""), s["mode"], s["start_node"], s["end_node"], round(s["length_m"], 3), len(s["coordinates"]))
+    table(".segments.csv", ["segment_id", "country", "country_status", "countries", "overlanding", "zone", "mode", "start_node", "end_node", "length_m", "points"],
+          ((s["id"], s["country"] or "", s["country_status"], "|".join(s["countries"]), s.get("overlanding", ""), s.get("zone", ""), s["mode"], s["start_node"], s["end_node"], round(s["length_m"], 3), len(s["coordinates"]))
            for s in network["segments"]))
+    write_short_segments(network, output)
     log(f"Wrote {output} and JSON/CSV review files")
+
+
+def write_short_segments(network, output):
+    """Write just the short (<1 km) and tiny (<10 m) segments to a companion GPX.
+
+    The file lands next to the main output as ``<output>-short.gpx``. Each short
+    segment becomes a track, with the responsible cause recorded in the segment
+    extension, and the nodes at its ends become waypoints so the location opens
+    directly in a GPX viewer. Tiny segments are marked so they stand out.
+    """
+    output = Path(output)
+    short = network["report"].get("short_segments", [])
+    tiny_ids = {entry["segment_id"] for entry in network["report"].get("tiny_segments", [])}
+    short_path = output.with_name(output.stem + "-short" + output.suffix)
+
+    segments_by_id = {segment["id"]: segment for segment in network["segments"]}
+    nodes_by_id = {node["id"]: node for node in network["nodes"]}
+    causes_by_id = {entry["segment_id"]: entry for entry in short}
+
+    root = ET.Element(f"{{{GPX}}}gpx", {"version": "1.1", "creator": "Overland Maps route segmentation (short segments)"})
+    metadata = element(root, "metadata")
+    element(metadata, "name", "Overland Maps short and tiny segments")
+    element(metadata, "desc", f"Segments shorter than {network['report'].get('short_segment_limit_m', SHORT_SEGMENT_LIMIT_M):g} m "
+                              f"(tiny = shorter than {network['report'].get('tiny_segment_limit_m', MIN_INTERSECTION_SEGMENT_M):g} m). "
+                              "One track per segment; endpoint nodes as waypoints. Review for input geometry fixes.")
+
+    emitted_nodes = set()
+    for entry in short:
+        segment = segments_by_id.get(entry["segment_id"])
+        if segment is None:
+            continue
+        for node_id in (segment["start_node"], segment["end_node"]):
+            node = nodes_by_id.get(node_id)
+            if node is None or node_id in emitted_nodes:
+                continue
+            emitted_nodes.add(node_id)
+            lon, lat = node["coordinate"]
+            waypoint = element(root, "wpt", lat=lat, lon=lon)
+            element(waypoint, "name", node_id)
+            element(waypoint, "type", "border_post" if node["border_post_id"] else "network_node")
+
+    for entry in short:
+        segment = segments_by_id.get(entry["segment_id"])
+        if segment is None:
+            continue
+        tiny = entry["segment_id"] in tiny_ids
+        track = element(root, "trk")
+        flag = "TINY" if tiny else "SHORT"
+        label = "/".join(segment["countries"]) or segment["country"] or ("Ferry" if segment["mode"] == "ferry" else "Unassigned")
+        element(track, "name", f"{flag} {segment['length_m']:.3f} m | {label} | {segment['id']}")
+        element(track, "desc", f"{flag}; {segment['length_m']:.3f} m; " + describe_short_causes(entry))
+        element(track, "type", segment["mode"])
+        details = element(element(track, "extensions"), "segment", namespace=OM, id=segment["id"],
+                          lengthM=round(segment["length_m"], 3), mode=segment["mode"],
+                          startNode=segment["start_node"], endNode=segment["end_node"],
+                          tiny=str(tiny).lower(), isolatedPoint=str(entry["point"]).lower())
+        for end in ("start", "end"):
+            for cause in entry[end]["causes"]:
+                element(details, "cause", NetworkBuilder.format_cause(cause), namespace=OM, end=end)
+        points = element(track, "trkseg")
+        for lon, lat in segment["coordinates"]:
+            element(points, "trkpt", lat=lat, lon=lon)
+
+    ET.indent(root, space="  ")
+    ET.ElementTree(root).write(short_path, encoding="utf-8", xml_declaration=True)
+    log(f"Wrote {short_path}: {len(short)} short segments ({len(tiny_ids)} tiny)")
+
+
+def describe_short_causes(entry):
+    parts = []
+    for end in ("start", "end"):
+        labels = ", ".join(NetworkBuilder.format_cause(cause) for cause in entry[end]["causes"])
+        parts.append(f"{end}: {labels}")
+    return "; ".join(parts)
 
 
 def main():
@@ -1271,6 +1784,7 @@ def main():
     parser.add_argument("--countries", default="countries-10m.geojson",
                         help="Country polygons with ADM0_A3 identifiers (default: countries-10m.geojson)")
     parser.add_argument("--country-statuses", default="public/data/countries.json", help="Country data containing numeric overlanding statuses")
+    parser.add_argument("--zones", default="public/data/zones.geojson", help="Restricted zone polygons with document IDs (default: public/data/zones.geojson)")
     parser.add_argument("--borders", default="international_borders.geojson",
                         help="International border ways (default: international_borders.geojson)")
     parser.add_argument("--border-posts", default="public/data/border-posts.geojson")
@@ -1282,20 +1796,21 @@ def main():
     if any(Path(path).resolve() == Path(args.output).resolve() for path in inputs):
         parser.error("Output must differ from every input")
     start = time.monotonic()
-    network = NetworkBuilder(load_gpx_files(inputs), features(args.countries), features(args.borders),
-                             features(args.border_posts), args.tolerance).build()
     country_statuses = load_country_statuses(args.country_statuses)
-    for segment in network["segments"]:
-        status = overlanding_status(segment["countries"], country_statuses)
-        if status is not None:
-            segment["overlanding"] = status
+    zone_path = Path(args.zones)
+    zone_features = features(zone_path) if zone_path.exists() or args.zones != "public/data/zones.geojson" else []
+    network = NetworkBuilder(load_gpx_files(inputs), features(args.countries), features(args.borders),
+                             features(args.border_posts), args.tolerance,
+                             zone_features=zone_features, country_statuses=country_statuses).build()
+
     def source(path):
         return {"path": str(path), "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
     gpx_sources = [source(path) for path in inputs]
     network["report"]["sources"] = {"gpx": gpx_sources[0], "gpx_inputs": gpx_sources,
                                     "countries": source(args.countries), "borders": source(args.borders),
-                                    "border_posts": source(args.border_posts), "country_statuses": source(args.country_statuses)}
+                                    "border_posts": source(args.border_posts), "country_statuses": source(args.country_statuses),
+                                    **(({"zones": source(args.zones)}) if zone_path.exists() else {})}
     network["report"]["processing_seconds"] = round(time.monotonic() - start, 2)
     write_outputs(network, args.output)
 
