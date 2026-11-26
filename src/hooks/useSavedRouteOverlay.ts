@@ -25,6 +25,17 @@ export function useSavedRouteOverlay(mapRef: RefObject<maplibregl.Map | null>, l
     const map = mapRef.current
     if (!map || !loaded) return
     const sync = () => {
+      try {
+        draw()
+      } catch (error) {
+        // setStyle() has just replaced the style (for example when switching from the climate
+        // map while entering or leaving plan mode). The style.load listener below runs this
+        // again once the new style is ready.
+        if (error instanceof Error && error.message.includes('not done loading')) return
+        throw error
+      }
+    }
+    const draw = () => {
       const data = savedRouteFeatures(current.current.routes, current.current.visible, current.current.activePlanId)
       if (!map.getSource(SOURCE)) map.addSource(SOURCE, { type: 'geojson', data })
       else (map.getSource(SOURCE) as maplibregl.GeoJSONSource).setData(data)

@@ -85,6 +85,17 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       setPlanMode(true)
     }
   }, [planMode, colorScheme, setColorScheme])
+  // Open a saved trip for editing: select it, then switch to Planning mode.
+  const editTrip = useCallback((id: string) => {
+    planner.selectRoute(id)
+    setCollapsedRoutes(previous => {
+      if (!previous.has(id)) return previous
+      const next = new Set(previous)
+      next.delete(id)
+      return next
+    })
+    if (!planMode) togglePlanMode()
+  }, [planner, planMode, togglePlanMode])
 
 
   // Check if disclaimer has been shown before
@@ -972,6 +983,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
             }}
             onOpenCountry={openPlannedCountry}
             onOpenBorderPost={openPlannedBorderPost}
+            onEdit={() => editTrip(selectedTrip.id)}
           />
         )}
       </DetailSidebar>

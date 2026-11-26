@@ -17,14 +17,14 @@ import { loadCountryData } from '../lib/data-loader'
 import { getTranslatedCountryName } from '../lib/i18n'
 import { calculateItineraryBounds } from '../lib/geometry-utils'
 
-const messages: Record<SupportedLanguage, { close: string; unavailable: string }> = {
-  en: { close: 'Close trip details', unavailable: 'Trip details could not be loaded.' },
-  fr: { close: 'Fermer les détails du voyage', unavailable: 'Impossible de charger les détails du voyage.' },
-  de: { close: 'Reisedetails schließen', unavailable: 'Die Reisedetails konnten nicht geladen werden.' },
-  es: { close: 'Cerrar detalles del viaje', unavailable: 'No se pudieron cargar los detalles del viaje.' },
-  it: { close: 'Chiudi dettagli del viaggio', unavailable: 'Impossibile caricare i dettagli del viaggio.' },
-  nl: { close: 'Reisdetails sluiten', unavailable: 'De reisdetails konden niet worden geladen.' },
-  ru: { close: 'Закрыть сведения о поездке', unavailable: 'Не удалось загрузить сведения о поездке.' }
+const messages: Record<SupportedLanguage, { close: string; unavailable: string; edit: string }> = {
+  en: { close: 'Close trip details', unavailable: 'Trip details could not be loaded.', edit: 'Edit route' },
+  fr: { close: 'Fermer les détails du voyage', unavailable: 'Impossible de charger les détails du voyage.', edit: 'Modifier l’itinéraire' },
+  de: { close: 'Reisedetails schließen', unavailable: 'Die Reisedetails konnten nicht geladen werden.', edit: 'Route bearbeiten' },
+  es: { close: 'Cerrar detalles del viaje', unavailable: 'No se pudieron cargar los detalles del viaje.', edit: 'Editar ruta' },
+  it: { close: 'Chiudi dettagli del viaggio', unavailable: 'Impossibile caricare i dettagli del viaggio.', edit: 'Modifica percorso' },
+  nl: { close: 'Reisdetails sluiten', unavailable: 'De reisdetails konden niet worden geladen.', edit: 'Route bewerken' },
+  ru: { close: 'Закрыть сведения о поездке', unavailable: 'Не удалось загрузить сведения о поездке.', edit: 'Редактировать маршрут' }
 }
 
 interface Props {
@@ -34,9 +34,10 @@ interface Props {
   onOpenCountry: (code: string, country: CountryData | null) => void
   onOpenBorderPost: (post: BorderPostDetail) => void
   onPreview?: (bounds: [[number, number], [number, number]]) => void
+  onEdit?: () => void
 }
 
-export default function TripDetails({ route, language, onClose, onOpenCountry, onOpenBorderPost, onPreview }: Props) {
+export default function TripDetails({ route, language, onClose, onOpenCountry, onOpenBorderPost, onPreview, onEdit }: Props) {
   const [details, setDetails] = useState<{ graph: IndexedGraph; store: RouteGeometryStore | null; countries: CountryData[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const labels = planLabels(language)
@@ -97,6 +98,11 @@ export default function TripDetails({ route, language, onClose, onOpenCountry, o
       subtitle={subtitle}
       language={language}
       onClose={onClose}
+      titleAction={onEdit && <button type="button" onClick={onEdit} aria-label={text.edit} title={text.edit} className="compass-iconbutton shrink-0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>}
     />
     <div className="compass-stats">
       <div className="compass-stat">

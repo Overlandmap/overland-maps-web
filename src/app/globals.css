@@ -426,6 +426,34 @@ nav.nav-transparent {
   text-align: left;
 }
 
+/* Countries that are not open: name highlighted in the amber/red swatch colours. */
+.compass-country.compass-name-amber,
+.compass-country.compass-name-red {
+  padding: 1px 6px !important;
+  border-radius: 6px;
+}
+.compass-country.compass-name-amber {
+  background: #f8eedb !important;
+  color: #9a6f27 !important;
+}
+.compass-country.compass-name-red {
+  background: #fce9e7 !important;
+  color: #a63e35 !important;
+}
+/* Visa status in bold (only when a visa is needed) followed by the comment, clamped to two lines. */
+.compass-visa-note {
+  min-width: 0;
+  margin: 6px 0 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.compass-visa-note strong {
+  color: #4b5d70;
+  font-weight: 700;
+}
 .compass-distance {
   font-size: 11px;
   color: #7b877c;
@@ -510,6 +538,32 @@ nav.nav-transparent {
 
 .compass-crossing-footer:hover {
   color: #2860a2;
+}
+/* Compact single-line border post tile: title + status swatch. */
+.compass-crossing-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 6px 10px;
+}
+.compass-crossing-compact .compass-crossing-title-btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  font-size: 12px;
+}
+.compass-crossing-compact .compass-crossing-title-btn span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compass-crossing-compact .compass-pill {
+  flex-shrink: 0;
+  padding: 3px 7px;
 }
 
 /* Panel Bottom Hint & Entity Cards */

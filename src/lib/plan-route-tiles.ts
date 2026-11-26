@@ -52,6 +52,31 @@ export function groupRouteTiles(route: PlannedRoute, segmentInfo: (id: string) =
   return tiles
 }
 
+export type VisaSwatch = 'visa' | 'evisa' | 'voa' | 'eta'
+
+/**
+ * Swatches for the visa situation of a country. Nothing is shown when no visa
+ * is needed (visa null or 0) and no ETA applies. Visa codes: 1 at the border,
+ * 2 e-visa, 3 at an embassy, 4 hard to get (also an embassy-type visa).
+ */
+export function visaSwatches(visa: unknown, eta: unknown): VisaSwatch[] {
+  const swatches: VisaSwatch[] = []
+  const code = visa === null || visa === undefined || visa === '' ? 0 : Number(visa)
+  if (code === 1) swatches.push('voa')
+  else if (code === 2) swatches.push('evisa')
+  else if (code === 3 || code === 4) swatches.push('visa')
+  if (eta === true) swatches.push('eta')
+  return swatches
+}
+
+/** Highlight for the name of a country that is not open, in the colour of its former status swatch. */
+export function overlandingNameClass(status: unknown): string {
+  if (typeof status !== 'number') return ''
+  if (status === 2) return 'compass-name-amber'
+  if (status === 0 || status === 1) return 'compass-name-red'
+  return ''
+}
+
 export function overlandingBadgeClass(status: unknown): string {
   switch (status) {
     case 3: return 'bg-green-500 text-white'
@@ -62,4 +87,15 @@ export function overlandingBadgeClass(status: unknown): string {
   }
 }
 
-export function needsCarnetIcon(status: unknown): boolean { return Number(status) === 1 || Number(status) === 2 }
+/**
+ * Carnet 2 (required) always shows the CDP icon. Carnet 1 (sometimes required)
+ * shows it only on the route's start segment.
+ */
+export function needsCarnetIcon(status: unknown, isRouteStart = false): boolean {
+  const value = Number(status)
+  return value === 2 || (isRouteStart && value === 1)
+}
+
+export function carnetIconPath(): string {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/assets/carnet-cdp.svg`
+}

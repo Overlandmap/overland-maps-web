@@ -5,11 +5,10 @@ import type { PlannedRoute, PlannerSegment } from '../lib/route-planner'
 import { loadCountryData } from '../lib/data-loader'
 import { loadBorderPosts, type BorderPostDetail } from '../lib/border-post-data'
 import { getBorderPostStatus } from '../lib/border-post-status'
-import { getTranslatedCountryName, getTranslatedOverlandingStatus, getTranslatedCarnetStatus, getRoutePopupLabels, getTranslatedLabel, type SupportedLanguage } from '../lib/i18n'
-import { groupRouteTiles, planRouteNodes, needsCarnetIcon, overlandingBadgeClass } from '../lib/plan-route-tiles'
+import { getTranslatedCountryName, getTranslatedOverlandingStatus, getTranslatedCarnetStatus, getTranslatedVisaStatus, getTranslatedVisaComment, getRoutePopupLabels, getTranslatedLabel, type SupportedLanguage } from '../lib/i18n'
+import { groupRouteTiles, planRouteNodes, needsCarnetIcon, carnetIconPath, overlandingNameClass, visaSwatches, type VisaSwatch } from '../lib/plan-route-tiles'
 import { planLabels } from '../lib/plan-i18n'
 import CountryFlag from './CountryFlag'
-import { compassLabels } from '../lib/compass-i18n'
 
 interface RouteContentsProps {
   route: PlannedRoute
@@ -70,7 +69,8 @@ export default function PlanRouteContents(props: Props) {
 export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, readOnly = false, selectedSegments = [], onSelect, onRemoveWaypoint, onRemoveEnd,
   onOpenCountry, onOpenBorderPost, countries, borderPosts = new Map() }: Props & { countries: ReadonlyMap<string, CountryData>; borderPosts?: ReadonlyMap<string, BorderPostDetail> }) {
   const labels = planLabels(language)
-  const compass = compassLabels(language)
+  const visaSwatchLabel = (swatch: VisaSwatch) =>
+    swatch === 'visa' ? getTranslatedLabel('visa', language) : swatch === 'evisa' ? 'e-visa' : swatch === 'voa' ? 'VOA' : 'ETA'
   const unknown = getRoutePopupLabels(language).unknown
   const selected = new Set(selectedSegments)
   const nodes = planRouteNodes(route, segmentInfo)
@@ -92,24 +92,12 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
         ? (tile.length_m === null ? '—' : `${(tile.length_m / 1000).toLocaleString(language, { maximumFractionDigits: 1 })} km`)
         : null
       return <Fragment key={tile.key}>
-        {post && postStatus && <li className="compass-crossing">
-          <div className="compass-between">
-            <span className="compass-smallcaps">{getTranslatedLabel('border_posts', language)}</span>
-            <span className={`compass-pill ${post.is_open === 2 ? 'compass-pill-green' : post.is_open === 1 || post.is_open === 3 ? 'compass-pill-amber' : post.is_open === 0 ? 'compass-pill-red' : 'compass-pill-neutral'} ${postStatus.color}`}>● {postStatus.label}</span>
-          </div>
-          <h3>
-            <button type="button" onClick={() => onOpenBorderPost?.(post)} aria-label={post.name || getTranslatedLabel('border_posts', language)} className="compass-crossing-title-btn">
-              <span>{post.name || getTranslatedLabel('border_posts', language)}</span>
-              <span className="compass-crossing-arrow" aria-hidden="true">↗</span>
-            </button>
-          </h3>
-          <div className="compass-detail">
-            {crossingNames ? `${crossingNames} · ${compass.entryInformation}` : compass.entryInformation}
-          </div>
-          <button type="button" onClick={() => onOpenBorderPost?.(post)} className="compass-crossing-footer">
-            <span>{compass.viewCrossingDetails}</span>
-            <span aria-hidden="true">→</span>
+        {post && postStatus && <li className="compass-crossing compass-crossing-compact">
+          <button type="button" onClick={() => onOpenBorderPost?.(post)} title={post.name || getTranslatedLabel('border_posts', language)}
+            className="compass-crossing-title-btn">
+            <span>{post.name || getTranslatedLabel('border_posts', language)}</span>
           </button>
+          <span className={`compass-pill ${post.is_open === 2 ? 'compass-pill-green' : post.is_open === 1 || post.is_open === 3 ? 'compass-pill-amber' : post.is_open === 0 ? 'compass-pill-red' : 'compass-pill-neutral'} ${postStatus.color}`}>● {postStatus.label}</span>
         </li>}
       <li className={`compass-leg-card ${isSelected ? 'compass-leg-selected' : ''}`}>
         <div role={readOnly ? undefined : 'button'} tabIndex={readOnly ? undefined : 0} aria-pressed={readOnly ? undefined : isSelected}
@@ -154,6 +142,13 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
             const overlanding = getTranslatedOverlandingStatus(status ?? NaN, language)
             const carnet = country?.parameters?.carnet
             const carnetStatus = getTranslatedCarnetStatus(carnet, language)
+            const visa = country?.parameters?.visa
+            const eta = country?.parameters?.eta === true
+            const swatches = visaSwatches(visa, eta)
+            // The status is only spelled out when a visa is needed; otherwise only the comment is shown.
+            const visaRequired = swatches.some(swatch => swatch !== 'eta')
+            const visaStatus = visaRequired ? [getTranslatedVisaStatus(visa ?? null, language), ...(eta ? ['ETA'] : [])].join(' · ') : ''
+            const visaComment = (country ? getTranslatedVisaComment(country, language) : null)?.trim() || ''
             return <div key={code} className="compass-leg-country-row">
               <div className="compass-legicon">
                 <CountryFlag countryCode={country?.parameters?.adm0_a3 || country?.id || code} className="compass-flag" />
@@ -163,21 +158,17 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
                   <span className="inline-flex items-center gap-1.5">
                     <button type="button" onClick={event => { event.stopPropagation(); onOpenCountry?.(code, country || null) }}
                       title={overlanding} aria-label={`${name}: ${overlanding}`}
-                      className={`compass-country hover:underline ${overlandingBadgeClass(status)}`}>{name}</button>
-                    {needsCarnetIcon(carnet) && <span title={carnetStatus} aria-label={`${getTranslatedLabel('carnet', language)}: ${carnetStatus}`}>
-                      <svg width="15" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="text-gray-600">
-                        <rect x="4" y="2" width="16" height="20" rx="1" /><path d="M8 2v20M11 7h6M11 11h6M11 15h4" />
-                      </svg>
-                    </span>}
+                      className={`compass-country hover:underline ${overlandingNameClass(status)}`}>{name}</button>
+                    {swatches.map(swatch => <span key={swatch} className="compass-pill compass-pill-neutral">{visaSwatchLabel(swatch)}</span>)}
+                    {needsCarnetIcon(carnet, tile.startIndex === 0) &&
+                      <img src={carnetIconPath()} width={26} height={16} alt="CDP" title={carnetStatus}
+                        aria-label={`${getTranslatedLabel('carnet', language)}: ${carnetStatus}`} className="shrink-0" />}
                   </span>
                   {codeIndex === 0 && distanceLabel && <span className="compass-distance">{distanceLabel}</span>}
                 </div>
-                <div className="compass-between" style={{ marginTop: 6 }}>
-                  <span className="compass-detail">{tile.segmentIds.length.toLocaleString(language)} {labels.segments}</span>
-                  <span className={`compass-pill ${status === 3 ? 'compass-pill-green' : status === 2 ? 'compass-pill-amber' : status === 1 || status === 0 ? 'compass-pill-red' : 'compass-pill-neutral'}`}>
-                    ● {overlanding}
-                  </span>
-                </div>
+                {(visaStatus || visaComment) && <div className="compass-detail compass-visa-note">
+                  {visaStatus && <strong>{visaStatus}</strong>}{visaStatus && visaComment ? ' ' : ''}{visaComment}
+                </div>}
               </div>
             </div>
           })}

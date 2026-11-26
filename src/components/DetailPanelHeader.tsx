@@ -11,10 +11,12 @@ interface Props {
   onClose: () => void
   icon?: ReactNode
   status?: ReactNode
+  /** Rendered right after the title, e.g. an edit button. */
+  titleAction?: ReactNode
   children?: ReactNode
 }
 
-export default function DetailPanelHeader({ title, category, parentCategory, subtitle, language, onClose, icon, status, children }: Props) {
+export default function DetailPanelHeader({ title, category, parentCategory, subtitle, language, onClose, icon, status, titleAction, children }: Props) {
   return (
     <header className="compass-panel-header">
       <div className="compass-between">
@@ -29,6 +31,7 @@ export default function DetailPanelHeader({ title, category, parentCategory, sub
       <div className="compass-title-row">
         {icon}
         <h1>{title}</h1>
+        {titleAction}
       </div>
       {subtitle && <div className="compass-subtitle">{subtitle}</div>}
       {status && <div className="compass-panel-status">{status}</div>}
