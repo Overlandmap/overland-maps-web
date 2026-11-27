@@ -86,6 +86,45 @@ Use the resulting `combined-segmented-post-matched.json` as the PMTiles input
 to publish those associations. Existing output files are protected unless
 `--force` is supplied.
 
+## Segment attributes from Firestore
+
+After the segments are created, `segment_routes.py` reads the `segment`
+collection of the Firebase project and copies hand-maintained attributes onto
+the matching segments. The Firestore document ID is the segment ID. Only values
+that exist (are not null) are copied, so `false` and `0` are kept, and a field
+that is missing means "no information". Firestore is only read, never written.
+
+| Field | Type | Applies to | Meaning |
+| --- | --- | --- | --- |
+| `duration_hours` | integer | all | Duration of the segment in hours. |
+| `duration_days` | integer | all | Duration of the segment in days. |
+| `escort` | boolean | land | `true` = an escort is needed; `false` or null = normal. |
+| `permit` | boolean | land | `true` = a permit is needed; `false` or null = free. |
+| `road_speed` | integer 0–4 | land | 0 or null = unknown, 1 = very slow (0–15 km/h), 2 = slow (15–60), 3 = normal (60–100), 4 = fast (100–130). |
+| `unpaved` | boolean | land | Unpaved road; null = `false`. |
+| `is_open` | integer (int64) | all | Status of the segment, copied unchanged (any integer, including 0 and negative values). |
+| `roro` | boolean | shipping | `true` = RoRO; `false` or null = container. |
+| `driver_included` | boolean | ferry | `true` = the driver travels with the vehicle; `false` = separately. |
+
+A value for a mode the field does not apply to, or of the wrong type or range
+(for example `road_speed: 9`), is not copied. These cases, the number of
+segments with and without a document, and Firestore documents that have
+attributes but whose ID is not in the new network (segment IDs change when the
+tracks change) are listed in the report under `segment_attributes` and in
+`warnings`. Check that last list after regenerating, or hand-entered values are
+lost.
+
+The project comes from `--firestore-project`, otherwise from
+`FIREBASE_SERVICE_ACCOUNT_KEY` or `NEXT_PUBLIC_FIREBASE_PROJECT_ID` in `.env`.
+Firestore is read before the segmentation starts, so a missing credential fails
+at once. Use `--skip-firestore` to run without it; the fields are then absent.
+`FIRESTORE_EMULATOR_HOST` selects an emulator.
+
+The values are kept in the segmented network JSON and passed on to
+`routes.pmtiles.graph.json` (used by the app) and `routing-graph.json`. The
+routing graph keeps them so uploading it does not erase them from Firestore.
+They are also written as properties of the segment features in the vector tiles.
+
 Nodes include a seven-character geohash of the node coordinate. Segment IDs
 join the five-character geohashes of the segment's start and end points in
 sorted order (for example `u09tv-u0dpr`), so reversing a segment does not change

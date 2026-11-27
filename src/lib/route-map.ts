@@ -23,12 +23,20 @@ export function trackFilter(trackId: string | null): maplibregl.ExpressionSpecif
     : ['==', ['get', 'id'], '']
 }
 
-function landColor(trackId: string | null): maplibregl.ExpressionSpecification {
-  return ['case', trackFilter(trackId), '#000000', '#ffffff']
+/** A segment whose is_open tile property is 0 is closed. A segment without the property is not. */
+const CLOSED_SEGMENT: maplibregl.ExpressionSpecification = ['==', ['coalesce', ['get', 'is_open'], -1], 0]
+export const CLOSED_SEGMENT_COLOR = '#000000'
+function blackIfClosed(color: maplibregl.ExpressionSpecification | string): maplibregl.ExpressionSpecification {
+  return ['case', CLOSED_SEGMENT, CLOSED_SEGMENT_COLOR, color]
 }
-
+/** Colour of a ferry or shipping line, black when the segment is closed. */
+const WATER_COLOR = blackIfClosed('#2563eb')
+function landColor(trackId: string | null): maplibregl.ExpressionSpecification {
+  return blackIfClosed(['case', trackFilter(trackId), '#000000', '#ffffff'])
+}
 function pointColor(trackId: string | null): maplibregl.ExpressionSpecification {
-  return ['case', ['in', ['get', 'mode'], ['literal', ['ferry', 'shipping']]], '#2563eb', landColor(trackId)]
+  return blackIfClosed(['case', ['in', ['get', 'mode'], ['literal', ['ferry', 'shipping']]], '#2563eb',
+    ['case', trackFilter(trackId), '#000000', '#ffffff']])
 }
 
 function routeSize(base: number): maplibregl.ExpressionSpecification {
@@ -74,10 +82,10 @@ export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolea
       paint: { 'line-color': landColor(trackId), 'line-width': routeSize(3) } },
     { ...base, id: 'route-ferry', type: 'line', filter: ['==', ['get', 'mode'], 'ferry'],
       layout: { ...layout, 'line-cap': 'butt', 'line-join': 'round' },
-      paint: { 'line-color': '#2563eb', 'line-width': routeSize(3), 'line-dasharray': [3, 2] } },
+      paint: { 'line-color': WATER_COLOR, 'line-width': routeSize(3), 'line-dasharray': [3, 2] } },
     { ...base, id: 'route-shipping', type: 'line', filter: ['==', ['get', 'mode'], 'shipping'],
       layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#2563eb', 'line-width': routeSize(3), 'line-dasharray': [0.2, 2] } },
+      paint: { 'line-color': WATER_COLOR, 'line-width': routeSize(3), 'line-dasharray': [0.2, 2] } },
     { ...base, id: 'route-segment-points', type: 'circle',
       filter: ['==', ['geometry-type'], 'Point'], layout,
       paint: { 'circle-color': pointColor(trackId), 'circle-radius': routeSize(3) } },

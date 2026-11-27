@@ -15,6 +15,8 @@ import { routeUrls } from '../lib/route-urls'
 import { loadAllGeometries, recoverRoutes, routeNeedsRecovery } from '../lib/route-recovery'
 
 const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
+/** Restrictions a trip was planned with. Trips saved before this field existed use the defaults. */
+const tripRestrictions = (route?: PlannedRoute | null): RoutingRestrictions => route?.restrictions ? { ...route.restrictions } : { ...DEFAULT_ROUTING_RESTRICTIONS }
 const distanceKey = (route: PlannedRoute) => JSON.stringify([route.segmentIds, route.startNode, route.endNode,
   route.waypoints?.[0], route.waypoints?.[route.waypoints.length - 1]])
 
@@ -32,6 +34,12 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
   const [restrictions, setRestrictions] = useState<RoutingRestrictions>({ ...DEFAULT_ROUTING_RESTRICTIONS })
   const restrictionsRef = useRef(restrictions)
   restrictionsRef.current = restrictions
+  // Switch the restriction flags to the values stored in a trip.
+  const applyTripRestrictions = useCallback((route?: PlannedRoute | null) => {
+    const next = tripRestrictions(route)
+    restrictionsRef.current = next
+    setRestrictions(next)
+  }, [])
   const [blockedRequest, setBlockedRequest] = useState<{ reason: BlockedCountryReason; edit: WaypointEdit; routeId: string | null } | null>(null)
   const graph = useRef<IndexedGraph | null>(null)
   const geometryStore = useRef<RouteGeometryStore | null>(null)
@@ -47,7 +55,7 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
       const parsed = readPlannedRoutes(localStorage)
       routesRef.current = parsed
       setRoutes(parsed)
-      if (parsed.length) { activeRef.current = parsed[0].id; setActiveId(parsed[0].id) }
+      if (parsed.length) { activeRef.current = parsed[0].id; setActiveId(parsed[0].id); applyTripRestrictions(parsed[0]) }
     } catch (err) {
       console.error('Could not load saved routes:', err)
       setError('Saved routes could not be read. They have not been overwritten.')
@@ -55,7 +63,7 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     }
     loaded.current = true
     setSaved(true)
-  }, [])
+  }, [applyTripRestrictions])
 
   // Non-user updates (migration and undo) pass no action and do not add history.
   const update = useCallback((next: PlannedRoute[], nextActiveId: string | null, action?: string) => {
@@ -179,11 +187,12 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     setPreview(null)
     history.current.finishAction()
     activeRef.current = id; setActiveId(id); setError(null)
-  }, [])
+    applyTripRestrictions(routesRef.current.find(route => route.id === id))
+  }, [applyTripRestrictions])
   const newRoute = useCallback(() => {
     if (!loaded.current) return
     setBlockedRequest(null)
-    const route: PlannedRoute = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [] }
+    const route: PlannedRoute = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [], restrictions: { ...restrictionsRef.current } }
     setError(null)
     update([...routesRef.current, route], route.id, 'create')
   }, [update])
@@ -193,7 +202,8 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     const next = removePlannedRoute(routesRef.current, activeRef.current, id)
     setError(null)
     update(next.routes, next.activeId, 'delete')
-  }, [update])
+    if (next.activeId) applyTripRestrictions(next.routes.find(route => route.id === next.activeId))
+  }, [update, applyTripRestrictions])
   const rename = useCallback((id: string, name: string) => {
     const route = routesRef.current.find(item => item.id === id)
     if (!route || route.name === name) return
@@ -214,7 +224,8 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     if (!snapshot) return
     setError(null)
     update(snapshot.routes, snapshot.activeId)
-  }, [update])
+    if (snapshot.activeId) applyTripRestrictions(snapshot.routes.find(route => route.id === snapshot.activeId))
+  }, [update, applyTripRestrictions])
   const editWaypoint = useCallback((edit: WaypointEdit, previewOnly = false): boolean => {
     if (!graph.current || !loaded.current) return false
     const selected = graph.current.segments.get(edit.segmentId)
@@ -225,7 +236,7 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
       return false
     }
     let route = routesRef.current.find(item => item.id === activeRef.current)
-    if (!route) route = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [] }
+    if (!route) route = { id: newId(), name: `Route ${routesRef.current.length + 1}`, segmentIds: [], startNode: null, endNode: null, waypoints: [], restrictions: { ...restrictionsRef.current } }
     if (!routeIsConnected(route, graph.current)) { setError('This saved route does not match the current segment graph.'); return false }
     const edited = editRouteWaypoint(route, edit, graph.current, restrictionsRef.current)
     if (!edited) { if (!previewOnly) setError(strings.noConnection); return false }
@@ -261,9 +272,10 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     setBlockedRequest(null)
     setError(null)
     const route = routesRef.current.find(item => item.id === activeRef.current)
-    if (!replan || !route || !graph.current) return
-    const planned = replanWithRestrictions(route, graph.current, next)
-    if (planned) update(routesRef.current.map(item => item.id === route.id ? planned : item), route.id)
+    if (!route) return
+    // The flags belong to the active trip: store them there and re-route with them.
+    const planned = replan && graph.current ? replanWithRestrictions(route, graph.current, next) : null
+    update(routesRef.current.map(item => item.id === route.id ? { ...(planned ?? route), restrictions: { ...next } } : item), route.id, 'restrictions')
   }, [update])
   const confirmBlockedCountry = useCallback(() => {
     if (!blockedRequest || blockedRequest.routeId !== activeRef.current) { setBlockedRequest(null); return }

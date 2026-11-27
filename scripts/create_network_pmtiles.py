@@ -20,6 +20,7 @@ import tempfile
 
 from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints
 from network_geohash import geohash
+from segment_attributes import segment_attribute_values
 from network_country_status import load_country_statuses, overlanding_status
 
 
@@ -193,6 +194,8 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
         properties["country_code"] = countries[0]
     for i, code in enumerate(countries, 1):
         properties[f"country_{i}"] = code
+    # Hand-maintained attributes; only values that exist are written, so most features gain nothing.
+    properties.update(segment_attribute_values(segment))
     geometry = ({"type": "Point", "coordinates": coordinates[len(coordinates) // 2]} if as_point
                 else {"type": "LineString", "coordinates": coordinates})
     return {"type": "Feature", "properties": properties, "geometry": geometry}
@@ -385,7 +388,9 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
                 "name": references[s["id"]][0]["track_name"]},
              **routing_properties[s["id"]],
              **geometry_index[s["id"]],
-             **({"legacy_id": s["legacy_id"]} if s.get("legacy_id") else {})}
+             **({"legacy_id": s["legacy_id"]} if s.get("legacy_id") else {}),
+             # Hand-maintained attributes (duration, escort, permit, road speed, ...) used by the app.
+             **segment_attribute_values(s)}
             for s in segments]}
         report["geometry_sha256"] = graph["geometry_sha256"]
         report["geometry_bytes"] = staged_geometry.stat().st_size

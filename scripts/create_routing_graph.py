@@ -12,6 +12,7 @@ from pyproj import Geod
 
 from create_network_pmtiles import sha256
 from network_geohash import geohash
+from segment_attributes import segment_attribute_values
 from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_name
 
 CHUNK_SIZE = 196608  # Base64 characters; multiple of four and comfortably below Firestore's document limit.
@@ -103,6 +104,8 @@ def create_graph(network, source_hash, post_features, tile_report=None):
             data['overlanding'] = s['overlanding']
         if s.get('zone') is not None:
             data['zone'] = s['zone']
+        # Keep the hand-maintained attributes, so uploading the graph does not erase them from Firestore.
+        data.update(segment_attribute_values(s))
         edges.append({'id': sid, 'data': data, 'geometry_chunks': chunks})
         for side, node_id, other, direction in (('start', start, end, 'forward'), ('end', end, start, 'reverse')):
             adjacency[node_id].append({'segment_id': sid, 'end': side, 'direction': direction,

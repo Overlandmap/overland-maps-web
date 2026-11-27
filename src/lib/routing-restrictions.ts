@@ -17,15 +17,24 @@ export function blockedCountryReason(segment: PlannerSegment, restrictions: Rout
 
 export function segmentAllowed(graph: IndexedGraph, id: string, restrictions: RoutingRestrictions): boolean {
   const segment = graph.segments.get(id)
-  return !!segment && !blockedCountryReason(segment, restrictions, graph.countryStatuses)
+  if (!segment || blockedCountryReason(segment, restrictions, graph.countryStatuses)) return false
+  // "Exclude closed and bilateral" covers closed or bilateral segments as well as border posts.
+  return !(restrictions.excludeClosedBorders && segmentBlocksRouting(segment))
 }
 
-/** Border-post statuses 0 and 1 mean closed and bilateral respectively. */
+/** Border-post statuses 0 (closed), 1 (bilateral) and 4 (temporary closed) block routing. */
 export function borderPostBlocksRouting(status: unknown): boolean {
   if ((typeof status !== 'number' && typeof status !== 'string') || String(status).trim() === '') return false
-  return Number(status) === 0 || Number(status) === 1
+  return [0, 1, 4].includes(Number(status))
 }
 
+/**
+ * A segment's own is_open uses the same scale as border posts: 0 closed, 1 bilateral.
+ * A missing value means there is no information, so the segment stays usable.
+ */
+export function segmentBlocksRouting(segment: PlannerSegment): boolean {
+  return borderPostBlocksRouting(segment.is_open)
+}
 /** A closed or bilateral post disconnects incident segments without removing them. */
 export function nodeAllowsTransition(graph: IndexedGraph, node: string, restrictions: RoutingRestrictions): boolean {
   return !restrictions.excludeClosedBorders || !graph.closedBorderNodes?.has(node)

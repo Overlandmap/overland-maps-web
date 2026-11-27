@@ -105,7 +105,7 @@ class SegmentRoutesTests(unittest.TestCase):
                        "--input", str(a), str(b), "--input", str(c), "--output", str(output),
                        "--countries", str(empty), "--borders", str(empty), "--border-posts", str(empty),
                        "--zones", str(empty),
-                       "--tolerance", "0"]
+                       "--tolerance", "0", "--skip-firestore"]
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             network = json.loads(output.with_suffix(".json").read_text())
@@ -140,7 +140,7 @@ class SegmentRoutesTests(unittest.TestCase):
                 {"id": "TEST_COUNTRY", "parameters": {"adm0_a3": "TEST_COUNTRY", "overlanding": 2}}]}))
             defaults = [sys.executable, str(Path(__file__).with_name("segment_routes.py").resolve()),
                         "--borders", str(empty), "--border-posts", str(empty),
-                        "--tolerance", "0"]
+                        "--tolerance", "0", "--skip-firestore"]
             result = subprocess.run(defaults, cwd=root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             single = json.loads((root / "tracks-segmented.json").read_text())

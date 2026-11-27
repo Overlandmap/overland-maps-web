@@ -2,14 +2,14 @@
 const assert = require('node:assert/strict')
 const { indexPlannerGraph, routeIsConnected } = require('../src/lib/route-planner')
 const { editRouteWaypoint, replanWithRestrictions, removeRouteWaypoint } = require('../src/lib/waypoint-routing')
-const { blockedCountryReason, borderPostBlocksRouting, DEFAULT_ROUTING_RESTRICTIONS, routeAllowed } = require('../src/lib/routing-restrictions')
+const { blockedCountryReason, borderPostBlocksRouting, segmentBlocksRouting, segmentAllowed, DEFAULT_ROUTING_RESTRICTIONS, routeAllowed } = require('../src/lib/routing-restrictions')
 const { planRoutingLabels } = require('../src/lib/plan-routing-i18n')
 const { SUPPORTED_LANGUAGES } = require('../src/lib/i18n')
 const { planLabels } = require('../src/lib/plan-i18n')
 
 const safe = DEFAULT_ROUTING_RESTRICTIONS
-for (const value of [0, 1, '0', '1']) assert.equal(borderPostBlocksRouting(value), true)
-for (const value of [2, 3, null, undefined, '', 'unknown', false]) assert.equal(borderPostBlocksRouting(value), false)
+for (const value of [0, 1, 4, '0', '1', '4']) assert.equal(borderPostBlocksRouting(value), true)
+for (const value of [2, 3, -1, null, undefined, '', 'unknown', false]) assert.equal(borderPostBlocksRouting(value), false)
 const all = { avoidUnsafe: false, avoidRestricted: false }
 const allowUnsafe = { avoidUnsafe: false, avoidRestricted: true }
 const allowRestricted = { avoidUnsafe: true, avoidRestricted: false }
@@ -76,6 +76,40 @@ isolated.closedBorderNodes = new Set(['X'])
 const a = editRouteWaypoint(empty, { type: 'append', waypointId: 'a', segmentId: 'a', coordinate: [0, 0] }, isolated, borderOn)
 assert(a, 'A segment incident to a closed border remains selectable')
 assert.equal(editRouteWaypoint(a, { type: 'append', waypointId: 'b', segmentId: 'b', coordinate: [0, 0] }, isolated, borderOn), null)
+// Closed (0) and bilateral (1) segments, like border posts, are refused only while the flag is on.
+for (const value of [0, 1, 4]) assert.equal(segmentBlocksRouting({ is_open: value }), true)
+for (const value of [2, 3, -1, undefined, null]) assert.equal(segmentBlocksRouting({ is_open: value }), false)
+const segEdge = (id, start_node, end_node, length_m, is_open) => ({ id, start_node, end_node, length_m, overlanding: 3, ...(is_open === undefined ? {} : { is_open }) })
+const closedGraph = indexPlannerGraph({ segments: [
+  segEdge('a', 'S', 'X', 1), segEdge('c', 'T', 'E', 1),
+  segEdge('shortcut-closed', 'X', 'T', 1, 0), segEdge('shortcut-bilateral', 'X', 'T', 2, 1),
+  segEdge('detour-1', 'X', 'Y', 5, 2), segEdge('detour-2', 'Y', 'T', 5)
+] })
+const flagOn = { ...safe, excludeClosedBorders: true }
+const flagOff = { ...safe, excludeClosedBorders: false }
+const addClosed = (r, id, segment, filters) => editRouteWaypoint(r, { type: 'append', waypointId: id, segmentId: segment, coordinate: [0, 0] }, closedGraph, filters)
+assert.equal(segmentAllowed(closedGraph, 'shortcut-closed', flagOn), false)
+assert.equal(segmentAllowed(closedGraph, 'shortcut-bilateral', flagOn), false)
+assert.equal(segmentAllowed(closedGraph, 'detour-1', flagOn), true, 'is_open 2 stays usable')
+assert.equal(segmentAllowed(closedGraph, 'a', flagOn), true, 'A segment without is_open stays usable')
+assert.equal(segmentAllowed(closedGraph, 'shortcut-closed', flagOff), true)
+const closedStart = addClosed(empty, 'first', 'a', flagOn)
+const viaDetour = addClosed(closedStart, 'last', 'c', flagOn)
+assert.deepEqual(viaDetour.segmentIds, ['a', 'detour-1', 'detour-2', 'c'], 'Routing detours around closed and bilateral segments')
+const viaShortcut = addClosed(closedStart, 'last', 'c', flagOff)
+assert.deepEqual(viaShortcut.segmentIds, ['a', 'shortcut-closed', 'c'], 'With the flag off the closed segment is used')
+assert.equal(routeAllowed(viaShortcut, closedGraph, flagOn), false)
+assert.equal(routeAllowed(viaShortcut, closedGraph, flagOff), true)
+assert.deepEqual(replanWithRestrictions(viaShortcut, closedGraph, flagOn).segmentIds, ['a', 'detour-1', 'detour-2', 'c'])
+assert.deepEqual(replanWithRestrictions(viaDetour, closedGraph, flagOff).segmentIds, ['a', 'shortcut-closed', 'c'])
+assert.equal(addClosed(empty, 'bad', 'shortcut-closed', flagOn), null, 'A closed segment cannot be picked while the flag is on')
+assert(addClosed(empty, 'ok', 'shortcut-closed', flagOff), 'A closed segment can be picked when the flag is off')
+const noDetour = indexPlannerGraph({ segments: [segEdge('a', 'S', 'X', 1), segEdge('only', 'X', 'T', 1, 0), segEdge('c', 'T', 'E', 1)] })
+const noDetourStart = editRouteWaypoint(empty, { type: 'append', waypointId: 'p', segmentId: 'a', coordinate: [0, 0] }, noDetour, flagOn)
+assert.equal(editRouteWaypoint(noDetourStart, { type: 'append', waypointId: 'q', segmentId: 'c', coordinate: [0, 0] }, noDetour, flagOn), null)
+assert(editRouteWaypoint(noDetourStart, { type: 'append', waypointId: 'q', segmentId: 'c', coordinate: [0, 0] }, noDetour, flagOff))
+assert.equal(planRoutingLabels('en').closedBorders, 'Exclude closed and bilateral')
+for (const { code } of SUPPORTED_LANGUAGES) assert(planRoutingLabels(code).closedBordersHint.length > 0 && planRoutingLabels(code).closedBorders.length > 0)
 assert.equal(planLabels('en').mode, 'Plan your overland trip')
 for (const { code } of SUPPORTED_LANGUAGES) {
   const labels = planRoutingLabels(code)

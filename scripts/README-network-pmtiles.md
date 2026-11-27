@@ -40,6 +40,10 @@ It also carries `mode`, `countries` and the numeric `overlanding` status from
 the exported segment properties. The plan panel uses the country codes to
 display localized country badges and combine consecutive land segments in the
 same country; ferry and shipping tiles remain separate.
+Segments also carry the hand-maintained attributes (`duration_hours`,
+`duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`,
+`driver_included`) when the segmented network has them; absent values are
+omitted. See the segmentation README.
 Its `border_post_nodes` mapping links graph-node IDs to border-post IDs. This
 also supports nearby post associations where the node retains its original ID
 and coordinates; older graphs with post IDs as node IDs remain supported.
@@ -81,6 +85,7 @@ for the generated file's limitations.
 | `segment_length_km` | Segment length in kilometres, rounded to the nearest integer. |
 | `track_length_km` | Full length of the first referenced track in kilometres, rounded to the nearest integer. |
 | `start_node`, `end_node` | Endpoint node IDs. |
+| `duration_hours`, `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`, `driver_included` | Hand-maintained attributes copied from the segmented network (see the segmentation README). Each is written only when the segment has a value, so a missing property means "no information". `road_speed` is 0–4 (0 unknown, 1 very slow, 2 slow, 3 normal, 4 fast); the other fields are booleans or whole numbers. |
 
 Track lengths sum the lengths of every segment traversal across all track parts,
 including repeated traversals, before rounding. Shared segment features use their
@@ -97,7 +102,7 @@ should also carry the new country labels. The report records the hashes of the
 network, polygons and border-post files and how many country lists changed.
 Status values come from `public/data/countries.json`; use `--country-statuses`
 to select another country data file. The status is recalculated with the country
-labels for each export. Border-post `is_open` remains a node property only.
+labels for each export. The border posts' `is_open` stays on the `nodes` layer; a segment's own `is_open` comes from Firestore (see the attribute row below).
 
 ### `nodes` — Point
 

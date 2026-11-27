@@ -33,6 +33,14 @@ class RoutingGraphTests(unittest.TestCase):
         self.assertEqual(graph['nodes'][1]['data']['connections'][0]['direction'], 'reverse')
         self.assertEqual(graph['nodes'][1]['data']['connections'][0]['other_node_id'], 'a')
 
+    def test_segment_attributes_are_kept_so_uploading_does_not_erase_them(self):
+        source = self.fixture()
+        source['segments'][0].update(duration_hours=12, escort=False, road_speed=3, roro=None, is_open=0)
+        data = create_graph(source, '1234567890' * 7, [])['segments'][0]['data']
+        self.assertEqual((data['duration_hours'], data['escort'], data['road_speed'], data['is_open']), (12, False, 3, 0))
+        for absent in ('roro', 'permit', 'duration_days', 'unpaved', 'driver_included'):
+            self.assertNotIn(absent, data)
+
     def test_inconsistent_connections_are_rejected(self):
         source = self.fixture()
         source['nodes'][0]['connections'] = []

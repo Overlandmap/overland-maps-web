@@ -23,12 +23,28 @@ assert.deepEqual(layers.map(layer => layer.id), [...ROUTE_LAYER_IDS])
 assert(layers.every(layer => layer['source-layer'] === 'segments'))
 assert.equal(map.getLayer('route-land-outline').paint['line-color'], '#000000')
 assert.equal(map.getLayer('route-highlight').paint['line-color'], '#ffffff')
-for (const id of ['route-ferry', 'route-shipping']) assert.equal(map.getLayer(id).paint['line-color'], '#2563eb')
+const colorOf = (id, property, properties, zoom = 5) => expression.createExpression(map.getLayer(id).paint[property]).value
+  .evaluate({ zoom }, { type: 'LineString', properties }).toString()
+for (const id of ['route-ferry', 'route-shipping']) {
+  assert.equal(colorOf(id, 'line-color', { mode: 'ferry' }), '#2563eb')
+  assert.equal(colorOf(id, 'line-color', { mode: 'ferry', is_open: 2 }), '#2563eb')
+}
 for (const id of ['route-highlight-ferry', 'route-highlight-shipping']) assert.equal(map.getLayer(id).paint['line-color'], '#000000')
 assert(layers.indexOf(map.getLayer('route-land-outline')) < layers.indexOf(map.getLayer('route-highlight')))
 assert(layers.indexOf(map.getLayer('route-highlight')) < layers.indexOf(map.getLayer('route-land')))
 const colorBefore = expression.createExpression(map.getLayer('route-land').paint['line-color']).value
 assert.equal(colorBefore.evaluate({ zoom: 5 }, { type: 'LineString', properties: { id: 'a' } }).toString(), '#ffffff')
+// A closed segment (is_open 0 in the tile properties) is drawn black in every route layer.
+for (const [id, open] of [['route-land', '#ffffff'], ['route-ferry', '#2563eb'], ['route-shipping', '#2563eb']]) {
+  assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 0 }), '#000000', `${id} closed`)
+  assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 1 }), open, `${id} bilateral keeps its colour`)
+  assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 2 }), open, `${id} open keeps its colour`)
+  assert.equal(colorOf(id, 'line-color', { id: 'a' }), open, `${id} without is_open keeps its colour`)
+}
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'ferry', is_open: 0 }), '#000000')
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'ferry' }), '#2563eb')
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'land', is_open: 0 }), '#000000')
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'land' }), '#ffffff')
 assert.deepEqual(layers.find(layer => layer.id === 'route-ferry').paint['line-dasharray'], [3, 2])
 assert.deepEqual(layers.find(layer => layer.id === 'route-shipping').paint['line-dasharray'], [0.2, 2])
 for (const id of ['route-land', 'route-ferry', 'route-shipping']) {
@@ -68,6 +84,9 @@ setHighlightedTrack(map, 'route-001')
 const colorAfter = expression.createExpression(map.getLayer('route-land').paint['line-color']).value
 assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-001"}]' } }).toString(), '#000000')
 assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-002"}]' } }).toString(), '#ffffff')
+// Selecting a track must not repaint a closed segment.
+assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-002"}]', is_open: 0 } }).toString(), '#000000')
+assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-001"}]', is_open: 0 } }).toString(), '#000000')
 assert.deepEqual(map.getLayer('route-highlight').filter, ['all', ['==', ['get', 'mode'], 'land'], ['in', '"track_id":"route-001"', ['coalesce', ['get', 'tracks'], '']]])
 setHighlightedSegment(map, 'segment-selected')
 assert.equal(map.getLayer('route-segment-selected').paint['line-color'], '#000000')

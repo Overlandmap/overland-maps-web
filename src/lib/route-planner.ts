@@ -1,10 +1,31 @@
 /** A compact, undirected routing graph; source tracks do not define one-way rules. */
+import type { RoutingRestrictions } from './routing-restrictions'
 export type RouteCoordinate = [number, number]
 export type TravelDirection = 'forward' | 'reverse'
 export interface PlanWaypoint { id: string; coordinate: RouteCoordinate; segmentId: string; segmentIndex: number; direction?: TravelDirection }
-export interface PlannerSegment { id: string; start_node: string; end_node: string; length_m: number; legacy_id?: string; name?: string; start_coordinate?: RouteCoordinate; end_coordinate?: RouteCoordinate; mode?: 'land' | 'ferry' | 'shipping'; countries?: string[]; overlanding?: number; geometry_offset?: number; geometry_length?: number }
+/** Hand-maintained segment attributes (Firestore `segment` collection). A missing field means "no information". */
+export interface SegmentAttributes {
+  /** Duration of the segment in hours and in days. */
+  duration_hours?: number
+  duration_days?: number
+  /** Land only: true = an escort is needed; false or missing = normal. */
+  escort?: boolean
+  /** Land only: true = a permit is needed; false or missing = free. */
+  permit?: boolean
+  /** Land only: 0 or missing = unknown, 1 very slow (0-15 km/h), 2 slow (15-60), 3 normal (60-100), 4 fast (100-130). */
+  road_speed?: 0 | 1 | 2 | 3 | 4
+  /** Land only: unpaved road; missing = false. */
+  unpaved?: boolean
+  /** Shipping only: true = RoRO; false or missing = container. */
+  roro?: boolean
+  /** Ferry only: true = the driver travels with the vehicle, false = separately. */
+  driver_included?: boolean
+  /** Status of the segment (int64 from Firestore, imported unchanged); missing = no information. */
+  is_open?: number
+}
+export interface PlannerSegment extends SegmentAttributes { id: string; start_node: string; end_node: string; length_m: number; legacy_id?: string; name?: string; start_coordinate?: RouteCoordinate; end_coordinate?: RouteCoordinate; mode?: 'land' | 'ferry' | 'shipping'; countries?: string[]; overlanding?: number; geometry_offset?: number; geometry_length?: number }
 export interface PlannerGraph { segments: PlannerSegment[]; archive_sha256?: string; geometry_sha256?: string; border_post_nodes?: Record<string, string> }
-export interface PlannedRoute { id: string; name: string; segmentIds: string[]; startNode: string | null; endNode: string | null; distance_m?: number; waypoints?: PlanWaypoint[]; color?: string; visible?: boolean; displayGeometry?: GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.Point>; displayGeometryKey?: string }
+export interface PlannedRoute { id: string; name: string; segmentIds: string[]; startNode: string | null; endNode: string | null; distance_m?: number; waypoints?: PlanWaypoint[]; color?: string; visible?: boolean; /** Routing restrictions the trip was planned with; undefined on trips saved before this field existed. */ restrictions?: RoutingRestrictions; displayGeometry?: GeoJSON.FeatureCollection<GeoJSON.LineString | GeoJSON.Point>; displayGeometryKey?: string }
 interface GraphStep { segmentId: string; to: string; length_m: number }
 export interface IndexedGraph { segments: Map<string, PlannerSegment>; adjacency: Map<string, GraphStep[]>; borderPostNodes?: ReadonlyMap<string, string>; closedBorderNodes?: ReadonlySet<string>; countryStatuses?: ReadonlyMap<string, number>; geometries?: Map<string, import('./route-geometry').SegmentGeometry> }
 

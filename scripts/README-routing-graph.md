@@ -55,7 +55,9 @@ each other. Dry runs without `--execute` only validate the file.
   the linked nodes. If a `land` segment is matched to a single country, its code
   is stored in `country` (with no `countries` field); multi-country or `ferry`
   segments store `countries`. `overlanding` and `zone` are included when present
-  on the segment. `tracks` records every original track, its zero-based segment
+  on the segment, and so are the hand-maintained attributes `duration_hours`,
+  `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro` and
+  `driver_included` (see the segmentation README), so an upload keeps them. `tracks` records every original track, its zero-based segment
   index and traversal direction.
 - `node/{node_id}` has a `location`, optional border-post details or port name,
   and `connections`. Each connection specifies `segment_id`, which `end` of

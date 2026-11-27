@@ -11,7 +11,7 @@ interface RoutingLabels {
 const labels: Record<SupportedLanguage, RoutingLabels> = {
   en: {
     geometryLoading: "Loading route geometry…", geometryUnavailable: "Route geometry is unavailable. Regenerate and deploy the route archive with its geometry file.",
-    closedBorders: 'Exclude closed and bilateral borders', closedBordersHint: 'When on, routes cannot cross closed or bilateral border posts.',
+    closedBorders: 'Exclude closed and bilateral', closedBordersHint: 'When on, routes cannot cross closed or bilateral border posts or use closed or bilateral segments.',
     tools: 'Trip planning tools', unsafe: 'Unsafe countries', restricted: 'Restricted access countries', excluded: 'Excluded', allowed: 'Allowed',
     unsafeHint: 'When on, avoid unsafe countries and countries where overland access is forbidden.', restrictedHint: 'When on, avoid countries with restricted overland access.', blockedTitle: 'Country excluded from routing',
     messages: {
@@ -23,7 +23,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   fr: {
     geometryLoading: "Chargement du tracé…", geometryUnavailable: "Le tracé est indisponible. Régénérez et déployez l’archive et son fichier de géométrie.",
-    closedBorders: 'Exclure les frontières fermées ou bilatérales', closedBordersHint: 'Activé : les itinéraires ne traversent pas les postes-frontières fermés ou bilatéraux.',
+    closedBorders: 'Exclure fermés et bilatéraux', closedBordersHint: 'Activé : les itinéraires ne passent ni par les postes-frontières ni par les tronçons fermés ou bilatéraux.',
     tools: 'Outils de planification', unsafe: 'Pays dangereux', restricted: 'Pays à accès restreint', excluded: 'Exclus', allowed: 'Autorisés',
     unsafeHint: 'Activé : éviter les pays dangereux ou interdits aux voyageurs en véhicule.', restrictedHint: 'Activé : éviter les pays à accès restreint.', blockedTitle: 'Pays exclu du calcul',
     messages: {
@@ -35,7 +35,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   de: {
     geometryLoading: "Routengeometrie wird geladen…", geometryUnavailable: "Die Routengeometrie ist nicht verfügbar. Erstellen und veröffentlichen Sie das Routenarchiv mit seiner Geometriedatei erneut.",
-    closedBorders: 'Geschlossene und bilaterale Grenzen ausschließen', closedBordersHint: 'Wenn aktiviert, werden geschlossene und bilaterale Grenzübergänge vermieden.',
+    closedBorders: 'Geschlossene und bilaterale ausschließen', closedBordersHint: 'Wenn aktiviert, werden geschlossene und bilaterale Grenzübergänge und Abschnitte vermieden.',
     tools: 'Reiseplanungswerkzeuge', unsafe: 'Unsichere Länder', restricted: 'Länder mit Zugangsbeschränkungen', excluded: 'Ausgeschlossen', allowed: 'Erlaubt',
     unsafeHint: 'Wenn aktiviert, unsichere Länder und Länder mit verbotenem Zugang auf dem Landweg vermeiden.', restrictedHint: 'Wenn aktiviert, Länder mit eingeschränktem Zugang vermeiden.', blockedTitle: 'Land von der Routenplanung ausgeschlossen',
     messages: {
@@ -47,7 +47,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   es: {
     geometryLoading: "Cargando el trazado…", geometryUnavailable: "El trazado no está disponible. Regenera y publica el archivo de rutas con su archivo de geometría.",
-    closedBorders: 'Excluir fronteras cerradas y bilaterales', closedBordersHint: 'Activado: las rutas no cruzan puestos fronterizos cerrados o bilaterales.',
+    closedBorders: 'Excluir cerrados y bilaterales', closedBordersHint: 'Activado: las rutas no cruzan puestos fronterizos ni usan tramos cerrados o bilaterales.',
     tools: 'Herramientas de planificación', unsafe: 'Países inseguros', restricted: 'Países de acceso restringido', excluded: 'Excluidos', allowed: 'Permitidos',
     unsafeHint: 'Activado: evitar países inseguros y países donde el acceso terrestre está prohibido.', restrictedHint: 'Activado: evitar países con acceso terrestre restringido.', blockedTitle: 'País excluido del cálculo',
     messages: {
@@ -59,7 +59,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   it: {
     geometryLoading: "Caricamento del tracciato…", geometryUnavailable: "Il tracciato non è disponibile. Rigenera e pubblica l’archivio dei percorsi con il relativo file di geometria.",
-    closedBorders: 'Escludi frontiere chiuse e bilaterali', closedBordersHint: 'Attivo: i percorsi non attraversano i valichi di frontiera chiusi o bilaterali.',
+    closedBorders: 'Escludi chiusi e bilaterali', closedBordersHint: 'Attivo: i percorsi non attraversano valichi di frontiera né usano tratti chiusi o bilaterali.',
     tools: 'Strumenti di pianificazione', unsafe: 'Paesi non sicuri', restricted: 'Paesi ad accesso limitato', excluded: 'Esclusi', allowed: 'Consentiti',
     unsafeHint: 'Attivo: evitare paesi non sicuri e paesi con accesso via terra vietato.', restrictedHint: 'Attivo: evitare paesi con accesso via terra limitato.', blockedTitle: 'Paese escluso dal calcolo',
     messages: {
@@ -71,7 +71,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   nl: {
     geometryLoading: "Routegeometrie laden…", geometryUnavailable: "De routegeometrie is niet beschikbaar. Genereer en publiceer het routearchief met het geometriebestand opnieuw.",
-    closedBorders: 'Gesloten en bilaterale grenzen uitsluiten', closedBordersHint: 'Aan: routes gaan niet langs gesloten of bilaterale grensposten.',
+    closedBorders: 'Gesloten en bilaterale uitsluiten', closedBordersHint: 'Aan: routes gaan niet langs gesloten of bilaterale grensposten en gebruiken geen gesloten of bilaterale segmenten.',
     tools: 'Reisplanning', unsafe: 'Onveilige landen', restricted: 'Landen met beperkte toegang', excluded: 'Uitgesloten', allowed: 'Toegestaan',
     unsafeHint: 'Aan: vermijd onveilige landen en landen waar toegang over land verboden is.', restrictedHint: 'Aan: vermijd landen met beperkte toegang over land.', blockedTitle: 'Land uitgesloten van routeberekening',
     messages: {
@@ -83,7 +83,7 @@ const labels: Record<SupportedLanguage, RoutingLabels> = {
   },
   ru: {
     geometryLoading: "Загрузка геометрии маршрута…", geometryUnavailable: "Геометрия маршрута недоступна. Создайте и опубликуйте архив маршрутов вместе с файлом геометрии.",
-    closedBorders: 'Исключить закрытые и двусторонние границы', closedBordersHint: 'При включении маршруты не проходят через закрытые или двусторонние пограничные пункты.',
+    closedBorders: 'Исключить закрытые и двусторонние', closedBordersHint: 'При включении маршруты не проходят через закрытые или двусторонние пограничные пункты и не используют закрытые или двусторонние участки.',
     tools: 'Инструменты планирования', unsafe: 'Небезопасные страны', restricted: 'Страны с ограниченным доступом', excluded: 'Исключены', allowed: 'Разрешены',
     unsafeHint: 'Включено: избегать небезопасных стран и стран, где въезд по суше запрещён.', restrictedHint: 'Включено: избегать стран с ограниченным доступом по суше.', blockedTitle: 'Страна исключена из расчёта',
     messages: {

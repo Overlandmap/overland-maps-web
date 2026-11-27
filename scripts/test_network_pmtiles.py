@@ -63,18 +63,23 @@ class NetworkPMTilesTests(unittest.TestCase):
         self.assertEqual(tracks["t"]["segment_ids"], ["a", "b"])
         self.assertEqual(tracks["u"]["segment_ids"], ["a"])
 
-    def test_segment_uses_country_overlanding_instead_of_border_open_status(self):
+    def test_segment_is_open_is_its_own_value_and_overlanding_comes_from_the_countries(self):
         segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": [],
                    "mode": "land", "length_m": 1, "start_node": "a", "end_node": "b", "is_open": 0}
-        self.assertNotIn("is_open", segment_feature(segment)["properties"])
+        # The segment's own is_open (from Firestore) is exported as is, including 0.
+        self.assertEqual(segment_feature(segment)["properties"]["is_open"], 0)
         self.assertNotIn("overlanding", segment_feature(segment)["properties"])
+        del segment["is_open"]
+        self.assertNotIn("is_open", segment_feature(segment)["properties"])
+        segment["is_open"] = 0
         segment["countries"] = ["AAA", "BBB"]
         self.assertEqual(segment_feature(segment, country_statuses={"AAA": 3, "BBB": 1})["properties"]["overlanding"], 1)
 
-    def test_shipping_track_sets_mode_and_strips_prefix(self):
+    def test_shipping_mode_comes_from_the_segment_and_names_are_used_as_stored(self):
+        # The segmenter records shipping in the segment mode and no longer prefixes track names.
         segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": ["AAA"],
-                   "mode": "land", "length_m": 100, "start_node": "a", "end_node": "b"}
-        refs = {"s": [{"track_id": "r1", "track_name": "Shipping Singapore - Tokyo", "index": 2, "direction": "forward"},
+                   "mode": "shipping", "length_m": 100, "start_node": "a", "end_node": "b"}
+        refs = {"s": [{"track_id": "r1", "track_name": "Singapore - Tokyo", "index": 2, "direction": "forward"},
                       {"track_id": "r2", "track_name": "Another track", "index": 0, "direction": "reverse"}]}
         props = segment_feature(segment, references=refs)["properties"]
         self.assertEqual(props["mode"], "shipping")
@@ -82,11 +87,12 @@ class NetworkPMTilesTests(unittest.TestCase):
         self.assertEqual(props["index"], 2)
         self.assertEqual(props["country_code"], "AAA")
         self.assertEqual(len(json.loads(props["tracks"])), 2)
-        refs["s"][0]["track_name"] = "shipping Lowercase"
-        self.assertEqual(segment_feature(segment, references=refs)["properties"]["name"], "Lowercase")
-        refs["s"][0]["track_name"] = "Shippington"
-        self.assertEqual(segment_feature(segment, references=refs)["properties"]["mode"], "land")
-
+        # A land segment is not turned into shipping by its track name.
+        land = dict(segment, mode="land")
+        refs["s"][0]["track_name"] = "Shipping Lookalike"
+        props = segment_feature(land, references=refs)["properties"]
+        self.assertEqual(props["mode"], "land")
+        self.assertEqual(props["name"], "Shipping Lookalike")
     def test_nodes_include_border_posts_and_ports_only(self):
         node = {"id": "node-1", "coordinate": [1, 2], "border_post_id": "post-1"}
         props = node_feature(node, {"post-1": {"name": "Crossing name", "is_open": 0}},
@@ -170,7 +176,8 @@ class NetworkPMTilesTests(unittest.TestCase):
                 "geometry": {"type": "Point", "coordinates": [0, 0]}}]}
             segment = {"id": "segment-1", "coordinates": [[0, 0], [4, 1]], "countries": ["OLD"],
                        "country": "OLD", "mode": "land", "length_m": metres((0, 0), (4, 1)),
-                       "start_node": "node-1", "end_node": "node-2"}
+                       "start_node": "node-1", "end_node": "node-2",
+                       "duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2, "is_open": 0}
             tiny = {"id": "segment-tiny", "coordinates": [[4, 1], [4.00000001, 1]], "countries": [],
                     "country": None, "mode": "land", "length_m": metres((4, 1), (4.00000001, 1)),
                     "start_node": "node-2", "end_node": "node-3"}
@@ -200,6 +207,12 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual(graph["segments"][0]["mode"], "land")
             self.assertEqual(graph["segments"][0]["countries"], ["AAA", "BBB"])
             self.assertEqual(graph["segments"][0]["overlanding"], 1)
+            # Hand-maintained attributes reach the app's graph; false is a value, absent fields stay absent.
+            self.assertEqual({k: graph["segments"][0][k] for k in ("duration_hours", "permit", "unpaved", "road_speed", "is_open")},
+                             {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2, "is_open": 0})
+            for absent in ("duration_days", "escort", "roro", "driver_included"):
+                self.assertNotIn(absent, graph["segments"][0])
+            self.assertNotIn("duration_hours", graph["segments"][1])
             geometry_path = Path(str(output) + ".geometry")
             self.assertEqual(graph["geometry_sha256"], __import__('hashlib').sha256(geometry_path.read_bytes()).hexdigest())
             for source_segment, edge in zip(network['segments'], graph['segments']):
@@ -227,7 +240,7 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual(props["id"], "segment-1")
             self.assertEqual(props["countries"], "AAA,BBB")
             self.assertEqual(props["overlanding"], 1)
-            self.assertNotIn("is_open", props)
+            self.assertEqual(props["is_open"], 0)
             self.assertEqual((props["country_1"], props["country_2"]), ("AAA", "BBB"))
             point_props = {f["properties"]["id"]: f["properties"] for f in layers["nodes"]}
             self.assertEqual(point_props["node-1"]["border_post"], "post-1")
@@ -238,6 +251,13 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual(props["track_length_km"], index["tracks"]["r"]["length_km"])
             self.assertEqual(props["name"], "Test track")
             self.assertEqual(props["index"], 0)
+            # Hand-maintained attributes are in the tiles too: false is kept, absent values are not written.
+            self.assertEqual({k: props[k] for k in ("duration_hours", "permit", "unpaved", "road_speed")},
+                             {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2})
+            self.assertNotIn("is_open", segments["segment-tiny"]["properties"])
+            for absent in ("duration_days", "escort", "roro", "driver_included"):
+                self.assertNotIn(absent, props)
+            self.assertNotIn("duration_hours", segments["segment-tiny"]["properties"])
 
 
 if __name__ == "__main__":

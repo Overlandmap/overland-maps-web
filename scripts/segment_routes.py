@@ -1804,6 +1804,9 @@ def main():
                         help="International border ways (default: international_borders.geojson)")
     parser.add_argument("--border-posts", default="public/data/border-posts.geojson")
     parser.add_argument("--tolerance", type=float, default=1000)
+    parser.add_argument("--firestore-project", help="Firebase project holding the `segment` collection whose attributes are merged "
+                        "into the segments (default: from FIREBASE_SERVICE_ACCOUNT_KEY or NEXT_PUBLIC_FIREBASE_PROJECT_ID)")
+    parser.add_argument("--skip-firestore", action="store_true", help="Do not read segment attributes from Firestore")
     args = parser.parse_args()
     inputs = [path for group in args.input for path in group] if args.input else ["tracks.GPX"]
     if not 0 <= args.tolerance <= 1000:
@@ -1811,6 +1814,14 @@ def main():
     if any(Path(path).resolve() == Path(args.output).resolve() for path in inputs):
         parser.error("Output must differ from every input")
     start = time.monotonic()
+    # Read Firestore first so a missing credential fails now rather than after the segmentation.
+    attribute_documents = None
+    if not args.skip_firestore:
+        from segment_attributes import fetch_segment_documents
+        try:
+            attribute_documents = fetch_segment_documents(args.firestore_project)
+        except RuntimeError as error:
+            parser.error(str(error))
     country_statuses = load_country_statuses(args.country_statuses)
     zone_path = Path(args.zones)
     zone_features = features(zone_path) if zone_path.exists() or args.zones != "public/data/zones.geojson" else []
@@ -1821,6 +1832,12 @@ def main():
     def source(path):
         return {"path": str(path), "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
 
+    # The segment IDs exist only now, so the hand-maintained attributes are merged in after the build.
+    if attribute_documents is not None:
+        from segment_attributes import apply_segment_attributes
+        apply_segment_attributes(network, attribute_documents)
+    else:
+        network["report"]["segment_attributes"] = {"skipped": True}
     gpx_sources = [source(path) for path in inputs]
     network["report"]["sources"] = {"gpx": gpx_sources[0], "gpx_inputs": gpx_sources,
                                     "countries": source(args.countries), "borders": source(args.borders),

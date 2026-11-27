@@ -9,6 +9,11 @@ function validDisplayGeometry(value: any): boolean {
       f.geometry?.type === 'LineString' && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length >= 2 && f.geometry.coordinates.every(point)))
 }
 
+function validRestrictions(value: any): boolean {
+  return !!value && typeof value === 'object' && typeof value.avoidUnsafe === 'boolean' && typeof value.avoidRestricted === 'boolean' &&
+    (value.excludeClosedBorders === undefined || typeof value.excludeClosedBorders === 'boolean')
+}
+
 export function readPlannedRoutes(storage: Pick<Storage, 'getItem'>): PlannedRoute[] {
   const stored = storage.getItem(PLANNED_ROUTES_KEY)
   if (!stored) return []
@@ -19,6 +24,7 @@ export function readPlannedRoutes(storage: Pick<Storage, 'getItem'>): PlannedRou
     (route.distance_m === undefined || (typeof route.distance_m === 'number' && Number.isFinite(route.distance_m) && route.distance_m >= 0)) &&
     (route.color === undefined || (typeof route.color === 'string' && /^#[0-9a-f]{6}$/i.test(route.color))) &&
     (route.visible === undefined || typeof route.visible === 'boolean') &&
+    (route.restrictions === undefined || validRestrictions(route.restrictions)) &&
     (route.displayGeometry === undefined || validDisplayGeometry(route.displayGeometry)) &&
     (route.displayGeometryKey === undefined || typeof route.displayGeometryKey === 'string') &&
     (route.waypoints === undefined || (Array.isArray(route.waypoints) && new Set(route.waypoints.map((point: any) => point?.id)).size === route.waypoints.length &&

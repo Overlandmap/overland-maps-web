@@ -10,7 +10,8 @@ const props = { language: 'en', canUndo: true, onUndo: () => undone++,
 const markup = renderToStaticMarkup(React.createElement(PlanTools, props))
 assert.equal((markup.match(/aria-checked="true"/g) || []).length, 3)
 assert(markup.includes('Unsafe countries')); assert(markup.includes('Restricted access countries'))
-assert(markup.includes('Exclude closed and bilateral borders'))
+assert(markup.includes('Exclude closed and bilateral'))
+assert(!markup.includes('Exclude closed and bilateral borders'))
 function elements(element) {
   if (!React.isValidElement(element)) return []
   return [element, ...React.Children.toArray(element.props.children).flatMap(elements)]
@@ -19,7 +20,7 @@ const buttons = elements(PlanTools(props)).filter(element => element.type === 'b
 buttons[0].props.onClick(); assert.equal(undone, 1)
 buttons.find(button => button.props['aria-label'] === 'Unsafe countries').props.onClick()
 assert.deepEqual(changed, { avoidUnsafe: false, avoidRestricted: true, excludeClosedBorders: true })
-buttons.find(button => button.props['aria-label'] === 'Exclude closed and bilateral borders').props.onClick()
+buttons.find(button => button.props['aria-label'] === 'Exclude closed and bilateral').props.onClick()
 assert.deepEqual(changed, { avoidUnsafe: true, avoidRestricted: true, excludeClosedBorders: false })
 for (const reason of ['unsafe', 'forbidden', 'restricted']) {
   const dialog = renderToStaticMarkup(React.createElement(CountryRoutingPrompt, { reason, language: 'fr', onAllow() {}, onDismiss() {} }))
