@@ -71,7 +71,7 @@ for the generated file's limitations.
 | `index` | Zero-based position in the first land track, counting across parts. |
 | `tracks` | JSON string containing every track ID, name, zero-based index, part index and direction for this segment. |
 | `country_code` | `ADM0_A3` code when exactly one country qualifies. |
-| `countries` | Comma-separated qualifying codes for land, or the two ferry endpoint codes in first-track order (including duplicates). |
+| `countries` | Comma-separated qualifying codes for land, or, for `ferry` and `shipping` segments, the two endpoint codes in first-track order (including duplicates). |
 | `country_count` | Number of qualifying country codes. |
 | `country_1`, `country_2`, … | Individual qualifying country codes, useful for filters on multi-country segments. |
 | `overlanding` | Numeric country status: 0 forbidden, 1 dangerous, 2 restricted, 3 open. For multiple countries, the most restrictive known value; omitted when none is known. |

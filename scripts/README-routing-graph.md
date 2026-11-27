@@ -8,9 +8,14 @@ creates only `segment` and `node` entities and segment geometry subcollections.
 ```sh
 /tmp/overland-routes-venv/bin/python scripts/create_routing_graph.py
 node scripts/upload-routing-graph.js                         # validation only
-node scripts/upload-routing-graph.js --project PROJECT_ID --execute
+node scripts/upload-routing-graph.js --project PROJECT_ID --execute                 # update both
+node scripts/upload-routing-graph.js --project PROJECT_ID --execute --upload nodes  # nodes only
+node scripts/upload-routing-graph.js --project PROJECT_ID --execute --mode delete   # replace all
 ```
 
+The defaults read `combined-segmented-post-matched.json` and the matching
+`routes.pmtiles.report.json`, the same network and report that
+`create_network_pmtiles.py --output routes.pmtiles` produces for the app.
 Regenerate with `--force` if the output already exists. Use `--input`,
 `--border-posts`, `--tile-report` and `--output` to change the inputs and
 output. The PMTiles report supplies port names and ferry endpoint country codes;
@@ -20,14 +25,30 @@ it: port names and ferry endpoint countries will then not be enriched.
 The uploader uses `FIREBASE_SERVICE_ACCOUNT_KEY` (a JSON service account, as in
 the other project scripts) or Application Default Credentials. `--project` is
 required for writes; it must match the service account project when specified.
-Set `FIRESTORE_EMULATOR_HOST` to target an emulator. Running with
-`--execute --project PROJECT_ID` replaces existing `segment`, `node`, and
-`geometry` documents in Firestore, deleting any obsolete documents that are no
-longer present in the new graph.
+Set `FIRESTORE_EMULATOR_HOST` to target an emulator.
+
+Options:
+- `--upload segments|nodes|both` selects the collections to write (default `both`).
+  `segment` documents include their `geometry` subcollection.
+- `--mode update` (default) overwrites the documents in the graph and never
+  deletes others. Stale geometry chunks beyond a segment's chunk count are
+  removed from each segment being written. Documents that are not in the graph
+  are listed in the output and left in place.
+- `--mode delete` first deletes every existing document in the selected
+  collections, then uploads the graph. Use it to remove documents from an older
+  network, such as segments with the previous ID format.
+
+Uploading only one type leaves the other unchanged, so the two may not match
+each other. Dry runs without `--execute` only validate the file.
 
 ## Model
 
-- `segment/{segment_id}` is an edge. `start_node_id` and `end_node_id` are
+- `segment/{segment_id}` is an edge. The document ID is the segment ID: the
+  five-character geohashes of the segment's start and end points, sorted and
+  joined by `-`, with a 12-character suffix for parallel segments between the
+  same two cells (for example `u09tv-u0dpr` or `u09tv-u0dpr-3f9a0c1b2d4e`). The
+  uploader rejects any other ID format, so regenerate graphs built before this
+  change. `start_node_id` and `end_node_id` are
   Firestore document IDs in `node`. `start_vertex` and `end_vertex` describe
   the first and last original geometry vertices. `length_m` is the original
   geometry length; `routing_length_m` also includes the straight connectors to

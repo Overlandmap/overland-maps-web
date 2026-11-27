@@ -51,3 +51,5 @@ pmtiles
 
 # keys, etc.
 .env
+# python compile cache
+scripts/__pycache__/

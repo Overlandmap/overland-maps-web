@@ -12,6 +12,7 @@ import type { SupportedLanguage } from '../lib/i18n'
 import { displayGeometryKey, fullRouteGeometry, RouteGeometryStore, trimRouteGeometry } from '../lib/route-geometry'
 import { usePlanRouteGeometry } from './usePlanRouteGeometry'
 import { routeUrls } from '../lib/route-urls'
+import { loadAllGeometries, recoverRoutes, routeNeedsRecovery } from '../lib/route-recovery'
 
 const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
 const distanceKey = (route: PlannedRoute) => JSON.stringify([route.segmentIds, route.startNode, route.endNode,
@@ -19,6 +20,8 @@ const distanceKey = (route: PlannedRoute) => JSON.stringify([route.segmentIds, r
 
 export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 'en') {
   const strings = planRoutingLabels(language)
+  const staleRoutesLabel = useRef(strings.staleRoutes)
+  staleRoutesLabel.current = strings.staleRoutes
   const [routes, setRoutes] = useState<PlannedRoute[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
@@ -135,13 +138,35 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
       // Populate totals for legacy saved routes and refresh them if the graph changed.
       const refreshed = updateRouteDistances(migratePlannedRoutes(routesRef.current, graph.current)
         .map(route => initializeRouteWaypoints(route, graph.current!)), graph.current)
-      if (loaded.current && refreshed.some((route, index) => route !== routesRef.current[index])) {
-        routesRef.current = refreshed
-        setRoutes(refreshed)
-        try { writePlannedRoutes(localStorage, refreshed); setSaved(true) }
-        catch (err) { console.warn('Could not persist migrated route metadata:', err) }
+      const publish = (next: PlannedRoute[]) => {
+        if (loaded.current && next.some((route, index) => route !== routesRef.current[index])) {
+          routesRef.current = next
+          setRoutes(next)
+          try { writePlannedRoutes(localStorage, next); setSaved(true) }
+          catch (err) { console.warn('Could not persist migrated route metadata:', err) }
+        }
       }
-      setReady(true)
+      const indexedGraph = graph.current, store = geometryStore.current
+      if (!refreshed.some(route => routeNeedsRecovery(route, indexedGraph)) || !store) {
+        publish(refreshed)
+        setReady(true)
+        return
+      }
+      // The network was regenerated and some saved routes refer to segments it no longer has:
+      // match their waypoints to the nearest current segments and recalculate the path.
+      return loadAllGeometries(Array.from(indexedGraph.segments.values()), segment => store.get(segment)).then(geometries => {
+        const result = recoverRoutes(refreshed, indexedGraph, geometries)
+        publish(result.routes)
+        if (result.failed.length) {
+          const names = result.failed.map(id => refreshed.find(route => route.id === id)?.name || id).join(', ')
+          setError(`${staleRoutesLabel.current} ${names}`)
+        }
+        setReady(true)
+      }).catch(err => {
+        console.error('Could not recalculate saved routes:', err)
+        publish(refreshed)
+        setReady(true)
+      })
     }).catch(err => {
       if (err.name !== 'AbortError') { console.error('Could not load route graph:', err); setError('Could not load the route graph or border-post statuses. Check the route files and border-post data.') }
     })

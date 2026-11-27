@@ -12,7 +12,7 @@ from pyproj import Geod
 
 from create_network_pmtiles import sha256
 from network_geohash import geohash
-from network_tile_enrichment import track_references, ferry_name
+from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_name
 
 CHUNK_SIZE = 196608  # Base64 characters; multiple of four and comfortably below Firestore's document limit.
 GEOD = Geod(ellps='WGS84')
@@ -76,7 +76,7 @@ def create_graph(network, source_hash, post_features, tile_report=None):
             raise ValueError(f'Invalid length for {sid}')
         mode = s.get('mode', 'land')
         countries = s.get('countries', [])
-        if mode == 'ferry' and tile_report:
+        if mode in ENDPOINT_COUNTRY_MODES and tile_report:
             evidence = tile_report.get('ferry_endpoint_countries', {})
             keys = [f'{coord[0]:.12f},{coord[1]:.12f}' for coord in (coords[0], coords[-1])]
             if any(key not in evidence for key in keys):
@@ -152,9 +152,10 @@ def create_graph(network, source_hash, post_features, tile_report=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', default='combined-segmented.json')
+    parser.add_argument('--input', default='combined-segmented-post-matched.json',
+                        help='Segmented network JSON; must be the one the PMTiles archive was built from')
     parser.add_argument('--border-posts', default='public/data/border-posts.geojson')
-    parser.add_argument('--tile-report', default='segments-nodes-detailed.pmtiles.report.json',
+    parser.add_argument('--tile-report', default='routes.pmtiles.report.json',
                         help='Optional PMTiles report used for port names; use an empty string to omit')
     parser.add_argument('--output', default='routing-graph.json')
     parser.add_argument('--force', action='store_true')

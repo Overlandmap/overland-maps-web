@@ -87,8 +87,9 @@ to publish those associations. Existing output files are protected unless
 `--force` is supplied.
 
 Nodes include a seven-character geohash of the node coordinate. Segment IDs
-join their endpoint-node geohashes in sorted order, so reversing a segment does
-not change its ID. Parallel segments with the same hashes receive a source-track
+join the five-character geohashes of the segment's start and end points in
+sorted order (for example `u09tv-u0dpr`), so reversing a segment does not change
+its ID. A five-character cell is about 4.9 km × 4.9 km. Parallel segments with the same hashes receive a source-track
 suffix to keep them distinct. Interior geometry changes preserve these IDs as
 long as the endpoint hashes and parallel-segment source identities remain the
 same. Geohashes are grid cells: even a small endpoint move across a cell

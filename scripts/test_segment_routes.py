@@ -403,6 +403,24 @@ class SegmentRoutesTests(unittest.TestCase):
             self.assertEqual(len(ET.parse(output).getroot().findall(f"{{{GPX}}}trk")),
                              len(network["segments"]))
 
+    def test_shipping_prefix_is_dropped_from_route_names_but_mode_is_kept(self):
+        routes = [route("Shipping Panama City - Bogota", [(0, 0), (1, 0)]),
+                  route("Shipping  Dar es Salaam - Zanzibar", [(0, 1), (1, 1)]),
+                  route("Ferry Varna - Batumi", [(0, 2), (1, 2)]),
+                  route("Tanger - Dakar", [(0, 3), (1, 3)])]
+        network = build([dict(r) for r in routes], tolerance=0)
+        names = {r["name"]: r["mode"] for r in network["routes"]}
+        self.assertEqual(names, {"Panama City - Bogota": "shipping", "Dar es Salaam - Zanzibar": "shipping",
+                                 "Ferry Varna - Batumi": "ferry", "Tanger - Dakar": "land"})
+        shipping = [s for s in network["segments"] if s["mode"] == "shipping"]
+        self.assertTrue(shipping)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "net.gpx"
+            with contextlib.redirect_stdout(io.StringIO()):
+                write_outputs(network, output)
+            root = ET.parse(output).getroot()
+            self.assertTrue(all(t.findtext(f"{{{GPX}}}type") in ("land", "ferry", "shipping") for t in root.findall(f"{{{GPX}}}trk")))
+
     def test_border_post_id_and_gpx_roundtrip(self):
         post = {"type": "Feature", "properties": {"id": "existing-firestore-id", "name": "Test"},
                 "geometry": {"type": "Point", "coordinates": [0, 0.0001]}}

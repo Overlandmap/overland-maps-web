@@ -45,11 +45,16 @@ def ferry_terminal_hints(network):
     return result
 
 
+# Segments that do not cross land are labelled by the countries at their two ends.
+ENDPOINT_COUNTRY_MODES = ('ferry', 'shipping')
+
+
 def ferry_country_codes(segments, country_features, references):
+    """Country code at each end of every ferry and shipping segment, in traversal order."""
     builder = NetworkBuilder([], country_features, [], [])
     result, evidence = {}, {}
     for segment in segments:
-        if segment.get('mode') != 'ferry':
+        if segment.get('mode') not in ENDPOINT_COUNTRY_MODES:
             continue
         codes = []
         for coord in (segment['coordinates'][0], segment['coordinates'][-1]):
@@ -75,7 +80,7 @@ def ferry_country_codes(segments, country_features, references):
                         if candidates and min(candidates)[0] <= radius * 0.9:
                             break
                 if not candidates:
-                    raise ValueError(f'No country polygon near ferry endpoint {coord}')
+                    raise ValueError(f'No country polygon near {segment["mode"]} endpoint {coord}')
                 distance, code = min(candidates)
             codes.append(code)
             evidence[f'{coord[0]:.12f},{coord[1]:.12f}'] = {'country': code, 'distance_m': round(distance, 1)}

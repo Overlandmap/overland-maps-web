@@ -72,6 +72,9 @@ MIN_INTERSECTION_SEGMENT_M = 50
 # stubs. Must stay well under the node tolerance so the merged node's anchor is
 # within tolerance of every member endpoint.
 ENDPOINT_CLUSTER_RADIUS_M = 50
+# Segment IDs join the geohashes of the segment's start and end points at this
+# precision (5 characters is a cell of about 4.9 km x 4.9 km).
+SEGMENT_ID_GEOHASH_PRECISION = 5
 COUNTRY_TRANSITION_POST_TOLERANCE_M = 3000
 BORDER_POST_CROSSING_RADIUS_M = 10000
 BORDER_POST_TRACK_DISTANCE_M = 1000
@@ -1410,13 +1413,21 @@ class NetworkBuilder:
             segment["source_length_m"] = segment["length_m"]
         self.report["border_post_endpoint_connections"] = []
 
+    @staticmethod
+    def segment_id_ends(segment):
+        """5-character geohashes of a segment's start and end points, in sorted order.
+
+        Sorting keeps the ID unchanged when a segment is reversed.
+        """
+        coordinates = segment["coordinates"]
+        return sorted((geohash(coordinates[0], SEGMENT_ID_GEOHASH_PRECISION),
+                       geohash(coordinates[-1], SEGMENT_ID_GEOHASH_PRECISION)))
+
     def assign_segment_ids(self):
-        """Name edges by their node geohashes, preserving parallel edges."""
-        nodes = {node["id"]: node for node in self.nodes}
+        """Name edges by the geohashes of their start and end points, preserving parallel edges."""
         groups = defaultdict(list)
         for segment in self.segments:
-            ends = sorted((nodes[segment["start_node"]]["geohash"], nodes[segment["end_node"]]["geohash"]))
-            groups["-".join(ends)].append(segment)
+            groups["-".join(self.segment_id_ends(segment))].append(segment)
 
         # A source track and occurrence identify parallel alternatives without
         # depending on their intermediate geometry. The route's order among
@@ -1429,8 +1440,7 @@ class NetworkBuilder:
             for part_index, refs in enumerate(self.route_refs[route["id"]]):
                 for ref in refs:
                     segment = by_id[ref["segment_id"]]
-                    ends = sorted((nodes[segment["start_node"]]["geohash"], nodes[segment["end_node"]]["geohash"]))
-                    key = (part_index, *ends)
+                    key = (part_index, *self.segment_id_ends(segment))
                     counts[key] += 1
                     owners[segment["id"]].append((*source, part_index, counts[key]))
 
@@ -1461,8 +1471,13 @@ class NetworkBuilder:
             parts = []
             for source_points, path, refs in zip(route["paths"], route["edge_paths"], self.route_refs[route["id"]]):
                 parts.append({"segments": refs, "isolated_point": source_points[0] if source_points and not path else None})
-            definition = {"id": route["id"], "name": route["name"],
-                          "source_type": route["source_type"], "mode": "ferry" if route["id"] in self.ferry_ids else "shipping" if route["id"] in self.shipping_ids else "land",
+            mode = "ferry" if route["id"] in self.ferry_ids else "shipping" if route["id"] in self.shipping_ids else "land"
+            # The mode already records shipping, so the name omits the "Shipping " prefix.
+            name = route["name"]
+            if mode == "shipping" and name.lstrip().casefold().startswith("shipping "):
+                name = name.lstrip()[len("shipping "):].strip()
+            definition = {"id": route["id"], "name": name,
+                          "source_type": route["source_type"], "mode": mode,
                           "parts": parts}
             for key in ("source_file", "source_track_index"):
                 if key in route:

@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import tempfile
 
-from network_tile_enrichment import track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints
+from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints
 from network_geohash import geohash
 from network_country_status import load_country_statuses, overlanding_status
 
@@ -161,10 +161,11 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
     refs = (references or {}).get(segment["id"], [])
     if references is not None and not refs:
         raise ValueError(f"No track references for segment {segment['id']}")
-    if segment.get("mode") == "ferry" and ferry_countries is not None:
+    if segment.get("mode") in ENDPOINT_COUNTRY_MODES and ferry_countries is not None:
         countries = ferry_countries[segment["id"]]
     track_name = refs[0]["track_name"] if refs else ""
-    shipping = track_name.casefold().startswith("shipping ")
+    # Track names no longer carry the "Shipping " prefix; the segment mode records shipping.
+    shipping = segment.get("mode") == "shipping"
     mode = "shipping" if shipping else segment.get("mode", "land")
     coordinates = segment["coordinates"]
     if len(coordinates) < 2:
@@ -184,7 +185,7 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
     if refs:
         if track_lengths is not None:
             properties["track_length_km"] = track_lengths[refs[0]["track_id"]]
-        properties["name"] = track_name[len("Shipping "):] if shipping else (ferry_name(track_name) if mode == "ferry" else track_name)
+        properties["name"] = ferry_name(track_name) if mode == "ferry" else track_name
         if segment.get("mode") != "ferry":
             properties["index"] = refs[0]["index"]
         properties["tracks"] = json.dumps(refs, ensure_ascii=False, separators=(",", ":"))

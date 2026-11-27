@@ -12,21 +12,37 @@ const { getFirestore } = require('firebase-admin/firestore');
 dotenv.config({ path: '.env.local' });
 dotenv.config();
 
+// Segment document IDs are the 5-character geohashes of the segment's start and
+// end points, sorted and joined by '-'. Parallel segments between the same two
+// cells add a 12-character suffix, for example 'u09tv-u0dpr' or 'u09tv-u0dpr-3f9a0c1b2d4e'.
+const SEGMENT_ID_PATTERN = /^[0-9b-hjkmnp-z]{5}-[0-9b-hjkmnp-z]{5}(-[0-9a-f]{12})?$/;
+function segmentDocumentId(segment) {
+  if (!SEGMENT_ID_PATTERN.test(segment.id)) throw new Error(`Segment ID is not a geohash ID: ${segment.id}`);
+  return segment.id;
+}
+const UPLOAD_TYPES = ['segments', 'nodes', 'both'];
+const MODES = ['update', 'delete'];
+
 function parseArgs(argv) {
-  const args = { input: 'routing-graph.json', execute: false, overwrite: false };
+  const args = { input: 'routing-graph.json', execute: false, upload: 'both', mode: 'update' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help') return { help: true };
     if (arg === '--execute') args.execute = true;
-    else if (arg === '--overwrite') args.overwrite = true;
-    else if (arg === '--input' || arg === '--project') {
+    else if (['--input', '--project', '--upload', '--mode'].includes(arg)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(`Missing value for ${arg}`);
       args[arg.slice(2)] = argv[++i];
     } else throw new Error(`Unknown argument: ${arg}`);
   }
+  if (!UPLOAD_TYPES.includes(args.upload)) throw new Error(`--upload must be one of: ${UPLOAD_TYPES.join(', ')}`);
+  if (!MODES.includes(args.mode)) throw new Error(`--mode must be one of: ${MODES.join(', ')}`);
   if (args.execute && !args.project) throw new Error('--execute requires an explicit --project');
-  if (args.overwrite && !args.execute) throw new Error('--overwrite requires --execute');
   return args;
+}
+
+/** Which Firestore collections a run reads and writes. */
+function selectedCollections(args) {
+  return { segments: args.upload !== 'nodes', nodes: args.upload !== 'segments' };
 }
 
 function formatSegmentData(data) {
@@ -64,7 +80,7 @@ function validateGraph(graph) {
   for (const segment of graph.segments) {
     segment.data = formatSegmentData(segment.data);
     const d = segment.data;
-    if (!idOkay(segment.id) || d.id !== segment.id || d.graph_id !== graph.graph_id ||
+    if (!idOkay(segment.id) || !SEGMENT_ID_PATTERN.test(segment.id) || d.id !== segment.id || d.graph_id !== graph.graph_id ||
         !nodeMap.has(d.start_node_id) || !nodeMap.has(d.end_node_id) ||
         !Array.isArray(segment.geometry_chunks) || segment.geometry_chunks.length !== d.geometry_chunk_count ||
         d.geometry_encoding !== 'gzip-base64-json-lon-lat') throw new Error(`Invalid segment: ${segment.id}`);
@@ -91,6 +107,61 @@ function validateGraph(graph) {
            geometry_chunks: graph.segments.reduce((total, s) => total + s.geometry_chunks.length, 0) };
 }
 
+/** Every existing document of the selected collections, including segment geometry chunks. */
+async function existingDocuments(db, selection) {
+  const refs = [];
+  if (selection.segments) {
+    for (const segRef of await db.collection('segment').listDocuments()) {
+      refs.push(...await segRef.collection('geometry').listDocuments());
+      refs.push(segRef);
+    }
+  }
+  if (selection.nodes) refs.push(...await db.collection('node').listDocuments());
+  return refs;
+}
+
+async function deleteDocuments(db, refs) {
+  let deleted = 0;
+  for (let i = 0; i < refs.length; i += 100) {
+    const writer = db.bulkWriter();
+    const pending = refs.slice(i, i + 100).map(ref =>
+      writer.delete(ref).then(() => null, e => `${ref.path}: ${e.message}`));
+    await writer.close();
+    const failures = (await Promise.all(pending)).filter(Boolean);
+    if (failures.length) throw new Error(`Delete incomplete: ${failures.length} delete(s) failed; first: ${failures[0]}`);
+    deleted += pending.length;
+    console.log(`Deleted ${deleted}/${refs.length} existing documents`);
+  }
+}
+
+/** Update mode: geometry chunks beyond a segment's chunk count are stale and removed from each segment being written. */
+async function staleGeometryChunks(db, graph) {
+  const refs = [];
+  for (const segment of graph.segments) {
+    const geomRefs = await db.collection('segment').doc(segmentDocumentId(segment)).collection('geometry').listDocuments();
+    for (const ref of geomRefs) {
+      const idx = Number(ref.id);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= segment.geometry_chunks.length) refs.push(ref);
+    }
+  }
+  return refs;
+}
+
+async function reportLeftovers(db, graph, selection) {
+  const leftovers = [];
+  if (selection.segments) {
+    const ids = new Set(graph.segments.map(s => s.id));
+    leftovers.push(...(await db.collection('segment').listDocuments()).filter(ref => !ids.has(ref.id)).map(ref => ref.path));
+  }
+  if (selection.nodes) {
+    const ids = new Set(graph.nodes.map(n => n.id));
+    leftovers.push(...(await db.collection('node').listDocuments()).filter(ref => !ids.has(ref.id)).map(ref => ref.path));
+  }
+  if (leftovers.length) {
+    console.log(`Update mode left ${leftovers.length} existing document(s) that are not in this graph, for example ${leftovers[0]}. Use --mode delete to remove them.`);
+  }
+}
+
 async function upload(graph, args) {
   let credential;
   let projectId = args.project;
@@ -106,52 +177,35 @@ async function upload(graph, args) {
   if (!projectId) throw new Error('--execute requires --project or a project_id in FIREBASE_SERVICE_ACCOUNT_KEY');
   const app = initializeApp({ credential, projectId });
   const db = getFirestore(app);
-  const segments = graph.segments.map(s => db.collection('segment').doc(s.id));
-  const nodes = graph.nodes.map(n => db.collection('node').doc(n.id));
-  const newSegmentIds = new Set(graph.segments.map(s => s.id));
-  const newNodeIds = new Set(graph.nodes.map(n => n.id));
-  const existingSegmentRefs = await db.collection('segment').listDocuments();
-  const existingNodeRefs = await db.collection('node').listDocuments();
-  const staleSegmentRefs = existingSegmentRefs.filter(ref => !newSegmentIds.has(ref.id));
-  const staleNodeRefs = existingNodeRefs.filter(ref => !newNodeIds.has(ref.id));
-  const deleteRefs = [...staleSegmentRefs, ...staleNodeRefs];
-  for (const segRef of staleSegmentRefs) {
-    const geomRefs = await segRef.collection('geometry').listDocuments();
-    deleteRefs.push(...geomRefs);
+  const selection = selectedCollections(args);
+
+  if (args.mode === 'delete') {
+    // Delete everything in the selected collections first, so nothing from an older graph remains.
+    const refs = await existingDocuments(db, selection);
+    console.log(`Deleting ${refs.length} existing documents before upload`);
+    await deleteDocuments(db, refs);
+  } else {
+    // Update mode replaces the documents in this graph and never deletes anything else.
+    if (selection.segments) await deleteDocuments(db, await staleGeometryChunks(db, graph));
+    await reportLeftovers(db, graph, selection);
   }
-  for (let i = 0; i < graph.segments.length; i++) {
-    const segment = graph.segments[i];
-    const geomRefs = await segments[i].collection('geometry').listDocuments();
-    for (const geomRef of geomRefs) {
-      const idx = Number(geomRef.id);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= segment.geometry_chunks.length) {
-        deleteRefs.push(geomRef);
-      }
-    }
-  }
-  if (deleteRefs.length) {
-    let deleted = 0;
-    for (let i = 0; i < deleteRefs.length; i += 100) {
-      const writer = db.bulkWriter();
-      const pending = deleteRefs.slice(i, i + 100).map(ref =>
-        writer.delete(ref).then(() => null, e => `${ref.path}: ${e.message}`));
-      await writer.close();
-      const failures = (await Promise.all(pending)).filter(Boolean);
-      if (failures.length) throw new Error(`Cleanup incomplete: ${failures.length} delete(s) failed; first: ${failures[0]}`);
-      deleted += pending.length;
-      console.log(`Deleted ${deleted}/${deleteRefs.length} obsolete documents`);
-    }
-  }
+
   const jobs = [];
-  for (let i = 0; i < graph.segments.length; i++) {
-    const segment = graph.segments[i];
-    for (let c = 0; c < segment.geometry_chunks.length; c++) {
-      const ref = segments[i].collection('geometry').doc(String(c).padStart(6, '0'));
-      jobs.push({ ref, data: { graph_id: graph.graph_id, index: c, content: segment.geometry_chunks[c] } });
+  if (selection.segments) {
+    for (let i = 0; i < graph.segments.length; i++) {
+      const segment = graph.segments[i];
+      const segRef = db.collection('segment').doc(segmentDocumentId(segment));
+      for (let c = 0; c < segment.geometry_chunks.length; c++) {
+        jobs.push({ ref: segRef.collection('geometry').doc(String(c).padStart(6, '0')),
+          data: { graph_id: graph.graph_id, index: c, content: segment.geometry_chunks[c] } });
+      }
+      jobs.push({ ref: segRef, data: formatSegmentData(segment.data) });
     }
   }
-  for (let i = 0; i < graph.segments.length; i++) jobs.push({ ref: segments[i], data: formatSegmentData(graph.segments[i].data) });
-  for (let i = 0; i < graph.nodes.length; i++) jobs.push({ ref: nodes[i], data: graph.nodes[i].data });
+  if (selection.nodes) {
+    for (const node of graph.nodes) jobs.push({ ref: db.collection('node').doc(node.id), data: node.data });
+  }
+
   // Bounded writes prevent buffering the whole network and permit safe retries.
   let completed = 0;
   for (let i = 0; i < jobs.length; i += 100) {
@@ -164,21 +218,35 @@ async function upload(graph, args) {
     completed += pending.length;
     console.log(`Uploaded ${completed}/${jobs.length} documents`);
   }
-  console.log(`Uploaded graph ${graph.graph_id} to project ${args.project}`);
+  console.log(`Uploaded graph ${graph.graph_id} (${args.upload}, ${args.mode} mode) to project ${projectId}`);
+  if (args.upload !== 'both') {
+    console.log(`Only ${args.upload} were uploaded. The ${args.upload === 'segments' ? 'node' : 'segment'} documents in Firestore were not changed and may not match this graph.`);
+  }
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('Usage: node scripts/upload-routing-graph.js [--input routing-graph.json] [--project PROJECT_ID --execute] [--overwrite]');
+    console.log([
+      'Usage: node scripts/upload-routing-graph.js [options]',
+      '',
+      '  --input FILE          routing graph JSON (default routing-graph.json)',
+      '  --upload TYPE         segments, nodes or both (default both)',
+      '  --mode MODE           update: overwrite the documents in this graph and keep others (default)',
+      '                        delete: delete the selected collections first, then upload',
+      '  --project ID --execute   write to Firestore; without --execute only the graph is validated'
+    ].join('\n'));
     return;
   }
   const graph = JSON.parse(fs.readFileSync(args.input, 'utf8'));
   const counts = validateGraph(graph);
   console.log(`Validated ${graph.graph_id}: ${JSON.stringify(counts)}`);
-  if (!args.execute) { console.log('Dry run: no Firestore writes.'); return; }
+  if (!args.execute) {
+    console.log(`Dry run: no Firestore writes. A real run would ${args.mode} and upload: ${args.upload}.`);
+    return;
+  }
   await upload(graph, args);
 }
 
 if (require.main === module) main().catch(error => { console.error(`Error: ${error.message}`); process.exitCode = 1; });
-module.exports = { parseArgs, validateGraph, formatSegmentData };
+module.exports = { SEGMENT_ID_PATTERN, segmentDocumentId, parseArgs, selectedCollections, validateGraph, formatSegmentData };
