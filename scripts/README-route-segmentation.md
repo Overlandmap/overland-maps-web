@@ -104,7 +104,7 @@ that is missing means "no information". Firestore is only read, never written.
 | `unpaved` | boolean | land | Unpaved road; null = `false`. |
 | `is_open` | integer (int64) | all | Status of the segment, copied unchanged (any integer, including 0 and negative values). |
 | `roro` | boolean | shipping | `true` = RoRO; `false` or null = container. |
-| `driver_included` | boolean | ferry | `true` = the driver travels with the vehicle; `false` = separately. |
+| `driver_excluded` | boolean | ferry | `true` = the driver must travel separately; `false` or null = the driver travels with the vehicle. |
 
 A value for a mode the field does not apply to, or of the wrong type or range
 (for example `road_speed: 9`), is not copied. These cases, the number of

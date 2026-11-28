@@ -13,6 +13,8 @@ import { displayGeometryKey, fullRouteGeometry, RouteGeometryStore, trimRouteGeo
 import { usePlanRouteGeometry } from './usePlanRouteGeometry'
 import { routeUrls } from '../lib/route-urls'
 import { loadAllGeometries, recoverRoutes, routeNeedsRecovery } from '../lib/route-recovery'
+import { buildSharedTrip, type TripShareParams } from '../lib/trip-share'
+import { planLabels } from '../lib/plan-i18n'
 
 const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
 /** Restrictions a trip was planned with. Trips saved before this field existed use the defaults. */
@@ -40,6 +42,11 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     restrictionsRef.current = next
     setRestrictions(next)
   }, [])
+  // A trip opened from a shared link, waiting for the network to load before it is calculated.
+  const [pendingImport, setPendingImport] = useState<TripShareParams | null>(null)
+  const importInProgress = useRef(false)
+  const importFailedLabel = useRef(planLabels(language).importFailed)
+  importFailedLabel.current = planLabels(language).importFailed
   const [blockedRequest, setBlockedRequest] = useState<{ reason: BlockedCountryReason; edit: WaypointEdit; routeId: string | null } | null>(null)
   const graph = useRef<IndexedGraph | null>(null)
   const geometryStore = useRef<RouteGeometryStore | null>(null)
@@ -277,6 +284,28 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     const planned = replan && graph.current ? replanWithRestrictions(route, graph.current, next) : null
     update(routesRef.current.map(item => item.id === route.id ? { ...(planned ?? route), restrictions: { ...next } } : item), route.id, 'restrictions')
   }, [update])
+  /** Create a trip from a shared link. It is calculated once the route graph and geometry are loaded. */
+  const importTrip = useCallback((trip: TripShareParams) => { setPendingImport(trip) }, [])
+  useEffect(() => {
+    const trip = pendingImport, indexed = graph.current, store = geometryStore.current
+    if (!trip || !ready || !loaded.current || !indexed || !store || importInProgress.current) return
+    importInProgress.current = true
+    ;(async () => {
+      const geometries = await loadAllGeometries(Array.from(indexed.segments.values()), segment => store.get(segment))
+      const route = buildSharedTrip(trip, indexed, geometries, newId(), `Route ${routesRef.current.length + 1}`)
+      if (!route) { setError(importFailedLabel.current); return }
+      setError(null)
+      update([...routesRef.current, route], route.id, 'import')
+      applyTripRestrictions(route)
+      pendingEndpointOptimization.current = route.id
+    })().catch(err => {
+      console.error('Could not calculate the shared trip:', err)
+      setError(importFailedLabel.current)
+    }).finally(() => {
+      importInProgress.current = false
+      setPendingImport(null)
+    })
+  }, [pendingImport, ready, applyTripRestrictions, update])
   const confirmBlockedCountry = useCallback(() => {
     if (!blockedRequest || blockedRequest.routeId !== activeRef.current) { setBlockedRequest(null); return }
     const next = { ...restrictionsRef.current,
@@ -365,7 +394,7 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
   const segmentInfo = (id: string) => graph.current?.segments.get(id)
   const borderPostForNode = (id: string) => graph.current?.borderPostNodes?.get(id) || id
   return { routes: displayedRoutes, activeId, activeRoute, distanceMetres, canUndo, segmentInfo, borderPostForNode,
-    restrictions, changeRestrictions, blockedRequest, confirmBlockedCountry, dismissBlockedCountry, policyConflict,
+    restrictions, changeRestrictions, blockedRequest, confirmBlockedCountry, dismissBlockedCountry, policyConflict, importTrip,
     trimmedRoute: geometry.trimmed, geometryLoading: geometry.loading, geometryError: geometry.error,
     ready, error, saved, selectRoute, newRoute, deleteRoute, rename, setRouteColor, setRouteVisibility, finishRename, undo,
     editWaypoint, cancelPreview, removeWaypoint, removeEndSegment }

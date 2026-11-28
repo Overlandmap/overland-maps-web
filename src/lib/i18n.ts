@@ -27,13 +27,21 @@ export const DEFAULT_LANGUAGE: SupportedLanguage = 'en'
 
 export interface RoutePopupLabels {
   unnamed: string
+  unpaved: string
+  escort: string
+  permit: string
+  roadVerySlow: string
+  roadSlow: string
+  roadFast: string
+  roro: string
+  container: string
+  driverSeparate: string
+  duration: string
+  days: string
+  hours: string
   status: string
   country: string
   length: string
-  routeLength: string
-  showRoute: string
-  findingRoute: string
-  boundsUnavailable: string
   open: string
   closed: string
   bilateral: string
@@ -42,26 +50,19 @@ export interface RoutePopupLabels {
 }
 
 const ROUTE_POPUP_TRANSLATIONS: Record<SupportedLanguage, RoutePopupLabels> = {
-  en: { unnamed: 'Unnamed segment', status: 'Status', country: 'Country', length: 'Length', routeLength: 'Route length', showRoute: 'Show route',
-    findingRoute: 'Finding route…', boundsUnavailable: 'Route bounds unavailable — retry',
+  en: { escort: 'Escort needed', permit: 'Permit needed', roadVerySlow: 'Very slow', roadSlow: 'Slow', roadFast: 'Fast', roro: 'RoRo', container: 'Container', driverSeparate: 'Driver must travel separately', duration: 'Duration', days: 'days', hours: 'hours', unpaved: 'Unpaved', unnamed: 'Unnamed segment', status: 'Status', country: 'Country', length: 'Length',
     open: 'Open', closed: 'Closed', bilateral: 'Bilateral', restricted: 'Restricted', unknown: 'Unknown' },
-  de: { unnamed: 'Unbenannter Abschnitt', status: 'Status', country: 'Land', length: 'Länge', routeLength: 'Routenlänge', showRoute: 'Route anzeigen',
-    findingRoute: 'Route wird gesucht…', boundsUnavailable: 'Routenausdehnung nicht verfügbar — erneut versuchen',
+  de: { escort: 'Begleitung erforderlich', permit: 'Genehmigung erforderlich', roadVerySlow: 'Sehr langsam', roadSlow: 'Langsam', roadFast: 'Schnell', roro: 'RoRo', container: 'Container', driverSeparate: 'Fahrer reist separat', duration: 'Dauer', days: 'Tage', hours: 'Stunden', unpaved: 'Unbefestigt', unnamed: 'Unbenannter Abschnitt', status: 'Status', country: 'Land', length: 'Länge',
     open: 'Offen', closed: 'Geschlossen', bilateral: 'Bilateral', restricted: 'Eingeschränkt', unknown: 'Unbekannt' },
-  es: { unnamed: 'Tramo sin nombre', status: 'Estado', country: 'País', length: 'Longitud', routeLength: 'Longitud de la ruta', showRoute: 'Mostrar ruta',
-    findingRoute: 'Buscando ruta…', boundsUnavailable: 'Extensión de la ruta no disponible — reintentar',
+  es: { escort: 'Escolta necesaria', permit: 'Permiso necesario', roadVerySlow: 'Muy lento', roadSlow: 'Lento', roadFast: 'Rápido', roro: 'RoRo', container: 'Contenedor', driverSeparate: 'El conductor viaja por separado', duration: 'Duración', days: 'días', hours: 'horas', unpaved: 'No asfaltado', unnamed: 'Tramo sin nombre', status: 'Estado', country: 'País', length: 'Longitud',
     open: 'Abierto', closed: 'Cerrado', bilateral: 'Bilateral', restricted: 'Restringido', unknown: 'Desconocido' },
-  fr: { unnamed: 'Segment sans nom', status: 'Statut', country: 'Pays', length: 'Longueur', routeLength: 'Longueur de l’itinéraire', showRoute: 'Afficher l’itinéraire',
-    findingRoute: 'Recherche de l’itinéraire…', boundsUnavailable: 'Étendue de l’itinéraire indisponible — réessayer',
+  fr: { escort: 'Escorte requise', permit: 'Permis requis', roadVerySlow: 'Très lent', roadSlow: 'Lent', roadFast: 'Rapide', roro: 'RoRo', container: 'Conteneur', driverSeparate: 'Le conducteur voyage séparément', duration: 'Durée', days: 'jours', hours: 'heures', unpaved: 'Non goudronné', unnamed: 'Segment sans nom', status: 'Statut', country: 'Pays', length: 'Longueur',
     open: 'Ouvert', closed: 'Fermé', bilateral: 'Bilatéral', restricted: 'Restreint', unknown: 'Inconnu' },
-  it: { unnamed: 'Tratto senza nome', status: 'Stato', country: 'Paese', length: 'Lunghezza', routeLength: 'Lunghezza del percorso', showRoute: 'Mostra percorso',
-    findingRoute: 'Ricerca del percorso…', boundsUnavailable: 'Estensione del percorso non disponibile — riprova',
+  it: { escort: 'Scorta necessaria', permit: 'Permesso necessario', roadVerySlow: 'Molto lento', roadSlow: 'Lento', roadFast: 'Veloce', roro: 'RoRo', container: 'Container', driverSeparate: 'Il conducente viaggia separatamente', duration: 'Durata', days: 'giorni', hours: 'ore', unpaved: 'Non asfaltato', unnamed: 'Tratto senza nome', status: 'Stato', country: 'Paese', length: 'Lunghezza',
     open: 'Aperto', closed: 'Chiuso', bilateral: 'Bilaterale', restricted: 'Limitato', unknown: 'Sconosciuto' },
-  nl: { unnamed: 'Naamloos segment', status: 'Status', country: 'Land', length: 'Lengte', routeLength: 'Routelengte', showRoute: 'Route tonen',
-    findingRoute: 'Route zoeken…', boundsUnavailable: 'Routegebied niet beschikbaar — opnieuw proberen',
+  nl: { escort: 'Begeleiding vereist', permit: 'Vergunning vereist', roadVerySlow: 'Zeer traag', roadSlow: 'Traag', roadFast: 'Snel', roro: 'RoRo', container: 'Container', driverSeparate: 'Bestuurder reist apart', duration: 'Duur', days: 'dagen', hours: 'uren', unpaved: 'Onverhard', unnamed: 'Naamloos segment', status: 'Status', country: 'Land', length: 'Lengte',
     open: 'Open', closed: 'Gesloten', bilateral: 'Bilateraal', restricted: 'Beperkt', unknown: 'Onbekend' },
-  ru: { unnamed: 'Участок без названия', status: 'Статус', country: 'Страна', length: 'Длина', routeLength: 'Длина маршрута', showRoute: 'Показать маршрут',
-    findingRoute: 'Поиск маршрута…', boundsUnavailable: 'Границы маршрута недоступны — повторить',
+  ru: { escort: 'Нужно сопровождение', permit: 'Нужно разрешение', roadVerySlow: 'Очень медленно', roadSlow: 'Медленно', roadFast: 'Быстро', roro: 'RoRo', container: 'Контейнер', driverSeparate: 'Водитель едет отдельно', duration: 'Длительность', days: 'дн.', hours: 'ч.', unpaved: 'Грунтовая дорога', unnamed: 'Участок без названия', status: 'Статус', country: 'Страна', length: 'Длина',
     open: 'Открыто', closed: 'Закрыто', bilateral: 'Двусторонний', restricted: 'Ограничено', unknown: 'Неизвестно' }
 }
 

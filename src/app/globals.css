@@ -112,11 +112,12 @@ nav.nav-transparent {
   border-radius: 8px;
 }
 
-.compass-planner-distance {
+.compass-planner-warning {
   margin-top: 16px;
   font-size: 13px;
-  font-weight: 650;
-  color: #23436d;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #b91c1c;
 }
 
 .compass-planner-routes {

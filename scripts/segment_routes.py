@@ -1617,9 +1617,9 @@ def element(parent, tag, text=None, namespace=GPX, **attributes):
 def write_outputs(network, output):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    root = ET.Element(f"{{{GPX}}}gpx", {"version": "1.1", "creator": "Overland Maps route segmentation"})
+    root = ET.Element(f"{{{GPX}}}gpx", {"version": "1.1", "creator": "Overland Map route segmentation"})
     metadata = element(root, "metadata")
-    element(metadata, "name", "Overland Maps segmented route network")
+    element(metadata, "name", "Overland Map segmented route network")
     element(metadata, "desc", "Unique segments as tracks; nodes as waypoints; ordered original routes in om:routeNetwork extensions. Countryless sections are retained.")
     for node in network["nodes"]:
         lon, lat = node["coordinate"]
@@ -1735,9 +1735,9 @@ def write_short_segments(network, output):
     nodes_by_id = {node["id"]: node for node in network["nodes"]}
     causes_by_id = {entry["segment_id"]: entry for entry in short}
 
-    root = ET.Element(f"{{{GPX}}}gpx", {"version": "1.1", "creator": "Overland Maps route segmentation (short segments)"})
+    root = ET.Element(f"{{{GPX}}}gpx", {"version": "1.1", "creator": "Overland Map route segmentation (short segments)"})
     metadata = element(root, "metadata")
-    element(metadata, "name", "Overland Maps short and tiny segments")
+    element(metadata, "name", "Overland Map short and tiny segments")
     element(metadata, "desc", f"Segments shorter than {network['report'].get('short_segment_limit_m', SHORT_SEGMENT_LIMIT_M):g} m "
                               f"(tiny = shorter than {network['report'].get('tiny_segment_limit_m', MIN_INTERSECTION_SEGMENT_M):g} m). "
                               "One track per segment; endpoint nodes as waypoints. Review for input geometry fixes.")

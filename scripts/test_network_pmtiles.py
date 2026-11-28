@@ -8,7 +8,7 @@ import unittest
 
 from create_network_pmtiles import build_archive, node_feature, segment_feature, load_network, build_track_index, track_lengths_km
 from segment_routes import metres
-from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports
+from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports, short_ferry_endpoint_nodes
 
 
 class NetworkPMTilesTests(unittest.TestCase):
@@ -122,6 +122,17 @@ class NetworkPMTilesTests(unittest.TestCase):
                        {"segment_id": "a", "direction": "forward"}, {"segment_id": "b", "direction": "reverse"}]}]}]}
         self.assertEqual(ferry_terminal_hints(network), {"first": "Alpha", "last": "Beta"})
 
+    def test_short_ferry_ends_are_not_geocoded(self):
+        segments = [
+            {"id": "short", "mode": "ferry", "start_node": "A", "end_node": "B", "length_m": 999.9},
+            {"id": "long", "mode": "ferry", "start_node": "C", "end_node": "D", "length_m": 1000},
+            {"id": "shared", "mode": "ferry", "start_node": "B", "end_node": "E", "length_m": 40000},
+            {"id": "land", "mode": "land", "start_node": "X", "end_node": "Y", "length_m": 10},
+        ]
+        # A is only at a short ferry, so it is skipped. B also ends a long ferry, so it stays.
+        # The 1000 m ferry is not short. Land segments never count.
+        self.assertEqual(short_ferry_endpoint_nodes(segments), {"A"})
+
     def test_mapbox_reuses_its_permanent_cache_without_network(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "mapbox.json"
@@ -210,7 +221,7 @@ class NetworkPMTilesTests(unittest.TestCase):
             # Hand-maintained attributes reach the app's graph; false is a value, absent fields stay absent.
             self.assertEqual({k: graph["segments"][0][k] for k in ("duration_hours", "permit", "unpaved", "road_speed", "is_open")},
                              {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2, "is_open": 0})
-            for absent in ("duration_days", "escort", "roro", "driver_included"):
+            for absent in ("duration_days", "escort", "roro", "driver_excluded"):
                 self.assertNotIn(absent, graph["segments"][0])
             self.assertNotIn("duration_hours", graph["segments"][1])
             geometry_path = Path(str(output) + ".geometry")
@@ -255,7 +266,7 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual({k: props[k] for k in ("duration_hours", "permit", "unpaved", "road_speed")},
                              {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2})
             self.assertNotIn("is_open", segments["segment-tiny"]["properties"])
-            for absent in ("duration_days", "escort", "roro", "driver_included"):
+            for absent in ("duration_days", "escort", "roro", "driver_excluded"):
                 self.assertNotIn(absent, props)
             self.assertNotIn("duration_hours", segments["segment-tiny"]["properties"])
 

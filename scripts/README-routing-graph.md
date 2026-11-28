@@ -57,7 +57,7 @@ each other. Dry runs without `--execute` only validate the file.
   segments store `countries`. `overlanding` and `zone` are included when present
   on the segment, and so are the hand-maintained attributes `duration_hours`,
   `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro` and
-  `driver_included` (see the segmentation README), so an upload keeps them. `tracks` records every original track, its zero-based segment
+  `driver_excluded` (see the segmentation README), so an upload keeps them. `tracks` records every original track, its zero-based segment
   index and traversal direction.
 - `node/{node_id}` has a `location`, optional border-post details or port name,
   and `connections`. Each connection specifies `segment_id`, which `end` of

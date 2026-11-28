@@ -59,7 +59,7 @@ class ApplyAttributesTests(unittest.TestCase):
         report = quiet(apply_segment_attributes, net, {segment["id"]: dict(everything) for segment in net["segments"]})
         land, ferry, shipping = net["segments"]
         self.assertEqual(set(segment_attribute_values(land)), {"duration_hours", "duration_days", "escort", "permit", "road_speed", "unpaved", "is_open"})
-        self.assertEqual(set(segment_attribute_values(ferry)), {"duration_hours", "duration_days", "driver_included", "is_open"})
+        self.assertEqual(set(segment_attribute_values(ferry)), {"duration_hours", "duration_days", "driver_excluded", "is_open"})
         self.assertEqual(set(segment_attribute_values(shipping)), {"duration_hours", "duration_days", "roro", "is_open"})
         self.assertEqual(len(report["ignored_not_applicable"]), 2 + 5 + 5)
         self.assertIn({"segment_id": "s1", "field": "escort", "mode": "ferry"}, report["ignored_not_applicable"])

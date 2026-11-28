@@ -15,7 +15,9 @@ import NavigationBar from './NavigationBar'
 import { generateEntityUrl } from '../lib/url-utils'
 import { useRoutePlanner } from '../hooks/useRoutePlanner'
 import { planLabels } from '../lib/plan-i18n'
-import PlanRouteContents from './PlanRouteContents'
+import { tripShareParams, tripShareUrl, type TripShareParams } from '../lib/trip-share'
+import type { PlannedRoute } from '../lib/route-planner'
+import PlanRouteContents, { PlanRouteSummary } from './PlanRouteContents'
 import { PlanTools, CountryRoutingPrompt } from './PlanTools'
 import { planRoutingLabels } from '../lib/plan-routing-i18n'
 import AppStoreButtons from './AppStoreButtons'
@@ -40,9 +42,11 @@ interface WorldMapAppProps {
   initialBorderPostData?: any
   initialZone?: string
   initialItinerary?: string
+  /** A trip opened from a shared link: it is created and calculated as a new trip. */
+  initialTrip?: TripShareParams
 }
 
-function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, initialBorderPostData, initialZone, initialItinerary }: WorldMapAppProps = {}) {
+function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, initialBorderPostData, initialZone, initialItinerary, initialTrip }: WorldMapAppProps = {}) {
   const { language } = useLanguage()
   const { colorScheme, setColorScheme } = useColorScheme()
   const router = useRouter()
@@ -85,6 +89,35 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       setPlanMode(true)
     }
   }, [planMode, colorScheme, setColorScheme])
+  // Open a shared trip once: switch to planning, import it, then drop the query so a reload does not import it again.
+  const tripImportStarted = useRef(false)
+  useEffect(() => {
+    if (!initialTrip || tripImportStarted.current) return
+    tripImportStarted.current = true
+    if (!planMode) togglePlanMode()
+    planner.importTrip(initialTrip)
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+    window.history.replaceState(null, '', `${basePath}/`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTrip])
+  const [shareNotice, setShareNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (!shareNotice) return
+    const timer = window.setTimeout(() => setShareNotice(null), 4000)
+    return () => window.clearTimeout(timer)
+  }, [shareNotice])
+  // Share a trip as a link: the system share sheet when available, otherwise the link is copied.
+  const shareTrip = useCallback(async (route: PlannedRoute) => {
+    const params = tripShareParams(route)
+    if (!params) return
+    const url = tripShareUrl(params)
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: params.name || 'Overland Map', url }); return }
+      catch (error) { if ((error as Error)?.name === 'AbortError') return }
+    }
+    try { await navigator.clipboard.writeText(url); setShareNotice(planText.shareCopied) }
+    catch { setShareNotice(url) }
+  }, [planText.shareCopied])
   // Open a saved trip for editing: select it, then switch to Planning mode.
   const editTrip = useCallback((id: string) => {
     planner.selectRoute(id)
@@ -572,7 +605,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   // Update page title based on selected feature
   useEffect(() => {
     if (!selectedFeature) {
-      document.title = 'Overland Maps'
+      document.title = 'Overland Map'
       return
     }
 
@@ -587,11 +620,11 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         const borderPostData = selectedFeature.data as any
         return borderPostData?.name || `Border Post ${selectedFeature.id}`
       }
-      return 'Overland Maps'
+      return 'Overland Map'
     }
 
     const name = getName()
-    document.title = `${name} - Overland Maps`
+    document.title = `${name} - Overland Map`
   }, [selectedFeature])
 
   // Handle browser back/forward buttons
@@ -613,7 +646,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
         // Back to home - close sidebar and clear selection
         setSidebarOpen(false)
         setSelectedFeature(null)
-        document.title = 'Overland Maps'
+        document.title = ''
         setIsHandlingPopState(false)
         return
       }
@@ -880,6 +913,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
             <button type="button" onClick={planner.newRoute} className="compass-primary">{planText.newRoute}</button>
           </div>
           <p className="compass-planner-hint">{planText.hint}</p>
+          {shareNotice && <p role="status" className="mb-2 break-all text-sm text-gray-700">{shareNotice}</p>}
           <div className="compass-planner-promo">
             <p className="mb-2 text-xs text-slate-600">{planText.installMessage}</p>
             <AppStoreButtons size="small" />
@@ -887,11 +921,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           {!planner.ready && !planner.error && <p className="mt-3 text-sm">{planText.loading}</p>}
           {planner.geometryLoading && <p role="status" className="mt-3 text-sm text-gray-600">{planRoutingLabels(language).geometryLoading}</p>}
           {planner.geometryError && <p role="alert" className="mt-3 text-sm text-red-700">{planRoutingLabels(language).geometryUnavailable}</p>}
-          {planner.activeRoute && (
-            <p className="compass-planner-distance" aria-live="polite">
-              {planText.distance}: {planner.policyConflict || planner.distanceMetres === null ? '—' : (planner.distanceMetres / 1000).toLocaleString(language, { maximumFractionDigits: 2 })} km
-            </p>
-          )}
+          <p role="note" className="compass-planner-warning">{planText.estimateWarning}</p>
           {planner.error && <p role="alert" className="mt-3 text-sm text-red-700">{planner.error}</p>}
           {planner.policyConflict && <p role="status" className="mt-3 text-sm text-amber-800">{planRoutingLabels(language).conflict}</p>}
           {!planner.saved && <p role="status" className="mt-3 text-sm text-red-700">{planText.unsaved}</p>}
@@ -940,17 +970,22 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
                   </button>
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-2">
-                  <p className="text-xs text-gray-500">{route.segmentIds.length} {planText.segments}</p>
+                  <PlanRouteSummary route={route} language={language} segmentInfo={planner.segmentInfo} />
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" onClick={() => shareTrip(route)} disabled={!tripShareParams(route)}
+                      aria-label={`${planText.share}: ${route.name || planText.routeName}`}
+                      className="rounded px-2 py-1 text-xs text-blue-700 hover:bg-blue-100 disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-transparent">{planText.share}</button>
                   <button type="button" onClick={() => planner.deleteRoute(route.id)}
                     aria-label={`${planText.deleteRoute}: ${route.name || planText.routeName}`}
                     className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{planText.deleteRoute}</button>
+                  </div>
                 </div>
                 {route.id === planner.activeId && !collapsedRoutes.has(route.id) && (
                   <PlanRouteContents route={route} language={language} segmentInfo={planner.segmentInfo}
                     borderPostForNode={planner.borderPostForNode}
                     lengths={planner.trimmedRoute?.lengths ?? null}
                     selectedSegments={planSelectedSegments} onSelect={setPlanSelectedSegments}
-                    onRemoveWaypoint={planner.removeWaypoint} onRemoveEnd={planner.removeEndSegment}
+                    onRemoveWaypoint={planner.removeWaypoint}
                     onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost} />
                 )}
               </li>

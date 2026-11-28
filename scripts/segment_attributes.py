@@ -18,8 +18,8 @@ information", and the app interprets it with the defaults given here.
 | unpaved           | boolean | land       | unpaved road; null = false                      |
 | is_open           | int64   | all        | status of the segment, copied unchanged         |
 | roro              | boolean | shipping   | true = RoRO; false/null = container             |
-| driver_included   | boolean | ferry      | true = the driver travels with the vehicle,     |
-|                   |         |            | false = the driver travels separately           |
+| driver_excluded   | boolean | ferry      | true = the driver must travel separately,       |
+|                   |         |            | false/null = the driver travels with the vehicle |
 """
 import json
 import os
@@ -42,7 +42,7 @@ ATTRIBUTE_FIELDS = {
     "unpaved": ("bool", (LAND,)),
     "is_open": ("int64", ALL_MODES),  # imported as is: any integer, no range check
     "roro": ("bool", (SHIPPING,)),
-    "driver_included": ("bool", (FERRY,)),
+    "driver_excluded": ("bool", (FERRY,)),
 }
 
 

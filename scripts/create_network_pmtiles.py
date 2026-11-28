@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import tempfile
 
-from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints
+from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints, short_ferry_endpoint_nodes
 from network_geohash import geohash
 from segment_attributes import segment_attribute_values
 from network_country_status import load_country_statuses, overlanding_status
@@ -299,7 +299,9 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         raise ValueError(f"Segments without track references: {missing_refs[:10]}")
     ferry_hints = ferry_terminal_hints(network)
     ferry_nodes = set(ferry_hints)
-    ports = [n for n in nodes if n["id"] in ferry_nodes and not n.get("border_post_id")]
+    # Ports at both ends of a ferry shorter than 1 km are not geocoded.
+    skipped_ports = short_ferry_endpoint_nodes(segments)
+    ports = [n for n in nodes if n["id"] in ferry_nodes and n["id"] not in skipped_ports and not n.get("border_post_id")]
     if geocoder == "mapbox":
         port_cities = mapbox_geocode_ports(ports, port_cache, os.environ.get("MAPBOX_ACCESS_TOKEN"), ferry_hints)
     elif geocoder == "nominatim":

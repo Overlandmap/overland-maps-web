@@ -45,6 +45,28 @@ def ferry_terminal_hints(network):
     return result
 
 
+# Ferry segments shorter than this are too short to need a city name at each end.
+SHORT_FERRY_LIMIT_M = 1000
+
+
+def short_ferry_endpoint_nodes(segments, limit_m=SHORT_FERRY_LIMIT_M):
+    """Nodes whose ferry segments are all shorter than limit_m; they are not geocoded.
+
+    A node that is also an end of a longer ferry keeps its city lookup.
+    """
+    long_ferry_nodes = set()
+    short_ferry_nodes = set()
+    for segment in segments:
+        if segment.get('mode') != 'ferry':
+            continue
+        ends = (segment['start_node'], segment['end_node'])
+        if segment['length_m'] < limit_m:
+            short_ferry_nodes.update(ends)
+        else:
+            long_ferry_nodes.update(ends)
+    return short_ferry_nodes - long_ferry_nodes
+
+
 # Segments that do not cross land are labelled by the countries at their two ends.
 ENDPOINT_COUNTRY_MODES = ('ferry', 'shipping')
 

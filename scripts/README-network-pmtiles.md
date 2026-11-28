@@ -42,7 +42,7 @@ display localized country badges and combine consecutive land segments in the
 same country; ferry and shipping tiles remain separate.
 Segments also carry the hand-maintained attributes (`duration_hours`,
 `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`,
-`driver_included`) when the segmented network has them; absent values are
+`driver_excluded`) when the segmented network has them; absent values are
 omitted. See the segmentation README.
 Its `border_post_nodes` mapping links graph-node IDs to border-post IDs. This
 also supports nearby post associations where the node retains its original ID
@@ -85,7 +85,7 @@ for the generated file's limitations.
 | `segment_length_km` | Segment length in kilometres, rounded to the nearest integer. |
 | `track_length_km` | Full length of the first referenced track in kilometres, rounded to the nearest integer. |
 | `start_node`, `end_node` | Endpoint node IDs. |
-| `duration_hours`, `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`, `driver_included` | Hand-maintained attributes copied from the segmented network (see the segmentation README). Each is written only when the segment has a value, so a missing property means "no information". `road_speed` is 0–4 (0 unknown, 1 very slow, 2 slow, 3 normal, 4 fast); the other fields are booleans or whole numbers. |
+| `duration_hours`, `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`, `driver_excluded` | Hand-maintained attributes copied from the segmented network (see the segmentation README). Each is written only when the segment has a value, so a missing property means "no information". `road_speed` is 0–4 (0 unknown, 1 very slow, 2 slow, 3 normal, 4 fast); the other fields are booleans or whole numbers. |
 
 Track lengths sum the lengths of every segment traversal across all track parts,
 including repeated traversals, before rounding. Shared segment features use their

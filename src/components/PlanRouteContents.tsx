@@ -6,7 +6,7 @@ import { loadCountryData } from '../lib/data-loader'
 import { loadBorderPosts, type BorderPostDetail } from '../lib/border-post-data'
 import { getBorderPostStatus } from '../lib/border-post-status'
 import { getTranslatedCountryName, getTranslatedOverlandingStatus, getTranslatedCarnetStatus, getTranslatedVisaStatus, getTranslatedVisaComment, getRoutePopupLabels, getTranslatedLabel, type SupportedLanguage } from '../lib/i18n'
-import { groupRouteTiles, planRouteNodes, needsCarnetIcon, carnetIconPath, overlandingNameClass, visaSwatches, type VisaSwatch } from '../lib/plan-route-tiles'
+import { groupRouteTiles, planRouteNodes, needsCarnetIcon, carnetIconPath, overlandingNameClass, visaSwatches, routeCountrySummary, type VisaSwatch } from '../lib/plan-route-tiles'
 import { planLabels } from '../lib/plan-i18n'
 import CountryFlag from './CountryFlag'
 
@@ -25,13 +25,11 @@ type Props = RouteContentsProps & ({
   selectedSegments?: never
   onSelect?: never
   onRemoveWaypoint?: never
-  onRemoveEnd?: never
 } | {
   readOnly?: false
   selectedSegments: string[]
   onSelect: (ids: string[]) => void
   onRemoveWaypoint: (id: string) => void
-  onRemoveEnd: (end: 'start' | 'end') => void
 })
 
 function TransportIcon({ mode }: { mode: 'ferry' | 'shipping' }) {
@@ -66,7 +64,7 @@ export default function PlanRouteContents(props: Props) {
   return <PlanRouteTileList {...props} countries={countries} borderPosts={borderPosts} />
 }
 
-export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, readOnly = false, selectedSegments = [], onSelect, onRemoveWaypoint, onRemoveEnd,
+export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, readOnly = false, selectedSegments = [], onSelect, onRemoveWaypoint,
   onOpenCountry, onOpenBorderPost, countries, borderPosts = new Map() }: Props & { countries: ReadonlyMap<string, CountryData>; borderPosts?: ReadonlyMap<string, BorderPostDetail> }) {
   const labels = planLabels(language)
   const visaSwatchLabel = (swatch: VisaSwatch) =>
@@ -76,10 +74,27 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
   const nodes = planRouteNodes(route, segmentInfo)
   const postNodes = new Set((nodes || []).filter(nodeId => borderPosts.has(borderPostForNode?.(nodeId) || nodeId)))
   const tiles = groupRouteTiles(route, segmentInfo, lengths, postNodes)
+  const waypoints = route.waypoints || []
+  const lastWaypointIndex = waypoints.length - 1
+  const waypointName = (index: number) => index === 0 ? labels.startPoint : index === lastWaypointIndex ? labels.endPoint : `${labels.waypoint} ${index + 1}`
+  const waypointRow = (point: (typeof waypoints)[number]) => {
+    const index = waypoints.findIndex(item => item.id === point.id)
+    const color = index === 0 ? '#22c55e' : index === lastWaypointIndex ? '#ef4444' : '#ffffff'
+    return <div key={point.id} className="flex items-center gap-2 rounded border border-gray-200 bg-gray-50 p-2 text-xs">
+      <svg width="15" height="18" viewBox="0 0 32 38" aria-hidden="true" className="shrink-0"><path d="M5 36V3" stroke="#1f2937" strokeWidth="3" /><path d="M6 3H29L23 12L29 21H6Z" fill={color} stroke="#1f2937" strokeWidth="2" /></svg>
+      <span className="min-w-0 flex-1" title={point.coordinate.join(', ')}>{waypointName(index)}</span>
+      <button type="button" onClick={() => onRemoveWaypoint?.(point.id)} aria-label={`${labels.deleteWaypoint} ${waypointName(index)}`}
+        className="rounded px-2 py-1 text-red-700 hover:bg-red-100">{labels.deleteRoute}</button>
+    </div>
+  }
+  const firstWaypoint = !readOnly && waypoints.length ? waypoints[0] : null
+  const lastWaypoint = !readOnly && lastWaypointIndex > 0 ? waypoints[lastWaypointIndex] : null
   return <ol aria-label={readOnly ? `${labels.segments} · ${getTranslatedLabel('border_posts', language)}` : labels.routeContents} className="compass-timeline">
+    {firstWaypoint && <li>{waypointRow(firstWaypoint)}</li>}
     {tiles.map((tile, tileIndex) => {
       const isSelected = tile.segmentIds.every(id => selected.has(id))
-      const flags = readOnly ? [] : (route.waypoints || []).filter(point => point.segmentIndex >= tile.startIndex && point.segmentIndex <= tile.endIndex)
+      // The first and last waypoints are listed at the top and bottom, so they are left out of the tile rows.
+      const flags = readOnly ? [] : waypoints.filter((point, index) => index !== 0 && index !== lastWaypointIndex && point.segmentIndex >= tile.startIndex && point.segmentIndex <= tile.endIndex)
       const nodeId = tile.startIndex > 0 && nodes ? nodes[tile.startIndex] : undefined
       const post = nodeId ? borderPosts.get(borderPostForNode?.(nodeId) || nodeId) : undefined
       const postStatus = post ? getBorderPostStatus(post.is_open, language) : null
@@ -173,21 +188,32 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
             </div>
           })}
         </div>
-        {flags.length > 0 && <div className="space-y-2 border-t border-gray-100 p-2">{flags.map(point => {
-          const index = route.waypoints!.findIndex(item => item.id === point.id)
-          const color = index === 0 ? '#22c55e' : index === route.waypoints!.length - 1 ? '#ef4444' : '#ffffff'
-          return <div key={point.id} className="flex items-center gap-2 rounded border border-gray-200 bg-gray-50 p-2 text-xs">
-            <svg width="15" height="18" viewBox="0 0 32 38" aria-hidden="true" className="shrink-0"><path d="M5 36V3" stroke="#1f2937" strokeWidth="3" /><path d="M6 3H29L23 12L29 21H6Z" fill={color} stroke="#1f2937" strokeWidth="2" /></svg>
-            <span className="min-w-0 flex-1" title={point.coordinate.join(', ')}>{labels.waypoint} {index + 1}</span>
-            <button type="button" onClick={() => onRemoveWaypoint?.(point.id)} aria-label={`${labels.deleteWaypoint} ${index + 1}`}
-              className="rounded px-2 py-1 text-red-700 hover:bg-red-100">{labels.deleteRoute}</button>
-          </div>
-        })}</div>}
-        {!readOnly && (tile.startIndex === 0 || tile.endIndex === route.segmentIds.length - 1) && <div className="flex flex-wrap justify-end gap-2 border-t border-gray-100 px-2 py-1">
-          {tile.startIndex === 0 && <button type="button" onClick={() => onRemoveEnd?.('start')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteFirstSegment}</button>}
-          {tile.endIndex === route.segmentIds.length - 1 && tile.endIndex !== 0 && <button type="button" onClick={() => onRemoveEnd?.('end')} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-100">{labels.deleteLastSegment}</button>}
-        </div>}
+        {flags.length > 0 && <div className="space-y-2 border-t border-gray-100 p-2">{flags.map(waypointRow)}</div>}
       </li></Fragment>
     })}
+    {lastWaypoint && <li>{waypointRow(lastWaypoint)}</li>}
   </ol>
+}
+
+/** Distance, number of countries and number of visa countries, shown under the trip name in the trip list. */
+export function PlanRouteSummary({ route, language, segmentInfo }: { route: PlannedRoute; language: SupportedLanguage; segmentInfo: (id: string) => PlannerSegment | undefined }) {
+  const [countries, setCountries] = useState<Map<string, CountryData>>(new Map())
+  useEffect(() => {
+    let active = true
+    loadCountryData().then(data => {
+      if (!active) return
+      const lookup = new Map<string, CountryData>()
+      data.countries.forEach(country => {
+        for (const code of [country.id, country.parameters?.adm0_a3, country.iso_a3]) {
+          if (typeof code === 'string' && code.trim()) lookup.set(code.trim().toUpperCase(), country)
+        }
+      })
+      setCountries(lookup)
+    }).catch(error => console.error('Could not load route country details:', error))
+    return () => { active = false }
+  }, [])
+  const labels = planLabels(language)
+  const { countryCount, visaCount } = routeCountrySummary(route, segmentInfo, countries)
+  const km = route.distance_m === undefined ? '—' : Math.round(route.distance_m / 1000).toLocaleString(language)
+  return <p className="text-xs text-gray-500">{km} km · {countryCount.toLocaleString(language)} {labels.countries} · {visaCount.toLocaleString(language)} {labels.visas}</p>
 }

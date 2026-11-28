@@ -7,13 +7,13 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useLanguage } from '../contexts/LanguageContext'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
-import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels, getTranslatedOverlandingStatus } from '../lib/i18n'
+import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels } from '../lib/i18n'
 import { COLOR_SCHEMES } from '../lib/color-expressions'
+import { segmentAttributeLines } from '../lib/segment-popup'
 import LegendExplanationPopup from './LegendExplanationPopup'
 import ColorSchemeHelpPopup from './ColorSchemeHelpPopup'
 import AppStoreButtons from './AppStoreButtons'
-import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, SAVED_ROUTE_LAYER_IDS, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } from '../lib/route-map'
-import { getCountryByADM0A3 } from '../lib/data-loader'
+import { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, ROUTE_SOURCE, SAVED_ROUTE_LAYER_IDS, setHighlightedSegment, setRouteAwareStyle } from '../lib/route-map'
 import { usePlanMap } from '../hooks/usePlanMap'
 import { usePlanWaypoints } from '../hooks/usePlanWaypoints'
 import { useSavedRouteOverlay } from '../hooks/useSavedRouteOverlay'
@@ -21,7 +21,6 @@ import type { PlannedRoute } from '../lib/route-planner'
 import type { WaypointEdit } from '../lib/waypoint-routing'
 import type { TrimmedRoute } from '../lib/route-geometry'
 import { planLabels } from '../lib/plan-i18n'
-import { getTranslatedCountryName } from '../lib/i18n'
 import { routeUrls } from '../lib/route-urls'
 
 /**
@@ -163,9 +162,7 @@ export default function SimpleMapContainer({
   planModeRef.current = planMode
   const savedRouteClickRef = useRef(onSavedRouteClick)
   savedRouteClickRef.current = onSavedRouteClick
-  const selectedRouteRef = useRef<string | null>(null)
   const selectedSegmentRef = useRef<string | null>(null)
-  const selectedRouteLengthRef = useRef<number | null>(null)
   const languageRef = useRef(language)
   languageRef.current = language
   const routePopupRef = useRef<maplibregl.Popup | null>(null)
@@ -346,10 +343,7 @@ export default function SimpleMapContainer({
       selectedCountryIdRef.current = null
       selectedZoneIdRef.current = null
       selectedItineraryIdRef.current = null
-      selectedRouteRef.current = null
-      selectedRouteLengthRef.current = null
       selectedSegmentRef.current = null
-      setHighlightedTrack(map.current, null)
       setHighlightedSegment(map.current, null)
       
       // Clear border highlights
@@ -761,78 +755,11 @@ export default function SimpleMapContainer({
       const content = document.createElement('div')
       const title = document.createElement('strong')
       title.textContent = String(properties.name || labels.unnamed)
-      const status = document.createElement('div')
-      status.textContent = `${getTranslatedLabel('overlanding_status', popupLanguage)}: ${getTranslatedOverlandingStatus(properties.overlanding ?? NaN, popupLanguage)}`
-      content.append(title, status)
-      const segmentLength = segmentLengthKm(properties)
-      if (segmentLength !== null) {
-        const length = document.createElement('div')
-        length.textContent = `${labels.length}: ${segmentLength.toLocaleString(popupLanguage)} km`
-        content.append(length)
-      }
-      const trackId = firstTrackId(properties.tracks)
-      const trackLength = optionalLengthKm(properties.track_length_km)
-      const routeLength = document.createElement('div')
-      const displayRouteLength = (value: number | null) => {
-        if (value !== null) routeLength.textContent = `${labels.routeLength}: ${value.toLocaleString(popupLanguage)} km`
-      }
-      if (trackId && selectedRouteRef.current === trackId) {
-        displayRouteLength(trackLength ?? selectedRouteLengthRef.current)
-      }
-      content.append(routeLength)
-      const countryCodes = String(properties.country_code || properties.countries || '')
-        .split(',').map(code => code.trim()).filter(Boolean)
-      if (countryCodes.length) {
-        const country = document.createElement('div')
-        country.textContent = `${labels.country}: ${countryCodes.join(', ')}`
-        content.append(country)
-        Promise.all(countryCodes.map(async code => {
-          const record = await getCountryByADM0A3(code)
-          return record ? getTranslatedCountryName(record, popupLanguage) : code
-        })).then(names => { country.textContent = `${labels.country}: ${names.join(', ')}` })
-          .catch(() => { /* Retain the country codes if lookup fails. */ })
-      }
-      if (trackId) {
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.textContent = labels.showRoute
-        button.className = 'mt-2 rounded bg-blue-600 px-2 py-1 text-white hover:bg-blue-700'
-        button.addEventListener('click', async () => {
-          if (!map.current) return
-          clearAllHighlights()
-          selectedRouteRef.current = trackId
-          selectedRouteLengthRef.current = trackLength
-          displayRouteLength(trackLength)
-          setHighlightedTrack(map.current, trackId)
-          button.disabled = true
-          button.textContent = labels.findingRoute
-          try {
-            const indexUrl = routeUrls().tracks
-            const response = await fetch(indexUrl)
-            if (!response.ok) throw new Error(`Track index returned ${response.status}`)
-            const index = await response.json()
-            const track = index.tracks?.[trackId]
-            const indexedLength = optionalLengthKm(track?.length_km)
-            if (selectedRouteRef.current === trackId && indexedLength !== null) {
-              selectedRouteLengthRef.current = trackLength ?? indexedLength
-              displayRouteLength(selectedRouteLengthRef.current)
-            }
-            const bounds = track?.bbox
-            if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) {
-              throw new Error('Track bounds are unavailable')
-            }
-            if (map.current && selectedRouteRef.current === trackId) {
-              map.current.fitBounds([[bounds[0], bounds[1]], [bounds[2], bounds[3]]], { padding: 60, maxZoom: 12 })
-            }
-            button.textContent = labels.showRoute
-          } catch (error) {
-            console.error('Unable to zoom to route track:', error)
-            button.textContent = labels.boundsUnavailable
-          } finally {
-            button.disabled = false
-          }
-        })
-        content.append(button)
+      content.append(title)
+      for (const text of segmentAttributeLines(properties, popupLanguage)) {
+        const line = document.createElement('div')
+        line.textContent = text
+        content.append(line)
       }
       const popup = new maplibregl.Popup({ closeButton: true })
         .setLngLat(e.lngLat).setDOMContent(content).addTo(map.current)
@@ -2316,7 +2243,7 @@ export default function SimpleMapContainer({
 
       const routeMap = map.current
       const installRoutes = () => {
-        addRouteLayers(routeMap, routeUrls().archive, showRoutesRef.current, selectedRouteRef.current, selectedSegmentRef.current)
+        addRouteLayers(routeMap, routeUrls().archive, showRoutesRef.current, selectedSegmentRef.current)
         // Other map overlays may be installed after style.load.
         routeMap.once('idle', () => orderRouteLayers(routeMap, planModeRef.current))
       }

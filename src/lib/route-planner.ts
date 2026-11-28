@@ -18,8 +18,8 @@ export interface SegmentAttributes {
   unpaved?: boolean
   /** Shipping only: true = RoRO; false or missing = container. */
   roro?: boolean
-  /** Ferry only: true = the driver travels with the vehicle, false = separately. */
-  driver_included?: boolean
+  /** Ferry only: true = the driver must travel separately; false/null = the driver travels with the vehicle. */
+  driver_excluded?: boolean
   /** Status of the segment (int64 from Firestore, imported unchanged); missing = no information. */
   is_open?: number
 }

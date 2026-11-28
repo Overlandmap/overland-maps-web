@@ -38,7 +38,7 @@ class RoutingGraphTests(unittest.TestCase):
         source['segments'][0].update(duration_hours=12, escort=False, road_speed=3, roro=None, is_open=0)
         data = create_graph(source, '1234567890' * 7, [])['segments'][0]['data']
         self.assertEqual((data['duration_hours'], data['escort'], data['road_speed'], data['is_open']), (12, False, 3, 0))
-        for absent in ('roro', 'permit', 'duration_days', 'unpaved', 'driver_included'):
+        for absent in ('roro', 'permit', 'duration_days', 'unpaved', 'driver_excluded'):
             self.assertNotIn(absent, data)
 
     def test_inconsistent_connections_are_rejected(self):

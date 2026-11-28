@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: 'Overlanding Maps',
   description: 'Interactive maps showing overlanding difficulty and border status information for travelers',
   keywords: 'overlanding, travel, maps, borders, countries, adventure travel',
+  icons: {
+    icon: '/app_logo_full_transparent.png',
+  },
 }
 
 export default function RootLayout({

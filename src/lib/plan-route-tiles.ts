@@ -1,4 +1,5 @@
 import type { PlannedRoute, PlannerSegment } from './route-planner'
+import type { CountryData } from '../types'
 
 export interface PlanRouteTile {
   key: string
@@ -98,4 +99,22 @@ export function needsCarnetIcon(status: unknown, isRouteStart = false): boolean 
 
 export function carnetIconPath(): string {
   return `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/assets/carnet-cdp.svg`
+}
+
+/**
+ * Counts for the trip list: distinct countries crossed by the route, and how many of
+ * them need a visa or an e-visa. Visa on arrival and ETA are not counted.
+ */
+export function routeCountrySummary(route: PlannedRoute, segmentInfo: (id: string) => PlannerSegment | undefined,
+  countries: ReadonlyMap<string, CountryData>): { countryCount: number; visaCount: number } {
+  const codes = new Set<string>()
+  for (const id of route.segmentIds) {
+    for (const code of segmentInfo(id)?.countries || []) codes.add(code.trim().toUpperCase())
+  }
+  let visaCount = 0
+  for (const code of Array.from(codes)) {
+    const swatches = visaSwatches(countries.get(code)?.parameters?.visa, undefined)
+    if (swatches.includes('visa') || swatches.includes('evisa')) visaCount++
+  }
+  return { countryCount: codes.size, visaCount }
 }

@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict')
 const { SUPPORTED_LANGUAGES, getRoutePopupLabels, getTranslatedOverlandingStatus } = require('../src/lib/i18n')
 const { validateStyleMin, expression } = require('@maplibre/maplibre-gl-style-spec')
-const { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, firstTrackId, setHighlightedTrack, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm, optionalLengthKm } = require('../src/lib/route-map')
+const { addRouteLayers, orderRouteLayers, ROUTE_LAYER_IDS, setHighlightedSegment, setRouteAwareStyle, segmentLengthKm } = require('../src/lib/route-map')
 
 const layers = []
 const sources = {}
@@ -22,16 +22,15 @@ assert.deepEqual(validateStyleMin({ version: 8, sources, layers }), [])
 assert.deepEqual(layers.map(layer => layer.id), [...ROUTE_LAYER_IDS])
 assert(layers.every(layer => layer['source-layer'] === 'segments'))
 assert.equal(map.getLayer('route-land-outline').paint['line-color'], '#000000')
-assert.equal(map.getLayer('route-highlight').paint['line-color'], '#ffffff')
+// Showing a whole track was removed together with the popup button: no track highlight layers remain.
+for (const id of ['route-highlight', 'route-highlight-ferry', 'route-highlight-shipping', 'route-highlight-points']) assert.equal(map.getLayer(id), undefined, id)
 const colorOf = (id, property, properties, zoom = 5) => expression.createExpression(map.getLayer(id).paint[property]).value
   .evaluate({ zoom }, { type: 'LineString', properties }).toString()
 for (const id of ['route-ferry', 'route-shipping']) {
   assert.equal(colorOf(id, 'line-color', { mode: 'ferry' }), '#2563eb')
   assert.equal(colorOf(id, 'line-color', { mode: 'ferry', is_open: 2 }), '#2563eb')
 }
-for (const id of ['route-highlight-ferry', 'route-highlight-shipping']) assert.equal(map.getLayer(id).paint['line-color'], '#000000')
-assert(layers.indexOf(map.getLayer('route-land-outline')) < layers.indexOf(map.getLayer('route-highlight')))
-assert(layers.indexOf(map.getLayer('route-highlight')) < layers.indexOf(map.getLayer('route-land')))
+assert(layers.indexOf(map.getLayer('route-land-outline')) < layers.indexOf(map.getLayer('route-land')))
 const colorBefore = expression.createExpression(map.getLayer('route-land').paint['line-color']).value
 assert.equal(colorBefore.evaluate({ zoom: 5 }, { type: 'LineString', properties: { id: 'a' } }).toString(), '#ffffff')
 // A closed segment (is_open 0 in the tile properties) is drawn black in every route layer.
@@ -54,16 +53,14 @@ for (const id of ['route-land', 'route-ferry', 'route-shipping']) {
     assert.equal(compiled.value.evaluate({ zoom }), width)
   }
 }
-const highlight = expression.createExpression(map.getLayer('route-highlight').paint['line-width'])
-assert.equal(highlight.value.evaluate({ zoom: 5 }), 7)
-assert.equal(highlight.value.evaluate({ zoom: 10 }), 14)
+const outline = expression.createExpression(map.getLayer('route-land-outline').paint['line-width'])
+assert.equal(outline.value.evaluate({ zoom: 5 }), 7)
+assert.equal(outline.value.evaluate({ zoom: 10 }), 14)
 assert.equal(segmentLengthKm({ segment_length_km: 0, length_m: 2200 }), 0)
 assert.equal(segmentLengthKm({ length_m: 1499 }), 1)
 assert.equal(segmentLengthKm({ length_m: 1500 }), 2)
 assert.equal(segmentLengthKm({}), null)
-assert.equal(optionalLengthKm(123), 123)
-assert.equal(optionalLengthKm(null), null)
-assert.equal(getRoutePopupLabels('en').showRoute, 'Show route')
+for (const removed of ['showRoute', 'routeLength', 'findingRoute', 'boundsUnavailable']) assert.equal(getRoutePopupLabels('en')[removed], undefined, removed)
 assert.equal(getTranslatedOverlandingStatus(3, 'en'), 'Open')
 assert.equal(getTranslatedOverlandingStatus(0, 'en'), 'Forbidden')
 assert.equal(getTranslatedOverlandingStatus(NaN, 'en'), 'Unknown')
@@ -78,16 +75,6 @@ for (const { code } of SUPPORTED_LANGUAGES) {
 addRouteLayers(map, '/routes.pmtiles', false)
 assert.equal(layers.length, ROUTE_LAYER_IDS.length)
 assert(layers.every(layer => layer.layout.visibility === 'none'))
-assert.equal(firstTrackId('[{"track_id":"route-001"}]'), 'route-001')
-assert.equal(firstTrackId('bad JSON'), null)
-setHighlightedTrack(map, 'route-001')
-const colorAfter = expression.createExpression(map.getLayer('route-land').paint['line-color']).value
-assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-001"}]' } }).toString(), '#000000')
-assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-002"}]' } }).toString(), '#ffffff')
-// Selecting a track must not repaint a closed segment.
-assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-002"}]', is_open: 0 } }).toString(), '#000000')
-assert.equal(colorAfter.evaluate({ zoom: 5 }, { type: 'LineString', properties: { tracks: '[{"track_id":"route-001"}]', is_open: 0 } }).toString(), '#000000')
-assert.deepEqual(map.getLayer('route-highlight').filter, ['all', ['==', ['get', 'mode'], 'land'], ['in', '"track_id":"route-001"', ['coalesce', ['get', 'tracks'], '']]])
 setHighlightedSegment(map, 'segment-selected')
 assert.equal(map.getLayer('route-segment-selected').paint['line-color'], '#000000')
 assert.equal(map.getLayer('route-segment-selected-point').paint['circle-color'], '#000000')
@@ -101,7 +88,7 @@ orderRouteLayers(map)
 assert(moves.every(([, before]) => before === 'border_post'))
 // MapLibre's diff update can remove custom layers without style.load. The
 // style switch must request a full reload, after which our listener restores
-// route layers with the current visibility and selected track.
+// route layers with the current visibility and selected segment.
 let styleLoadCount = 0
 const transitionMap = {
   ...map,
@@ -110,7 +97,7 @@ const transitionMap = {
     layers.splice(0)
     delete sources['route-segments']
     styleLoadCount++
-    addRouteLayers(transitionMap, '/routes.pmtiles', styleLoadCount === 2, 'route-001', 'segment-selected')
+    addRouteLayers(transitionMap, '/routes.pmtiles', styleLoadCount === 2, 'segment-selected')
   }
 }
 setRouteAwareStyle(transitionMap, '/styles/climate.json')
@@ -118,7 +105,5 @@ assert(ROUTE_LAYER_IDS.every(id => transitionMap.getLayer(id).layout.visibility 
 setRouteAwareStyle(transitionMap, '/styles/basemap.json')
 assert(ROUTE_LAYER_IDS.every(id => transitionMap.getLayer(id).layout.visibility === 'visible'))
 assert.deepEqual(transitionMap.getLayer('route-segment-selected').filter, ['==', ['get', 'id'], 'segment-selected'])
-assert.deepEqual(transitionMap.getLayer('route-highlight').filter,
-  ['all', ['==', ['get', 'mode'], 'land'], ['in', '"track_id":"route-001"', ['coalesce', ['get', 'tracks'], '']]])
 
 console.log('Route style, status, visibility and layer ordering checks passed')
