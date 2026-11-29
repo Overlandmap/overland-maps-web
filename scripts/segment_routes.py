@@ -1267,6 +1267,21 @@ class NetworkBuilder:
         tree = STRtree([Point(p) for p in points])
         unassigned = set(range(len(points)))
         self.node_for_vertex, self.nodes = {}, []
+        index = {p: i for i, p in enumerate(points)}
+        endpoint_conflicts = defaultdict(set)
+        for segment in self.segments:
+            start, end = segment["coordinates"][0], segment["coordinates"][-1]
+            if start != end and segment["length_m"] >= MIN_INTERSECTION_SEGMENT_M:
+                endpoint_conflicts[index[start]].add(index[end])
+                endpoint_conflicts[index[end]].add(index[start])
+
+        def compatible_members(candidates):
+            members = set()
+            for candidate in sorted(candidates):
+                if endpoint_conflicts[candidate].isdisjoint(members):
+                    members.add(candidate)
+            return members
+
         preferred = {}
         for p, ids in self.post_matches.items():
             if p not in self.vertices:
@@ -1282,10 +1297,10 @@ class NetworkBuilder:
             members = {i for i in tree.query(near_box(anchor, self.tolerance))
                        if i in unassigned and metres(anchor, points[i]) <= self.tolerance + 1e-6
                        and preferred.get(points[i], post_id) == post_id}
+            members = compatible_members(members)
             if members:
                 groups.append((post_id, anchor, members))
                 unassigned.difference_update(members)
-        index = {p: i for i, p in enumerate(points)}
         links = defaultdict(set)
         for p, q in self.near_pairs:
             links[index[p]].add(index[q])
@@ -1301,6 +1316,7 @@ class NetworkBuilder:
             for candidate in sorted(component):
                 distances = {i: metres(points[candidate], points[i]) for i in component}
                 members = {i for i, distance in distances.items() if distance <= self.tolerance + 1e-6}
+                members = compatible_members(members)
                 choices.append((-len(members), max(distances[i] for i in members), candidate, members))
             _, _, seed, members = min(choices, key=lambda item: item[:3])
             anchor = points[seed]
@@ -1344,7 +1360,8 @@ class NetworkBuilder:
         self.report["matched_border_posts"] = sum(n["border_post_id"] is not None for n in self.nodes)
         self.report["max_node_anchor_distance_m"] = max(metres(n["coordinate"], p) for n in self.nodes for p in n["anchors"])
         unresolved = [(p, q) for p, q in sorted(self.near_pairs)
-                      if self.node_for_vertex[p] != self.node_for_vertex[q]]
+                      if self.node_for_vertex[p] != self.node_for_vertex[q]
+                      and index[q] not in endpoint_conflicts[index[p]]]
         self.report["ambiguous_near_junctions"] = [{"first_anchor": p, "second_anchor": q} for p, q in unresolved]
         if unresolved:
             self.report["warnings"].append(f"{len(unresolved)} nearby junction matches could not share a node without conflicting with other node matches.")

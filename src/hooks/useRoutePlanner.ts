@@ -15,6 +15,7 @@ import { routeUrls } from '../lib/route-urls'
 import { loadAllGeometries, recoverRoutes, routeNeedsRecovery } from '../lib/route-recovery'
 import { buildSharedTrip, type TripShareParams } from '../lib/trip-share'
 import { planLabels } from '../lib/plan-i18n'
+import { calculateItineraryBounds } from '../lib/geometry-utils'
 
 const newId = () => typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `route-${Date.now()}-${Math.random().toString(36).slice(2)}`
 /** Restrictions a trip was planned with. Trips saved before this field existed use the defaults. */
@@ -392,8 +393,17 @@ export function useRoutePlanner(enabled: boolean, language: SupportedLanguage = 
     catch (error) { console.error('Could not save route distance:', error); setSaved(false) }
   }, [activeRoute, preview, geometry.trimmed?.distance_m])
   const segmentInfo = (id: string) => graph.current?.segments.get(id)
+  const segmentBounds = useCallback(async (id: string): Promise<[[number, number], [number, number]]> => {
+    const segment = graph.current?.segments.get(id)
+    if (!segment) throw new Error(`Ferry segment ${id} is unavailable`)
+    const coordinates = geometryStore.current ? (await geometryStore.current.get(segment)).coordinates
+      : [segment.start_coordinate, segment.end_coordinate].filter((coordinate): coordinate is [number, number] => coordinate !== undefined)
+    const bounds = calculateItineraryBounds({ type: 'LineString', coordinates })
+    if (!bounds) throw new Error(`Ferry segment ${id} has no geometry`)
+    return bounds
+  }, [])
   const borderPostForNode = (id: string) => graph.current?.borderPostNodes?.get(id) || id
-  return { routes: displayedRoutes, activeId, activeRoute, distanceMetres, canUndo, segmentInfo, borderPostForNode,
+  return { routes: displayedRoutes, activeId, activeRoute, distanceMetres, canUndo, segmentInfo, segmentBounds, borderPostForNode,
     restrictions, changeRestrictions, blockedRequest, confirmBlockedCountry, dismissBlockedCountry, policyConflict, importTrip,
     trimmedRoute: geometry.trimmed, geometryLoading: geometry.loading, geometryError: geometry.error,
     ready, error, saved, selectRoute, newRoute, deleteRoute, rename, setRouteColor, setRouteVisibility, finishRename, undo,

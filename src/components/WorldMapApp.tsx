@@ -518,12 +518,19 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
   }, [mapInteractions, isHandlingPopState])
 
   const handleSavedRouteClick = useCallback((id: string) => {
+    if (planMode) {
+      if (editingRouteId && editingRouteId !== id) planner.finishRename()
+      setEditingRouteId(null)
+      planner.selectRoute(id)
+      setCollapsedRoutes(previous => { const next = new Set(previous); next.delete(id); return next })
+      return
+    }
     setSelectedFeature(null)
     setSelectedTripId(id)
     setSidebarOpen(true)
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
     window.history.pushState({ type: 'home' }, '', basePath || '/')
-  }, [])
+  }, [editingRouteId, planMode, planner])
 
   /**
    * Handle country selection from sidebar
@@ -594,6 +601,15 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
 
     setMapInteractions(interactions)
   }, [])
+
+  const focusFerry = useCallback((segmentId: string, bounds: [[number, number], [number, number]]) => {
+    if (!mapInteractions?.highlightSegment || !mapInteractions?.fitBounds) {
+      console.warn('⚠️ Segment highlight or map zoom is not available')
+      return
+    }
+    mapInteractions.highlightSegment(segmentId)
+    mapInteractions.fitBounds(bounds)
+  }, [mapInteractions])
 
   /**
    * Handle retry after error
@@ -928,7 +944,12 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           {planner.routes.length === 0 && <p className="mt-4 text-sm text-gray-500">{planText.empty}</p>}
           <ul className="compass-planner-routes">
             {planner.routes.map(route => (
-              <li key={route.id} className={`compass-planner-route-card ${route.id === planner.activeId ? 'compass-planner-route-active' : ''}`}>
+              <li key={route.id} onClick={event => {
+                if ((event.target as Element).closest('button, input, label')) return
+                if (editingRouteId && editingRouteId !== route.id) { planner.finishRename(); setEditingRouteId(null) }
+                planner.selectRoute(route.id)
+                setCollapsedRoutes(previous => { const next = new Set(previous); next.delete(route.id); return next })
+              }} className={`compass-planner-route-card ${route.id === planner.activeId ? 'compass-planner-route-active' : ''}`}>
                 <div className="flex items-center gap-1">
                   <button type="button" aria-expanded={route.id === planner.activeId && !collapsedRoutes.has(route.id)}
                     aria-label={`${route.id === planner.activeId && !collapsedRoutes.has(route.id) ? planText.collapseRoute : planText.expandRoute}: ${route.name || planText.routeName}`}
@@ -986,7 +1007,11 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
                     lengths={planner.trimmedRoute?.lengths ?? null}
                     selectedSegments={planSelectedSegments} onSelect={setPlanSelectedSegments}
                     onRemoveWaypoint={planner.removeWaypoint}
-                    onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost} />
+                    onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost}
+                    onSelectFerry={segmentId => {
+                      void planner.segmentBounds(segmentId).then(bounds => focusFerry(segmentId, bounds))
+                        .catch(error => console.error('Could not focus ferry segment:', error))
+                    }} />
                 )}
               </li>
             ))}
@@ -1016,6 +1041,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
               handleItineraryZoom(bounds)
               if (window.innerWidth < 1024) handleSidebarClose()
             }}
+            onSelectFerry={focusFerry}
             onOpenCountry={openPlannedCountry}
             onOpenBorderPost={openPlannedBorderPost}
             onEdit={() => editTrip(selectedTrip.id)}

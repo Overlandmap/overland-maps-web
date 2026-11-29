@@ -263,6 +263,9 @@ This writes a separate set of `route-segmented.*` files. The earlier
 - Explicit nearby junction matches and matches to the same border post are
   grouped around a representative coordinate. Unrelated nodes are not merged
   merely because they are close.
+  A segment's two endpoints are kept on separate nodes when the segment is at
+  least `MIN_INTERSECTION_SEGMENT_M` long, even if the matching tolerance
+  would otherwise group them. This preserves short ferries as routable edges.
   A representative covering the connected anchors is selected when possible.
   Every member stays within 1,000 metres of the representative; groups do not
   grow indefinitely through chains of nearby points. A matched border post uses

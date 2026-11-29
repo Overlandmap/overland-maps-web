@@ -6,6 +6,8 @@ import { DEFAULT_ROUTING_RESTRICTIONS, type RoutingRestrictions } from './routin
 
 /** Base of every shared trip link. Trips are shared as query parameters so the static site can serve one page. */
 export const TRIP_SHARE_URL = 'https://www.overlandmap.ch/route/'
+export const TRIP_JSON_TYPE = 'overland-map-trip'
+export const TRIP_JSON_VERSION = 1
 export const MAX_SHARED_WAYPOINTS = 200
 export const MAX_SHARED_NAME_LENGTH = 120
 
@@ -14,6 +16,80 @@ export interface TripShareParams {
   name?: string
   waypoints: RouteCoordinate[]
   restrictions: RoutingRestrictions
+}
+
+/** Portable trip intent exchanged as JSON. Graph-derived segment and geometry data is deliberately excluded. */
+export interface SharedTripJson {
+  type: typeof TRIP_JSON_TYPE
+  version: typeof TRIP_JSON_VERSION
+  name?: string
+  waypoints: Array<{ longitude: number; latitude: number }>
+  routing: {
+    avoidUnsafe: boolean
+    avoidRestricted: boolean
+    excludeClosedBorders: boolean
+  }
+}
+
+export function sharedTripJson(trip: TripShareParams): SharedTripJson {
+  return {
+    type: TRIP_JSON_TYPE,
+    version: TRIP_JSON_VERSION,
+    ...(trip.name?.trim() ? { name: trip.name.trim() } : {}),
+    waypoints: trip.waypoints.map(([longitude, latitude]) => ({ longitude, latitude })),
+    routing: {
+      avoidUnsafe: trip.restrictions.avoidUnsafe,
+      avoidRestricted: trip.restrictions.avoidRestricted,
+      excludeClosedBorders: trip.restrictions.excludeClosedBorders !== false
+    }
+  }
+}
+
+export function serializeTripJson(trip: TripShareParams): string {
+  return JSON.stringify(sharedTripJson(trip))
+}
+
+function validCoordinate(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value)
+}
+
+/** Parse a portable trip JSON string or object. The receiver must recalculate its route on its current graph. */
+export function parseTripJson(input: unknown): TripShareParams | 'invalid' {
+  let value: unknown = input
+  if (typeof input === 'string') {
+    try { value = JSON.parse(input) } catch { return 'invalid' }
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return 'invalid'
+  const document = value as Record<string, unknown>
+  if (document.type !== TRIP_JSON_TYPE || document.version !== TRIP_JSON_VERSION ||
+      !Array.isArray(document.waypoints) || document.waypoints.length === 0 ||
+      document.waypoints.length > MAX_SHARED_WAYPOINTS ||
+      !document.routing || typeof document.routing !== 'object' || Array.isArray(document.routing)) return 'invalid'
+  if (Object.keys(document).some(key => !['type', 'version', 'name', 'waypoints', 'routing'].includes(key))) return 'invalid'
+  const name = document.name === undefined ? undefined : typeof document.name === 'string' ? document.name.trim() : null
+  if (name === null || (name !== undefined && name.length > MAX_SHARED_NAME_LENGTH)) return 'invalid'
+  const routing = document.routing as Record<string, unknown>
+  if (Object.keys(routing).some(key => !['avoidUnsafe', 'avoidRestricted', 'excludeClosedBorders'].includes(key))) return 'invalid'
+  if (typeof routing.avoidUnsafe !== 'boolean' || typeof routing.avoidRestricted !== 'boolean' ||
+      typeof routing.excludeClosedBorders !== 'boolean') return 'invalid'
+  const waypoints: RouteCoordinate[] = []
+  for (const point of document.waypoints) {
+    if (!point || typeof point !== 'object' || Array.isArray(point)) return 'invalid'
+    const coordinate = point as Record<string, unknown>
+    if (Object.keys(coordinate).some(key => !['longitude', 'latitude'].includes(key))) return 'invalid'
+    if (!validCoordinate(coordinate.longitude) || !validCoordinate(coordinate.latitude) ||
+        Math.abs(coordinate.longitude) > 180 || Math.abs(coordinate.latitude) > 90) return 'invalid'
+    waypoints.push([coordinate.longitude, coordinate.latitude])
+  }
+  return {
+    ...(name ? { name } : {}),
+    waypoints,
+    restrictions: {
+      avoidUnsafe: routing.avoidUnsafe,
+      avoidRestricted: routing.avoidRestricted,
+      excludeClosedBorders: routing.excludeClosedBorders
+    }
+  }
 }
 
 /** Parameters of a trip, or null when it has no waypoints to share. */

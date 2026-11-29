@@ -936,6 +936,25 @@ class SegmentRoutesTests(unittest.TestCase):
         self.assertEqual(builder.nodes[0]["coordinate"], b)
         self.assertEqual(builder.report["ambiguous_near_junctions"], [])
 
+    def test_valid_ferry_endpoints_are_not_merged_into_one_node(self):
+        builder = NetworkBuilder([], [], [], [], tolerance=1000)
+        start, end = (0, 0), (0.007, 0)
+        builder.vertices = {start, end}
+        builder.near_pairs = {(start, end)}
+        builder.junctions = set()
+        builder.segments = [{
+            "id": "ferry",
+            "mode": "ferry",
+            "coordinates": [start, end],
+            "length_m": metres(start, end),
+        }]
+        with contextlib.redirect_stdout(io.StringIO()):
+            builder.make_nodes()
+        ferry = builder.segments[0]
+        self.assertNotEqual(ferry["start_node"], ferry["end_node"])
+        self.assertEqual(len(builder.nodes), 2)
+        self.assertEqual(builder.report["ambiguous_near_junctions"], [])
+
     def test_segment_overlanding_status_and_zone_threshold(self):
         country_a = country("AAA", -1, 1)
         country_a["properties"]["overlanding"] = 2

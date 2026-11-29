@@ -34,10 +34,11 @@ interface Props {
   onOpenCountry: (code: string, country: CountryData | null) => void
   onOpenBorderPost: (post: BorderPostDetail) => void
   onPreview?: (bounds: [[number, number], [number, number]]) => void
+  onSelectFerry?: (segmentId: string, bounds: [[number, number], [number, number]]) => void
   onEdit?: () => void
 }
 
-export default function TripDetails({ route, language, onClose, onOpenCountry, onOpenBorderPost, onPreview, onEdit }: Props) {
+export default function TripDetails({ route, language, onClose, onOpenCountry, onOpenBorderPost, onPreview, onSelectFerry, onEdit }: Props) {
   const [details, setDetails] = useState<{ graph: IndexedGraph; store: RouteGeometryStore | null; countries: CountryData[] } | null>(null)
   const [failed, setFailed] = useState(false)
   const labels = planLabels(language)
@@ -89,6 +90,16 @@ export default function TripDetails({ route, language, onClose, onOpenCountry, o
     type: 'MultiLineString',
     coordinates: previewCoordinates
   })
+  const selectFerry = async (segmentId: string) => {
+    if (!details) return
+    const segment = details.graph.segments.get(segmentId)
+    if (!segment) throw new Error(`Ferry segment ${segmentId} is unavailable`)
+    const coordinates = details.store ? (await details.store.get(segment)).coordinates
+      : [segment.start_coordinate, segment.end_coordinate].filter((coordinate): coordinate is [number, number] => coordinate !== undefined)
+    const bounds = calculateItineraryBounds({ type: 'LineString', coordinates })
+    if (!bounds) throw new Error(`Ferry segment ${segmentId} has no geometry`)
+    onSelectFerry?.(segmentId, bounds)
+  }
 
   return <section aria-label={compass.tripDetails} className="compass-trip-details">
     <DetailPanelHeader
@@ -142,7 +153,10 @@ export default function TripDetails({ route, language, onClose, onOpenCountry, o
         : <PlanRouteContents readOnly route={route} language={language} lengths={geometry.trimmed?.lengths ?? null}
           segmentInfo={id => details.graph.segments.get(id)}
           borderPostForNode={id => details.graph.borderPostNodes?.get(id) || id}
-          onOpenCountry={onOpenCountry} onOpenBorderPost={onOpenBorderPost} />}
+          onOpenCountry={onOpenCountry} onOpenBorderPost={onOpenBorderPost}
+          onSelectFerry={segmentId => {
+            void selectFerry(segmentId).catch(error => console.error('Could not focus ferry segment:', error))
+          }} />}
     <div className="compass-panelbottom">
       <span aria-hidden="true">ⓘ</span> &nbsp; {compass.readOnlyHint}
     </div>

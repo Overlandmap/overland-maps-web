@@ -2,6 +2,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import maplibregl from 'maplibre-gl'
 import { closestRenderedSegment, PLAN_LAYERS } from '../lib/plan-map'
+import { SAVED_ROUTE_LAYER_IDS } from '../lib/route-map'
 import type { PlannedRoute, RouteCoordinate } from '../lib/route-planner'
 import type { WaypointEdit } from '../lib/waypoint-routing'
 
@@ -40,6 +41,10 @@ export function usePlanWaypoints(mapRef: RefObject<maplibregl.Map | null>, loade
     const pick = (point: { x: number; y: number }) => closestRenderedSegment(map, point.x, point.y)
     const click = (event: maplibregl.MapMouseEvent) => {
       if (Date.now() < suppressedUntil.current || gesture?.moved || hitMarker(event.originalEvent)) return
+      const savedLayers = SAVED_ROUTE_LAYER_IDS.filter(id => map.getLayer(id))
+      const clickedOtherRoute = savedLayers.length > 0 &&
+        map.queryRenderedFeatures(event.point, { layers: savedLayers }).some(feature => typeof feature.properties?.routeId === 'string')
+      if (clickedOtherRoute) return
       const segmentId = pick(event.point)
       if (segmentId) current.current.onEdit({ type: 'append', waypointId: newId(), segmentId, coordinate: coordinate(event.lngLat) })
     }

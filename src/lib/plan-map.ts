@@ -1,8 +1,8 @@
 import type maplibregl from 'maplibre-gl'
 import { ROUTE_SOURCE } from './route-map'
 
-const PLAN_VECTOR_LAYERS = ['planned-route', 'planned-route-points', 'planned-route-selected-outline', 'planned-route-selected-point-outline', 'planned-route-selected', 'planned-route-selected-points'] as const
-const PLAN_PARTIAL_LAYERS = ['planned-partial', 'planned-partial-points', 'planned-partial-selected-outline', 'planned-partial-selected-point-outline', 'planned-partial-selected', 'planned-partial-selected-points'] as const
+const PLAN_VECTOR_LAYERS = ['planned-route-casing', 'planned-route-casing-points', 'planned-route', 'planned-route-points', 'planned-route-selected-outline', 'planned-route-selected-point-outline', 'planned-route-selected', 'planned-route-selected-points'] as const
+const PLAN_PARTIAL_LAYERS = ['planned-partial-casing', 'planned-partial-casing-points', 'planned-partial', 'planned-partial-points', 'planned-partial-selected-outline', 'planned-partial-selected-point-outline', 'planned-partial-selected', 'planned-partial-selected-points'] as const
 export const PLAN_LAYERS = [...PLAN_VECTOR_LAYERS, ...PLAN_PARTIAL_LAYERS] as const
 export const PLAN_PARTIAL_SOURCE = 'planned-route-partials'
 const PICK_LAYERS = ['route-land', 'route-ferry', 'route-shipping', 'route-segment-points']
@@ -12,20 +12,32 @@ export function syncPlanLayers(map: maplibregl.Map, ids: string[], visible: bool
   if (!map.getSource(ROUTE_SOURCE)) return
   const filter: maplibregl.ExpressionSpecification = ['in', ['get', 'id'], ['literal', Array.from(new Set(ids))]]
   const layout = { visibility: visible ? 'visible' : 'none' } as const
-  if (!map.getLayer(PLAN_LAYERS[0])) map.addLayer({
-    id: PLAN_LAYERS[0], type: 'line', source: ROUTE_SOURCE, 'source-layer': 'segments', filter,
+  if (!map.getLayer('planned-route-casing')) map.addLayer({
+    id: 'planned-route-casing', type: 'line', source: ROUTE_SOURCE, 'source-layer': 'segments', filter,
+    layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 6, 4, 11, 5, 22, 6, 22, 10, 38] }
+  })
+  if (!map.getLayer('planned-route-casing-points')) map.addLayer({
+    id: 'planned-route-casing-points', type: 'circle', source: ROUTE_SOURCE, 'source-layer': 'segments',
+    filter: ['all', ['==', ['geometry-type'], 'Point'], filter], layout,
+    paint: { 'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5, 4, 7, 5, 14, 6, 14, 10, 26] }
+  })
+  map.setFilter('planned-route-casing', filter)
+  map.setFilter('planned-route-casing-points', ['all', ['==', ['geometry-type'], 'Point'], filter])
+  if (!map.getLayer('planned-route')) map.addLayer({
+    id: 'planned-route', type: 'line', source: ROUTE_SOURCE, 'source-layer': 'segments', filter,
     layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': '#ff0000', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 14 / 3, 4, 7, 5, 14, 6, 14, 10, 28] }
   })
-  if (!map.getLayer(PLAN_LAYERS[1])) map.addLayer({
-    id: PLAN_LAYERS[1], type: 'circle', source: ROUTE_SOURCE, 'source-layer': 'segments',
+  if (!map.getLayer('planned-route-points')) map.addLayer({
+    id: 'planned-route-points', type: 'circle', source: ROUTE_SOURCE, 'source-layer': 'segments',
     filter: ['all', ['==', ['geometry-type'], 'Point'], filter], layout,
     paint: { 'circle-color': '#ff0000', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10 / 3, 4, 5, 5, 10, 6, 10, 10, 20] }
   })
-  map.setFilter(PLAN_LAYERS[0], filter)
-  map.setFilter(PLAN_LAYERS[1], ['all', ['==', ['geometry-type'], 'Point'], filter])
-  map.setPaintProperty(PLAN_LAYERS[0], 'line-color', color)
-  map.setPaintProperty(PLAN_LAYERS[1], 'circle-color', color)
+  map.setFilter('planned-route', filter)
+  map.setFilter('planned-route-points', ['all', ['==', ['geometry-type'], 'Point'], filter])
+  map.setPaintProperty('planned-route', 'line-color', color)
+  map.setPaintProperty('planned-route-points', 'circle-color', color)
   const routeIds = new Set(ids)
   const selected: maplibregl.ExpressionSpecification = ['in', ['get', 'id'], ['literal', Array.from(new Set(selectedIds.filter(id => routeIds.has(id))))]]
   for (const outline of [true, false]) {
@@ -57,20 +69,30 @@ export function syncPartialPlanLayers(map: maplibregl.Map, features: GeoJSON.Fea
   else (map.getSource(PLAN_PARTIAL_SOURCE) as maplibregl.GeoJSONSource).setData(features)
   const layout = { visibility: visible ? 'visible' : 'none' } as const
   const selected: maplibregl.ExpressionSpecification = ['in', ['get', 'id'], ['literal', Array.from(new Set(selectedIds))]]
-  if (!map.getLayer(PLAN_PARTIAL_LAYERS[0])) map.addLayer({
-    id: PLAN_PARTIAL_LAYERS[0], type: 'line', source: PLAN_PARTIAL_SOURCE,
+  if (!map.getLayer('planned-partial-casing')) map.addLayer({
+    id: 'planned-partial-casing', type: 'line', source: PLAN_PARTIAL_SOURCE,
+    layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 6, 4, 11, 5, 22, 6, 22, 10, 38] }
+  })
+  if (!map.getLayer('planned-partial-casing-points')) map.addLayer({
+    id: 'planned-partial-casing-points', type: 'circle', source: PLAN_PARTIAL_SOURCE,
+    filter: ['==', ['geometry-type'], 'Point'], layout,
+    paint: { 'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5, 4, 7, 5, 14, 6, 14, 10, 26] }
+  })
+  if (!map.getLayer('planned-partial')) map.addLayer({
+    id: 'planned-partial', type: 'line', source: PLAN_PARTIAL_SOURCE,
     layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
     paint: { 'line-color': '#ff0000', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 14 / 3, 4, 7, 5, 14, 6, 14, 10, 28] }
   })
-  if (!map.getLayer(PLAN_PARTIAL_LAYERS[1])) map.addLayer({
-    id: PLAN_PARTIAL_LAYERS[1], type: 'circle', source: PLAN_PARTIAL_SOURCE, filter: ['==', ['geometry-type'], 'Point'], layout,
+  if (!map.getLayer('planned-partial-points')) map.addLayer({
+    id: 'planned-partial-points', type: 'circle', source: PLAN_PARTIAL_SOURCE, filter: ['==', ['geometry-type'], 'Point'], layout,
     paint: { 'circle-color': '#ff0000', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 10 / 3, 4, 5, 5, 10, 6, 10, 10, 20] }
   })
-  map.setPaintProperty(PLAN_PARTIAL_LAYERS[0], 'line-color', color)
-  map.setPaintProperty(PLAN_PARTIAL_LAYERS[1], 'circle-color', color)
+  map.setPaintProperty('planned-partial', 'line-color', color)
+  map.setPaintProperty('planned-partial-points', 'circle-color', color)
   for (const outline of [true, false]) {
-    const lineId = outline ? PLAN_PARTIAL_LAYERS[2] : PLAN_PARTIAL_LAYERS[4]
-    const pointId = outline ? PLAN_PARTIAL_LAYERS[3] : PLAN_PARTIAL_LAYERS[5]
+    const lineId = outline ? 'planned-partial-selected-outline' : 'planned-partial-selected'
+    const pointId = outline ? 'planned-partial-selected-point-outline' : 'planned-partial-selected-points'
     if (!map.getLayer(lineId)) map.addLayer({
       id: lineId, type: 'line', source: PLAN_PARTIAL_SOURCE, filter: selected,
       layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },

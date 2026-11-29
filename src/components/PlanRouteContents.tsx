@@ -18,6 +18,7 @@ interface RouteContentsProps {
   lengths?: number[] | null
   onOpenCountry?: (code: string, country: CountryData | null) => void
   onOpenBorderPost?: (post: BorderPostDetail) => void
+  onSelectFerry?: (segmentId: string) => void
 }
 
 type Props = RouteContentsProps & ({
@@ -65,7 +66,7 @@ export default function PlanRouteContents(props: Props) {
 }
 
 export function PlanRouteTileList({ route, language, segmentInfo, borderPostForNode, lengths, readOnly = false, selectedSegments = [], onSelect, onRemoveWaypoint,
-  onOpenCountry, onOpenBorderPost, countries, borderPosts = new Map() }: Props & { countries: ReadonlyMap<string, CountryData>; borderPosts?: ReadonlyMap<string, BorderPostDetail> }) {
+  onOpenCountry, onOpenBorderPost, onSelectFerry, countries, borderPosts = new Map() }: Props & { countries: ReadonlyMap<string, CountryData>; borderPosts?: ReadonlyMap<string, BorderPostDetail> }) {
   const labels = planLabels(language)
   const visaSwatchLabel = (swatch: VisaSwatch) =>
     swatch === 'visa' ? getTranslatedLabel('visa', language) : swatch === 'evisa' ? 'e-visa' : swatch === 'voa' ? 'VOA' : 'ETA'
@@ -103,8 +104,9 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
         const country = countries.get(code.trim().toUpperCase())
         return country ? getTranslatedCountryName(country, language) : code
       }).join(' → ')
+      const isCountryTile = tile.countries.length === 1
       const distanceLabel = tile.mode !== 'shipping'
-        ? (tile.length_m === null ? '—' : `${(tile.length_m / 1000).toLocaleString(language, { maximumFractionDigits: 1 })} km`)
+        ? (tile.length_m === null ? '—' : `${(tile.length_m / 1000).toLocaleString(language, isCountryTile ? { maximumFractionDigits: 0 } : { maximumFractionDigits: 1 })} km`)
         : null
       return <Fragment key={tile.key}>
         {post && postStatus && <li className="compass-crossing compass-crossing-compact">
@@ -120,7 +122,7 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
           onKeyDown={readOnly ? undefined : event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onSelect?.(tile.segmentIds) } }}
           onClick={readOnly ? undefined : () => onSelect?.(tile.segmentIds)}
           className={`compass-leg ${readOnly ? '' : 'cursor-pointer'}`}>
-          {tile.mode !== 'land' ? <>
+          {tile.mode !== 'land' && !isCountryTile ? <>
             {readOnly ? (
               <div className="compass-legicon" role="img" aria-label={labels[tile.mode]} title={labels[tile.mode]}>
                 <TransportIcon mode={tile.mode} />
@@ -187,6 +189,27 @@ export function PlanRouteTileList({ route, language, segmentInfo, borderPostForN
               </div>
             </div>
           })}
+          {isCountryTile && tile.ferries.length > 0 && <div className="compass-ferry-list">
+            {tile.ferries.map((ferry, ferryIndex) => {
+              const ferryName = ferry.name || labels.ferry
+              const ferryDistance = ferry.length_m === null ? '—' : `${(ferry.length_m / 1000).toLocaleString(language, { maximumFractionDigits: 1 })} km`
+              const ferrySelected = selected.has(ferry.segmentId)
+              return <button key={`${ferry.segmentId}:${ferryIndex}`} type="button"
+                aria-pressed={ferrySelected}
+                onClick={event => {
+                  event.stopPropagation()
+                  if (!readOnly) onSelect?.([ferry.segmentId])
+                  onSelectFerry?.(ferry.segmentId)
+                }}
+                className={`compass-ferry-row ${ferrySelected ? 'compass-ferry-selected' : ''}`}>
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <TransportIcon mode="ferry" />
+                  <span className="truncate">{ferryName}</span>
+                </span>
+                <span>{ferryDistance}</span>
+              </button>
+            })}
+          </div>}
         </div>
         {flags.length > 0 && <div className="space-y-2 border-t border-gray-100 p-2">{flags.map(waypointRow)}</div>}
       </li></Fragment>

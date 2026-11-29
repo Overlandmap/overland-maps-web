@@ -701,10 +701,23 @@ export default function SimpleMapContainer({
     }
   }, [])
 
+  const highlightSegment = useCallback((segmentId: string) => {
+    if (!map.current) {
+      console.warn('⚠️ Map not available for segment highlight')
+      return
+    }
+    selectedSegmentRef.current = segmentId
+    setHighlightedSegment(map.current, segmentId)
+  }, [])
+
   // Handle map clicks
   const handleMapClick = useCallback((e: maplibregl.MapMouseEvent) => {
     if (!map.current) return
     if (planModeRef.current) {
+      const savedRouteFeature = map.current.queryRenderedFeatures(e.point, { layers: SAVED_ROUTE_LAYER_IDS.filter(id => map.current?.getLayer(id)) })
+        .find(feature => feature.properties?.routeId)
+      const savedRouteId = savedRouteFeature?.properties?.routeId
+      if (typeof savedRouteId === 'string' && savedRouteClickRef.current) savedRouteClickRef.current(savedRouteId)
       return
     }
 
@@ -2267,6 +2280,7 @@ export default function SimpleMapContainer({
             if (typeof highlightZone !== 'function') missingFunctions.push('highlightZone')
             if (typeof highlightItinerary !== 'function') missingFunctions.push('highlightItinerary')
             if (typeof zoomToLocation !== 'function') missingFunctions.push('zoomToLocation')
+            if (typeof highlightSegment !== 'function') missingFunctions.push('highlightSegment')
 
             if (missingFunctions.length > 0) {
               console.error('❌ Missing highlight functions:', missingFunctions)
@@ -2294,6 +2308,7 @@ export default function SimpleMapContainer({
               highlightBorderPost,
               highlightZone,
               highlightItinerary,
+              highlightSegment,
               zoomToLocation,
               calculateItineraryBounds,
               fitBounds,

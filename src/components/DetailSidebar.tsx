@@ -655,11 +655,14 @@ export default function DetailSidebar({
     const summary = generateCountrySummary(countryData, properties, language)
     const additionalParams = prepareParametersForDisplay(countryData.parameters || {}, 15)
     
-    // Check if all travel data is missing
-    const hasNoTravelData = (countryData.parameters?.visa === undefined || countryData.parameters?.visa === null) &&
-                            !getTranslatedVisaComment(countryData, language) &&
-                            !getTranslatedTip(countryData, language) &&
-                            !countryData.parameters?.insurance
+    const visaComment = getTranslatedVisaComment(countryData, language)
+    const tip = getTranslatedTip(countryData, language)
+    const tipComment = getTranslatedTipComment(countryData, language)
+    const stayDuration = getTranslatedStayDuration(countryData, language)
+    const insuranceComment = getTranslatedInsuranceComment(countryData, language)
+    const hasVehicleData = Boolean(countryData.parameters?.driving || tip || tipComment || stayDuration ||
+      countryData.parameters?.insurance !== undefined || countryData.parameters?.insurance_scheme ||
+      countryData.parameters?.insurance_url || insuranceComment || getTranslatedCarnetComment(countryData, language))
     return (
       <div className="space-y-6">
         {/* Header */}
@@ -697,15 +700,6 @@ export default function DetailSidebar({
             )
           })()}
         </DetailPanelHeader>
-
-        {/* Data Coming Soon Message */}
-        {hasNoTravelData && (
-          <div>
-            <p className="text-sm text-gray-500 italic">
-              {getTranslatedLabel('data_coming_soon', language)}
-            </p>
-          </div>
-        )}
 
         {/* Tabs */}
         <div className="compass-tabs">
@@ -1000,16 +994,7 @@ export default function DetailSidebar({
           {/* Visa Tab */}
           {activeCountryTab === 'visa' && (
             <div className="space-y-4">
-              {hasNoTravelData ? (
-                <div className="text-center py-8">
-                  <p className="text-gray-500 italic">
-                    {getTranslatedLabel('data_coming_soon', language)}
-                  </p>
-                </div>
-              ) : (
-                <>
                   {/* Visa Status */}
-                  {countryData.parameters?.visa !== undefined && (
                     <div>
                       {countryData.parameters?.visa_url ? (
                         <a 
@@ -1026,26 +1011,22 @@ export default function DetailSidebar({
                         </span>
                       )}
                     </div>
-                  )}
                   
                   {/* Visa Comment */}
                   {(() => {
-                    const visaComment = getTranslatedVisaComment(countryData, language)
                     return visaComment && (
                       <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 shadow-inner">
                         <LinkifiedText text={visaComment} className="text-gray-800 text-sm leading-relaxed whitespace-pre-line" />
                       </div>
                     )
                   })()}
-                </>
-              )}
             </div>
           )}
 
           {/* Vehicle Tab */}
           {activeCountryTab === 'driving' && (
             <div className="space-y-4">
-              {hasNoTravelData ? (
+              {!hasVehicleData ? (
                 <div className="text-center py-8">
                   <p className="text-gray-500 italic">
                     {getTranslatedLabel('data_coming_soon', language)}

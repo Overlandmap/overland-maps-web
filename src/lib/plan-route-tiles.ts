@@ -10,6 +10,7 @@ export interface PlanRouteTile {
   startIndex: number
   endIndex: number
   length_m: number | null
+  ferries: Array<{ segmentId: string; name?: string; length_m: number | null }>
 }
 
 /** Resolve the traversed node at each segment boundary, including reverse travel. */
@@ -38,16 +39,20 @@ export function groupRouteTiles(route: PlannedRoute, segmentInfo: (id: string) =
     const countries = Array.from(new Set(segment?.countries || []))
     const length = lengths ? lengths[index] : lengths === null && (index === 0 || index === route.segmentIds.length - 1) ? null : segment?.length_m ?? null
     const previous = tiles[tiles.length - 1]
-    if (mode === 'land' && countries.length === 1 && previous?.mode === 'land' &&
+    const prefix = mode === 'ferry' ? /^ferry\s+/i : mode === 'shipping' ? /^shipping\s+/i : null
+    const name = prefix ? segment?.name?.replace(prefix, '').trim() : undefined
+    const ferry = mode === 'ferry' ? [{ segmentId: id, name, length_m: length ?? null }] : []
+    if (mode !== 'shipping' && countries.length === 1 && previous && previous.mode !== 'shipping' &&
         previous.countries.length === 1 && previous.countries[0] === countries[0] && !(nodes && borderPosts?.has(nodes[index]))) {
       previous.segmentIds.push(id)
       previous.endIndex = index
       previous.length_m = previous.length_m === null || length == null ? null : previous.length_m + length
+      previous.ferries.push(...ferry)
+      if (mode === 'land') previous.mode = 'land'
     } else {
-      const prefix = mode === 'ferry' ? /^ferry\s+/i : mode === 'shipping' ? /^shipping\s+/i : null
-      const name = prefix ? segment?.name?.replace(prefix, '').trim() : undefined
-      tiles.push({ key: `${route.id}:${index}:${id}`, mode, name, countries, segmentIds: [id],
-        startIndex: index, endIndex: index, length_m: length ?? null })
+      const tileMode = mode !== 'shipping' && countries.length === 1 ? 'land' : mode
+      tiles.push({ key: `${route.id}:${index}:${id}`, mode: tileMode, name, countries, segmentIds: [id],
+        startIndex: index, endIndex: index, length_m: length ?? null, ferries: ferry })
     }
   })
   return tiles

@@ -2,7 +2,8 @@
 // Shared trip links: format, parsing, rejection of malformed links, and recalculation of a shared trip on a network.
 require('ts-node').register({ project: 'scripts/tsconfig.json', transpileOnly: true })
 const assert = require('node:assert/strict')
-const { tripShareUrl, tripShareParams, parseTripShare, buildSharedTrip, TRIP_SHARE_URL } = require('../src/lib/trip-share')
+const { tripShareUrl, tripShareParams, parseTripShare, buildSharedTrip, sharedTripJson, serializeTripJson, parseTripJson,
+  TRIP_SHARE_URL, TRIP_JSON_TYPE, TRIP_JSON_VERSION } = require('../src/lib/trip-share')
 const { indexPlannerGraph } = require('../src/lib/route-planner')
 const { prepareSegmentGeometry } = require('../src/lib/route-geometry')
 const { DEFAULT_ROUTING_RESTRICTIONS } = require('../src/lib/routing-restrictions')
@@ -14,6 +15,27 @@ assert(url.startsWith(TRIP_SHARE_URL + '?'), 'Links use the /route/ prefix')
 assert.equal(TRIP_SHARE_URL, 'https://www.overlandmap.ch/route/')
 assert(url.includes('waypoints=-6.84981,33.97159;-5,34'), 'Coordinates are rounded to 5 decimals and written lng,lat')
 assert.deepEqual(parseTripShare(url.slice(url.indexOf('?'))), { name: 'Maroc – Été & co', waypoints: [[-6.84981, 33.97159], [-5, 34]], restrictions: trip.restrictions })
+
+// Portable JSON has named coordinate fields and carries no graph-derived data.
+const document = sharedTripJson(trip)
+assert.equal(document.type, TRIP_JSON_TYPE)
+assert.equal(document.version, TRIP_JSON_VERSION)
+assert.deepEqual(document.waypoints, [
+  { longitude: -6.8498129, latitude: 33.9715904 },
+  { longitude: -5, latitude: 34 }
+])
+assert.deepEqual(parseTripJson(serializeTripJson(trip)), trip)
+assert.deepEqual(parseTripJson(document), trip)
+for (const invalid of [
+  'not json',
+  { ...document, version: 2 },
+  { ...document, extra: true },
+  { ...document, waypoints: [] },
+  { ...document, waypoints: [{ longitude: 181, latitude: 0 }] },
+  { ...document, waypoints: [{ longitude: 0, latitude: 0, segmentId: 'web-only' }] },
+  { ...document, routing: { ...document.routing, excludeClosedBorders: undefined } },
+  { ...document, name: 'x'.repeat(121) }
+]) assert.equal(parseTripJson(invalid), 'invalid')
 
 // Flags missing from a link take the defaults; a plain /route/ page has no trip.
 assert.deepEqual(parseTripShare('?waypoints=1,2'), { name: undefined, waypoints: [[1, 2]], restrictions: DEFAULT_ROUTING_RESTRICTIONS })

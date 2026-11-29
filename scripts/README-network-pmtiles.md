@@ -38,8 +38,9 @@ The routing graph also carries each segment's name, `start_coordinate` and
 place flags on older saved routes and to relocate flags when trimming an end.
 It also carries `mode`, `countries` and the numeric `overlanding` status from
 the exported segment properties. The plan panel uses the country codes to
-display localized country badges and combine consecutive land segments in the
-same country; ferry and shipping tiles remain separate.
+display localized country badges and combine land and ferry segments in the
+same country. Ferries between different countries and shipping segments remain
+separate tiles.
 Segments also carry the hand-maintained attributes (`duration_hours`,
 `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`,
 `driver_excluded`) when the segmented network has them; absent values are

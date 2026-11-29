@@ -13,6 +13,7 @@ const segments = new Map([
   ['b', { id: 'b', mode: 'land', countries: ['AAA'], length_m: 2500 }],
   ['c', { id: 'c', mode: 'land', countries: ['BBB'], length_m: 3000 }],
   ['f', { id: 'f', name: 'ferry Strait crossing', mode: 'ferry', countries: ['BBB', 'AAA'], length_m: 4000 }],
+  ['fd', { id: 'fd', name: 'ferry Same-country crossing', mode: 'ferry', countries: ['AAA', 'AAA'], length_m: 4000 }],
   ['s', { id: 's', name: 'Shipping Overseas freight', mode: 'shipping', countries: ['AAA', 'BBB'], length_m: 12345000 }],
   ['multi', { id: 'multi', mode: 'land', countries: ['AAA', 'BBB'], length_m: 9000 }],
   ['unknown', { id: 'unknown', mode: 'land', countries: [], length_m: 100 }]
@@ -43,15 +44,15 @@ const countries = new Map([
   ['AAA', { id: 'AAA', name: 'Country A', translations: { fr: 'Pays A' }, parameters: { overlanding: 3, carnet: 2 } }],
   ['BBB', { id: 'BBB', name: 'Country B', translations: { fr: 'Pays B' }, parameters: { overlanding: 0, carnet: 1 } }]
 ])
-let selected = null, removed = null, trimmed = null
+let selected = null, removed = null
 const props = { route, language: 'fr', segmentInfo: info, countries, selectedSegments: ['a', 'b'],
-  onSelect: ids => { selected = ids }, onRemoveWaypoint: id => { removed = id }, onRemoveEnd: end => { trimmed = end } }
+  onSelect: ids => { selected = ids }, onRemoveWaypoint: id => { removed = id } }
 const markup = renderToStaticMarkup(React.createElement(PlanRouteTileList, props))
 assert(markup.includes('Pays A')); assert(markup.includes('Pays B'))
 assert(!markup.includes('Do not show this track name'))
-assert(markup.includes('bg-green-500')); assert(markup.includes('bg-black'))
+assert(markup.includes('compass-name-red'))
 assert(markup.includes('title="Ouvert"'))
-assert(markup.includes('4,5 km'), 'Display cumulative localized distance')
+assert(markup.includes('5 km'), 'Display cumulative country distance rounded to an integer')
 assert(!markup.includes('12\u202f345'), 'Hide shipping distance')
 assert(markup.includes('Transport maritime')); assert(markup.includes('Ferry'))
 assert(markup.includes('Étape 2'), 'Keep waypoints inside a collapsed country group')
@@ -64,10 +65,24 @@ assert(transportMarkup.includes('Strait crossing'))
 assert(transportMarkup.includes('Overseas freight'))
 assert(!transportMarkup.includes('ferry Strait crossing'))
 assert(!transportMarkup.includes('Shipping Overseas freight'))
-assert(!transportMarkup.includes('Pays A')); assert(!transportMarkup.includes('Pays B'))
 assert(!transportMarkup.includes('AAA')); assert(!transportMarkup.includes('BBB'))
 assert(transportMarkup.includes('4 km'))
 assert(!transportMarkup.includes('12\u202f345'))
+const domesticFerryRoute = { ...route, segmentIds: ['a', 'fd', 'b'], waypoints: [] }
+let selectedFerry = null
+const domesticFerryMarkup = renderToStaticMarkup(React.createElement(PlanRouteTileList, {
+  ...props, route: domesticFerryRoute, onSelectFerry: id => { selectedFerry = id }
+}))
+assert.equal(groupRouteTiles(domesticFerryRoute, info).length, 1, 'Merge land and ferry segments from one country')
+assert.equal(groupRouteTiles(domesticFerryRoute, info)[0].mode, 'land')
+assert(domesticFerryMarkup.includes('Same-country crossing'))
+assert(domesticFerryMarkup.includes('8 km'), 'Include the ferry in the rounded country total')
+assert(domesticFerryMarkup.includes('4 km'), 'Show the ferry distance')
+const ferryButtons = elements(PlanRouteTileList({
+  ...props, route: domesticFerryRoute, onSelectFerry: id => { selectedFerry = id }
+})).filter(element => element.type === 'button')
+ferryButtons.find(button => button.props.className?.includes('compass-ferry-row')).props.onClick({ stopPropagation() {} })
+assert.equal(selectedFerry, 'fd')
 function elements(element) {
   if (!React.isValidElement(element)) return []
   return [element, ...React.Children.toArray(element.props.children).flatMap(elements)]
@@ -76,10 +91,8 @@ const renderedElements = elements(PlanRouteTileList(props))
 const buttons = renderedElements.filter(element => element.type === 'button')
 renderedElements.find(element => element.props.role === 'button' && element.props['aria-pressed'] === true).props.onClick()
 assert.deepEqual(selected, ['a', 'b', 'a'], 'A grouped tile selects every segment')
-buttons.find(button => button.props['aria-label'] === 'Supprimer l’étape 2').props.onClick()
+buttons.find(button => button.props['aria-label'] === 'Supprimer l’étape Étape 2').props.onClick()
 assert.equal(removed, 'w2')
-buttons.filter(button => button.props['aria-pressed'] === undefined).at(-1).props.onClick()
-assert.equal(trimmed, 'end')
 
 const boundarySegments = new Map([
   ['one', { id: 'one', start_node: 'A', end_node: 'post-1', mode: 'land', countries: ['AAA'], length_m: 1000 }],
@@ -115,7 +128,7 @@ assert(crossingMarkup.includes(getBorderPostStatus(3, 'fr').label))
 const crossingButtons = elements(PlanRouteTileList(boundaryProps)).filter(element => element.type === 'button')
 crossingButtons.find(button => button.props['aria-label'] === 'Pays A: Ouvert').props.onClick({ stopPropagation() { stopped++ } })
 assert.equal(openedCountry.code, 'AAA'); assert.equal(openedCountry.data.name, 'Country A'); assert.equal(stopped, 1)
-crossingButtons.find(button => button.props['aria-label'] === 'Alpha crossing').props.onClick()
+crossingButtons.find(button => button.props.title === 'Alpha crossing').props.onClick()
 assert.equal(openedPost.id, 'post-1')
 const extendedSegments = new Map([
   ['one', { ...boundarySegments.get('one'), end_node: 'node-extended-1' }],
@@ -126,7 +139,7 @@ const extendedSegments = new Map([
 const extendedProps = { ...boundaryProps, segmentInfo: id => extendedSegments.get(id),
   borderPostForNode: node => node.startsWith('node-extended-') ? 'post-1' : node }
 const extendedMarkup = renderToStaticMarkup(React.createElement(PlanRouteTileList, extendedProps))
-assert.equal((extendedMarkup.match(/Alpha crossing/g) || []).length, 2,
+assert.equal((extendedMarkup.match(/Alpha crossing/g) || []).length, 4,
   'Distinct graph nodes can refer to the same border post without merging the route')
 assert(!extendedMarkup.includes('Beta crossing'))
 assert.equal(getBorderPostStatus(0, 'en').label, 'Closed')
