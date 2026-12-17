@@ -16,6 +16,7 @@ import { generateEntityUrl } from '../lib/url-utils'
 import { useRoutePlanner } from '../hooks/useRoutePlanner'
 import { planLabels } from '../lib/plan-i18n'
 import { tripShareParams, tripShareUrl, type TripShareParams } from '../lib/trip-share'
+import { loadTransportSegment, type TransportMode } from '../lib/transport-segment'
 import type { PlannedRoute } from '../lib/route-planner'
 import PlanRouteContents, { PlanRouteSummary } from './PlanRouteContents'
 import { PlanTools, CountryRoutingPrompt } from './PlanTools'
@@ -24,7 +25,7 @@ import AppStoreButtons from './AppStoreButtons'
 import TripDetails from './TripDetails'
 
 interface SelectedFeature {
-  type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary'
+  type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary' | 'ferry' | 'shipping'
   id: string
   data: CountryData | BorderData | any | null
   feature: any
@@ -44,9 +45,11 @@ interface WorldMapAppProps {
   initialItinerary?: string
   /** A trip opened from a shared link: it is created and calculated as a new trip. */
   initialTrip?: TripShareParams
+  /** A ferry or shipping segment opened from its own link. */
+  initialTransport?: { mode: TransportMode; id: string }
 }
 
-function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, initialBorderPostData, initialZone, initialItinerary, initialTrip }: WorldMapAppProps = {}) {
+function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, initialBorderPostData, initialZone, initialItinerary, initialTrip, initialTransport }: WorldMapAppProps = {}) {
   const { language } = useLanguage()
   const { colorScheme, setColorScheme } = useColorScheme()
   const router = useRouter()
@@ -304,6 +307,27 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
     }
   }, [isHandlingPopState])
 
+  /** Open a ferry or shipping segment in its viewer. With updateUrl the address becomes /ferry/<id> or /shipping/<id>. */
+  const openTransportSegment = useCallback(async (segmentId: string, mode: TransportMode, options: { updateUrl: boolean }) => {
+    const segment = await loadTransportSegment(segmentId).catch(error => {
+      console.error('Could not load segment details:', error)
+      return null
+    })
+    if (!segment) return
+    if (options.updateUrl && !isHandlingPopState) {
+      window.history.pushState({ type: mode, id: segmentId }, '', generateEntityUrl(mode, segmentId))
+    }
+    setSelectedFeature({ type: mode, id: segmentId, data: segment, feature: null })
+    setSidebarOpen(true)
+  }, [isHandlingPopState])
+  // A ferry or shipping page opens its segment once, keeping the URL it was opened with.
+  const transportOpened = useRef(false)
+  useEffect(() => {
+    if (!initialTransport || transportOpened.current) return
+    transportOpened.current = true
+    void openTransportSegment(initialTransport.id, initialTransport.mode, { updateUrl: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTransport])
   const openPlannedCountry = useCallback((code: string, country: CountryData | null) => {
     setPlanDetailsOpen(true)
     void handleCountryClick(code, country, null)
@@ -635,6 +659,8 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
       } else if (selectedFeature.type === 'border-post') {
         const borderPostData = selectedFeature.data as any
         return borderPostData?.name || `Border Post ${selectedFeature.id}`
+      } else if (selectedFeature.type === 'ferry' || selectedFeature.type === 'shipping') {
+        return (selectedFeature.data as any)?.name || selectedFeature.id
       }
       return 'Overland Map'
     }
@@ -898,6 +924,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
           savedRoutes={planner.routes}
           showSavedRoutes={showSavedRoutes}
           onSavedRouteClick={handleSavedRouteClick}
+          onTransportSegmentClick={(segmentId, mode) => { void openTransportSegment(segmentId, mode, { updateUrl: true }) }}
           planRoute={planner.activeRoute}
           planTrimmed={planner.trimmedRoute}
           planGeometryError={planner.geometryError}
@@ -1009,6 +1036,7 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
                     onRemoveWaypoint={planner.removeWaypoint}
                     onOpenCountry={openPlannedCountry} onOpenBorderPost={openPlannedBorderPost}
                     onSelectFerry={segmentId => {
+                      void openTransportSegment(segmentId, 'ferry', { updateUrl: true })
                       void planner.segmentBounds(segmentId).then(bounds => focusFerry(segmentId, bounds))
                         .catch(error => console.error('Could not focus ferry segment:', error))
                     }} />
@@ -1041,7 +1069,10 @@ function WorldMapAppInner({ initialCountry, initialBorder, initialBorderPost, in
               handleItineraryZoom(bounds)
               if (window.innerWidth < 1024) handleSidebarClose()
             }}
-            onSelectFerry={focusFerry}
+            onSelectFerry={(segmentId, bounds) => {
+              focusFerry(segmentId, bounds)
+              void openTransportSegment(segmentId, 'ferry', { updateUrl: true })
+            }}
             onOpenCountry={openPlannedCountry}
             onOpenBorderPost={openPlannedBorderPost}
             onEdit={() => editTrip(selectedTrip.id)}

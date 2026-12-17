@@ -14,7 +14,7 @@ function getBasePath(): string {
  * @returns The complete URL path including basePath, with no double slashes
  */
 export function generateEntityUrl(
-  type: 'country' | 'border' | 'border_post' | 'zone' | 'itinerary',
+  type: 'country' | 'border' | 'border_post' | 'zone' | 'itinerary' | 'ferry' | 'shipping',
   id: string
 ): string {
   // Handle edge cases: undefined or empty values

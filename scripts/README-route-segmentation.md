@@ -103,7 +103,10 @@ that is missing means "no information". Firestore is only read, never written.
 | `road_speed` | integer 0–4 | land | 0 or null = unknown, 1 = very slow (0–15 km/h), 2 = slow (15–60), 3 = normal (60–100), 4 = fast (100–130). |
 | `unpaved` | boolean | land | Unpaved road; null = `false`. |
 | `is_open` | integer (int64) | all | Status of the segment, copied unchanged (any integer, including 0 and negative values). |
-| `roro` | boolean | shipping | `true` = RoRO; `false` or null = container. |
+| `shipping_transport` | enum | shipping | How the vehicle is shipped: `roro`, `container`, `flight`, `truck` or `train`; null = other. Replaces the former boolean `roro` (`true` became `roro`, `false` became `container`). |
+| `port1`, `port2` | string | ferry, shipping | Firestore-maintained names for the segment's start and end ports. |
+| `bike_only` | boolean | ferry, shipping | `true` = only bikes are carried; `false` or null = any vehicle. |
+| `passenger_only` | boolean | ferry | `true` = only passengers and bicycles are carried; `false` or null = vehicles too. |
 | `driver_excluded` | boolean | ferry | `true` = the driver must travel separately; `false` or null = the driver travels with the vehicle. |
 
 A value for a mode the field does not apply to, or of the wrong type or range
@@ -120,10 +123,11 @@ Firestore is read before the segmentation starts, so a missing credential fails
 at once. Use `--skip-firestore` to run without it; the fields are then absent.
 `FIRESTORE_EMULATOR_HOST` selects an emulator.
 
-The values are kept in the segmented network JSON and passed on to
-`routes.pmtiles.graph.json` (used by the app) and `routing-graph.json`. The
-routing graph keeps them so uploading it does not erase them from Firestore.
-They are also written as properties of the segment features in the vector tiles.
+The values are kept in the segmented network JSON. The `routing-graph.json`
+builder copies `port1` and `port2` from Firestore without reverse geocoding, so
+uploading the graph does not erase those fields. The remaining attributes are
+also passed to `routes.pmtiles.graph.json` (used by the app) and written as
+properties of segment features in the vector tiles.
 
 Nodes include a seven-character geohash of the node coordinate. Segment IDs
 join the five-character geohashes of the segment's start and end points in

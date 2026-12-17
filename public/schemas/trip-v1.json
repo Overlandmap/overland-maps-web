@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.overlandmap.ch/schemas/trip-v1.json",
+  "title": "Overland Map trip intent",
+  "description": "Portable trip inputs. Segment IDs, graph node IDs, distance, and geometry are deliberately omitted and must be recalculated by the receiving application.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "waypoints", "routing"],
+  "properties": {
+    "type": {
+      "const": "overland-map-trip"
+    },
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "waypoints": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["longitude", "latitude"],
+        "properties": {
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["avoidUnsafe", "avoidRestricted", "excludeClosedBorders"],
+      "properties": {
+        "avoidUnsafe": {
+          "type": "boolean"
+        },
+        "avoidRestricted": {
+          "type": "boolean"
+        },
+        "excludeClosedBorders": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

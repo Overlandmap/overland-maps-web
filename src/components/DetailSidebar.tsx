@@ -21,6 +21,9 @@ import { processItineraryText, setupItineraryLinkHandlers } from '../lib/text-fi
 import CountryFlag from './CountryFlag'
 import AppStoreButtons from './AppStoreButtons'
 import { getBorderPostStatus } from '../lib/border-post-status'
+import { planLabels } from '../lib/plan-i18n'
+import { transportRows, transportIsClosed, type TransportMode } from '../lib/transport-segment'
+import { FerryIcon, ShippingIcon } from './TransportIcons'
 import DetailPanelHeader from './DetailPanelHeader'
 import { compassLabels } from '../lib/compass-i18n'
 
@@ -111,7 +114,7 @@ interface DetailSidebarProps {
   isOpen: boolean
   onClose: () => void
   selectedFeature?: {
-    type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary'
+    type: 'country' | 'border' | 'border-post' | 'zone' | 'itinerary' | 'ferry' | 'shipping'
     id: string
     data: CountryData | BorderData | any | null
     feature: any
@@ -1683,6 +1686,48 @@ export default function DetailSidebar({
     )
   }
 
+  /** Ferry and shipping viewer: a single panel with the segment name and its fields. */
+  const renderTransportDetails = (segment: any, mode: TransportMode) => {
+    const modeName = planLabels(language as any)[mode]
+    const rows = transportRows(segment, mode, language as any)
+    const closed = transportIsClosed(segment)
+    return (
+      <div className="space-y-6">
+        <DetailPanelHeader
+          title={segment.name || modeName}
+          category={modeName}
+          language={language}
+          onClose={onClose}
+          icon={mode === 'ferry' ? <FerryIcon /> : <ShippingIcon />}
+          status={closed ? (
+            <span className="compass-pill bg-red-100 text-red-800">● {getTranslatedLabel('closed', language)}</span>
+          ) : undefined}
+        />
+        <div className="space-y-4">
+          {rows.map(row => (
+            <div key={row.label} className={row.multiline ? 'space-y-2' : 'flex justify-between gap-4'}>
+              <span className="text-gray-600 text-sm font-medium">{row.label}:</span>
+              {row.multiline ? (
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <LinkifiedText text={row.value} className="text-sm text-gray-800 whitespace-pre-line" />
+                </div>
+              ) : (
+                <span className="text-sm text-gray-800 text-right">{row.value}</span>
+              )}
+            </div>
+          ))}
+        </div>
+        {/* Mobile App Promotion */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+          <p className="text-sm text-gray-700 text-center">
+            {getTranslatedLabel('transport_app_promotion', language)}
+          </p>
+          <AppStoreButtons size="large" layout="full-width" />
+        </div>
+      </div>
+    )
+  }
+
   /**
    * Get zone type label
    * type values:
@@ -2012,6 +2057,8 @@ export default function DetailSidebar({
             {selectedFeature.type === 'border-post' && 
               renderBorderPostDetails(selectedFeature.data, selectedFeature.feature)}
             
+            {(selectedFeature.type === 'ferry' || selectedFeature.type === 'shipping') && selectedFeature.data &&
+              renderTransportDetails(selectedFeature.data, selectedFeature.type)}
             {selectedFeature.type === 'zone' && selectedFeature.data && 
               renderZoneDetails(selectedFeature.data, selectedFeature.feature)}
             

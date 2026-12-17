@@ -11,21 +11,30 @@ node scripts/upload-routing-graph.js                         # validation only
 node scripts/upload-routing-graph.js --project PROJECT_ID --execute                 # update both
 node scripts/upload-routing-graph.js --project PROJECT_ID --execute --upload nodes  # nodes only
 node scripts/upload-routing-graph.js --project PROJECT_ID --execute --mode delete   # replace all
+node scripts/upload-routing-graph.js --project PROJECT_ID --execute --emulator      # local emulator
 ```
 
-The defaults read `combined-segmented-post-matched.json` and the matching
-`routes.pmtiles.report.json`, the same network and report that
-`create_network_pmtiles.py --output routes.pmtiles` produces for the app.
+The defaults read `combined-segmented-post-matched.json` and its matching
+`routes.pmtiles.report.json`. The report comes from the same
+`create_network_pmtiles.py --output routes.pmtiles` run used to produce the app's
+PMTiles assets.
 Regenerate with `--force` if the output already exists. Use `--input`,
-`--border-posts`, `--tile-report` and `--output` to change the inputs and
-output. The PMTiles report supplies port names and ferry endpoint country codes;
-its source hash must match the input network. Pass `--tile-report ''` to omit
-it: port names and ferry endpoint countries will then not be enriched.
+`--border-posts`, `--tile-report` and `--output` to change the
+inputs and output. The PMTiles report supplies node port names and ferry
+endpoint country codes; its source hash must match the input network.
+Firestore-maintained `port1` and `port2` values are fetched with the other
+segment attributes and included only when non-null; the graph builder does not
+reverse-geocode them. Pass
+`--tile-report ''` to omit node-name and endpoint-country enrichment; this does
+not affect the Firestore segment attributes.
 
 The uploader uses `FIREBASE_SERVICE_ACCOUNT_KEY` (a JSON service account, as in
 the other project scripts) or Application Default Credentials. `--project` is
-required for writes; it must match the service account project when specified.
-Set `FIRESTORE_EMULATOR_HOST` to target an emulator.
+required for writes; it must match the service account project when specified
+for production. Use `--emulator` to target the Firestore emulator at
+`127.0.0.1:8080` without production credentials. To use a different emulator,
+set `FIRESTORE_EMULATOR_HOST` to `host:port`; this also selects the emulator
+without `--emulator`. The uploader logs the target before making changes.
 
 Options:
 - `--upload segments|nodes|both` selects the collections to write (default `both`).
@@ -56,9 +65,12 @@ each other. Dry runs without `--execute` only validate the file.
   is stored in `country` (with no `countries` field); multi-country or `ferry`
   segments store `countries`. `overlanding` and `zone` are included when present
   on the segment, and so are the hand-maintained attributes `duration_hours`,
-  `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro` and
-  `driver_excluded` (see the segmentation README), so an upload keeps them. `tracks` records every original track, its zero-based segment
-  index and traversal direction.
+  `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`,
+  `shipping_transport`, `port1`, `port2`, `driver_excluded`, `bike_only` and
+  `passenger_only` (see the segmentation README), so an upload keeps them.
+  `port1` and `port2` are Firestore-maintained names for a segment's start and
+  end ports and are included when non-null. `tracks` records every original
+  track, its zero-based segment index and traversal direction.
 - `node/{node_id}` has a `location`, optional border-post details or port name,
   and `connections`. Each connection specifies `segment_id`, which `end` of
   that segment meets this node, `other_node_id`, and the outward `direction`:

@@ -35,10 +35,10 @@ class RoutingGraphTests(unittest.TestCase):
 
     def test_segment_attributes_are_kept_so_uploading_does_not_erase_them(self):
         source = self.fixture()
-        source['segments'][0].update(duration_hours=12, escort=False, road_speed=3, roro=None, is_open=0)
+        source['segments'][0].update(duration_hours=12, escort=False, road_speed=3, shipping_transport=None, is_open=0)
         data = create_graph(source, '1234567890' * 7, [])['segments'][0]['data']
         self.assertEqual((data['duration_hours'], data['escort'], data['road_speed'], data['is_open']), (12, False, 3, 0))
-        for absent in ('roro', 'permit', 'duration_days', 'unpaved', 'driver_excluded'):
+        for absent in ('shipping_transport', 'permit', 'duration_days', 'unpaved', 'driver_excluded', 'bike_only', 'passenger_only'):
             self.assertNotIn(absent, data)
 
     def test_inconsistent_connections_are_rejected(self):
@@ -50,6 +50,17 @@ class RoutingGraphTests(unittest.TestCase):
     def test_report_must_match_source(self):
         with self.assertRaisesRegex(ValueError, 'different network'):
             create_graph(self.fixture(), 'abc', [], {'input_network': {'sha256': 'other'}})
+
+    def test_port_names_are_copied_from_firestore_attributes_not_tile_enrichment(self):
+        source = self.fixture()
+        source['segments'][0].update(mode='shipping', port1='Firestore port A', port2='Firestore port B')
+        data = create_graph(source, 'abc', [])['segments'][0]['data']
+        self.assertEqual((data['port1'], data['port2']), ('Firestore port A', 'Firestore port B'))
+
+        source['segments'][0].update(port1=None, port2=None)
+        data = create_graph(source, 'abc', [])['segments'][0]['data']
+        self.assertNotIn('port1', data)
+        self.assertNotIn('port2', data)
 
     def test_node_can_reference_a_border_post_without_changing_its_identity(self):
         source = self.fixture()

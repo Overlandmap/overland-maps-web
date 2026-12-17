@@ -16,10 +16,16 @@ export interface SegmentAttributes {
   road_speed?: 0 | 1 | 2 | 3 | 4
   /** Land only: unpaved road; missing = false. */
   unpaved?: boolean
-  /** Shipping only: true = RoRO; false or missing = container. */
-  roro?: boolean
+  /** Shipping only: how the vehicle is shipped; missing = other. */
+  shipping_transport?: 'roro' | 'container' | 'flight' | 'truck' | 'train'
+  /** Ferry and shipping: free-text note shown in the viewer. */
+  comment?: string
   /** Ferry only: true = the driver must travel separately; false/null = the driver travels with the vehicle. */
   driver_excluded?: boolean
+  /** Ferry and shipping only: true = only bikes are carried; false or missing = any vehicle. */
+  bike_only?: boolean
+  /** Ferry only: true = only passengers and bicycles are carried; false or missing = vehicles too. */
+  passenger_only?: boolean
   /** Status of the segment (int64 from Firestore, imported unchanged); missing = no information. */
   is_open?: number
 }

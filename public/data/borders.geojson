@@ -1567,6 +1567,9 @@
         "updatedat": {
           "_seconds": 1769526928,
           "_nanoseconds": 646000000
+        },
+        "border_posts": {
+          "ytl6u8Ax1qEP5gUI1e69": "Laos Friendship Bridge"
         }
       }
     },
@@ -3631,7 +3634,8 @@
           "_nanoseconds": 844000000
         },
         "border_posts": {
-          "5r8x8TpvICve6IrkUiJb": "Bouékani - Mini"
+          "5r8x8TpvICve6IrkUiJb": "Bouékani - Mini",
+          "lNDIDqDtP16s0q7C0Ueh": "Sido"
         }
       }
     },
@@ -8925,19 +8929,6 @@
       },
       "properties": {
         "id": "-KwAYriUh-NH1MXPcw8v",
-        "border_posts": {
-          "9JBmq9hCSCxEnFr3Ml4e": "Zabaikalsk/Manchuria",
-          "AB2kbwsaYGJDF32FdmP4": "Kraskino/Hunchun",
-          "DMqrZp9YxmLEjs643SK4": "Pokrovka/Zhaohe",
-          "LW4ksNtKpaEoQW8d3DDh": "Pogranitschny/Suifenhe",
-          "Ue15AAMOxHyDqcmlLaHi": "Starotsurukhaytuysky/Heishantou",
-          "VuQmmQMRHxIzG7z2VEeP": "Olochi/Shiwei",
-          "a5XtXZDzjKNYz0VQW1sj": "Nizhneleninskoye/Tongjiang",
-          "cpe4ryiDgakeyw9jozax": "Blagoveschensk/Heihe",
-          "dRIneQLPGq90jSTmBpNo": "Amurzet/Lobei",
-          "hWv5UtS4abPUEDyIsXt8": "Lesozavodsk",
-          "nzM0JdPbX7SqdfvweAnh": "Turiy Rog/Mishan"
-        },
         "country1": "CHN",
         "country2": "RUS",
         "geomstring": "{ \"type\": \"MultiLineString\", \"coordinates\": [ \n  [ [ 116.683, 49.824 ], [ 116.889, 49.738 ], [ 117.022, 49.693 ], [ 117.246, 49.625 ], [ 117.477, 49.609 ], [ 117.698, 49.536 ], [ 117.813, 49.514 ], [ 117.873, 49.513 ], [ 118.187, 49.693 ], [ 118.452, 49.845 ], [ 118.756, 49.963 ], [ 118.98, 49.979 ], [ 119.147, 50.013 ], [ 119.26, 50.066 ], [ 119.326, 50.155 ], [ 119.346, 50.279 ], [ 119.302, 50.354 ], [ 119.192, 50.38 ], [ 119.164, 50.406 ], [ 119.217, 50.433 ], [ 119.256, 50.484 ], [ 119.281, 50.561 ], [ 119.344, 50.634 ], [ 119.446, 50.703 ], [ 119.502, 50.779 ], [ 119.512, 50.863 ], [ 119.573, 50.947 ], [ 119.685, 51.03 ], [ 119.746, 51.108 ], [ 119.757, 51.179 ], [ 119.813, 51.267 ], [ 119.967, 51.422 ], [ 120.067, 51.601 ], [ 120.237, 51.723 ], [ 120.511, 51.849 ], [ 120.682, 51.973 ], [ 120.75, 52.097 ], [ 120.744, 52.205 ], [ 120.665, 52.3 ], [ 120.65, 52.396 ], [ 120.699, 52.494 ], [ 120.656, 52.567 ], [ 120.521, 52.615 ], [ 120.36, 52.627 ], [ 120.173, 52.602 ], [ 120.068, 52.633 ], [ 120.044, 52.718 ], [ 120.095, 52.787 ], [ 120.218, 52.84 ], [ 120.421, 52.968 ], [ 120.704, 53.172 ], [ 120.985, 53.285 ], [ 121.405, 53.317 ], [ 121.744, 53.384 ], [ 122.089, 53.451 ], [ 122.338, 53.485 ], [ 122.38, 53.463 ], [ 122.516, 53.457 ], [ 122.745, 53.469 ], [ 122.958, 53.498 ], [ 123.154, 53.545 ], [ 123.31, 53.556 ], [ 123.424, 53.531 ], [ 123.489, 53.529 ], [ 123.535, 53.526 ], [ 123.56, 53.527 ], [ 123.608, 53.547 ], [ 123.741, 53.511 ], [ 123.995, 53.406 ], [ 124.154, 53.359 ], [ 124.22, 53.37 ], [ 124.291, 53.341 ], [ 124.369, 53.271 ], [ 124.466, 53.23 ], [ 124.64, 53.211 ], [ 124.812, 53.134 ], [ 124.882, 53.13 ], [ 124.907, 53.173 ], [ 124.971, 53.197 ], [ 125.075, 53.204 ], [ 125.226, 53.166 ], [ 125.422, 53.084 ], [ 125.546, 53.048 ], [ 125.596, 53.057 ], [ 125.649, 53.042 ], [ 125.692, 53.004 ], [ 125.695, 52.956 ], [ 125.681, 52.931 ], [ 125.728, 52.891 ], [ 125.783, 52.891 ], [ 125.872, 52.872 ], [ 125.942, 52.801 ], [ 126.004, 52.768 ], [ 126.048, 52.739 ], [ 126.056, 52.716 ], [ 126.06, 52.692 ], [ 126.047, 52.673 ], [ 126.023, 52.643 ], [ 126.016, 52.61 ], [ 126.046, 52.573 ], [ 126.157, 52.547 ], [ 126.194, 52.519 ], [ 126.203, 52.484 ], [ 126.238, 52.445 ], [ 126.313, 52.4 ], [ 126.342, 52.362 ], [ 126.324, 52.332 ], [ 126.346, 52.306 ], [ 126.384, 52.286 ], [ 126.391, 52.214 ], [ 126.395, 52.173 ], [ 126.456, 52.126 ], [ 126.468, 52.031 ], [ 126.511, 51.926 ], [ 126.654, 51.781 ], [ 126.701, 51.703 ], [ 126.689, 51.61 ], [ 126.709, 51.566 ], [ 126.775, 51.545 ], [ 126.805, 51.506 ], [ 126.802, 51.448 ], [ 126.827, 51.412 ], [ 126.848, 51.374 ], [ 126.834, 51.315 ], [ 126.854, 51.261 ], [ 126.888, 51.23 ], [ 126.912, 51.172 ], [ 126.925, 51.1 ], [ 127.02, 50.986 ], [ 127.198, 50.829 ], [ 127.307, 50.708 ], [ 127.347, 50.621 ], [ 127.347, 50.55 ], [ 127.308, 50.494 ], [ 127.306, 50.454 ], [ 127.341, 50.428 ], [ 127.351, 50.394 ], [ 127.337, 50.35 ], [ 127.395, 50.299 ], [ 127.59, 50.209 ], [ 127.512, 50.072 ], [ 127.492, 49.975 ], [ 127.502, 49.873 ], [ 127.551, 49.802 ], [ 127.637, 49.76 ], [ 127.69, 49.717 ], [ 127.711, 49.672 ], [ 127.814, 49.622 ], [ 128.0, 49.569 ], [ 128.237, 49.559 ], [ 128.527, 49.594 ], [ 128.704, 49.6 ], [ 128.769, 49.577 ], [ 128.791, 49.542 ], [ 128.77, 49.495 ], [ 128.819, 49.464 ], [ 128.938, 49.449 ], [ 129.02, 49.419 ], [ 129.065, 49.375 ], [ 129.12, 49.362 ], [ 129.185, 49.381 ], [ 129.248, 49.379 ], [ 129.31, 49.354 ], [ 129.35, 49.362 ], [ 129.385, 49.389 ], [ 129.441, 49.389 ], [ 129.498, 49.389 ], [ 129.534, 49.323 ], [ 129.591, 49.287 ], [ 129.671, 49.278 ], [ 129.793, 49.199 ], [ 130.037, 48.972 ], [ 130.196, 48.892 ], [ 130.355, 48.866 ], [ 130.553, 48.861 ], [ 130.617, 48.773 ], [ 130.566, 48.68 ], [ 130.552, 48.603 ], [ 130.597, 48.575 ], [ 130.659, 48.483 ], [ 130.747, 48.43 ], [ 130.763, 48.388 ], [ 130.804, 48.341 ], [ 130.787, 48.255 ], [ 130.712, 48.128 ], [ 130.733, 48.019 ], [ 130.849, 47.929 ], [ 130.915, 47.843 ], [ 130.933, 47.76 ], [ 130.962, 47.709 ], [ 131.003, 47.691 ], [ 131.122, 47.698 ], [ 131.319, 47.728 ], [ 131.464, 47.723 ], [ 131.557, 47.682 ], [ 131.785, 47.681 ], [ 132.15, 47.718 ], [ 132.38, 47.729 ], [ 132.476, 47.715 ], [ 132.562, 47.769 ], [ 132.637, 47.89 ], [ 132.707, 47.947 ], [ 132.773, 47.94 ], [ 132.877, 47.979 ], [ 133.02, 48.064 ], [ 133.144, 48.106 ], [ 133.301, 48.102 ], [ 133.468, 48.097 ], [ 133.573, 48.133 ], [ 133.672, 48.208 ], [ 133.842, 48.274 ], [ 134.206, 48.36 ], [ 134.293, 48.373 ], [ 134.335, 48.369 ], [ 134.456, 48.355 ], [ 134.564, 48.322 ], [ 134.665, 48.254 ], [ 134.681, 48.21 ], [ 134.669, 48.153 ], [ 134.647, 48.12 ], [ 134.605, 48.083 ], [ 134.566, 48.022 ], [ 134.591, 47.975 ], [ 134.65, 47.874 ], [ 134.699, 47.801 ], [ 134.752, 47.715 ], [ 134.728, 47.684 ], [ 134.696, 47.625 ], [ 134.596, 47.524 ], [ 134.542, 47.485 ], [ 134.484, 47.447 ], [ 134.383, 47.438 ], [ 134.339, 47.43 ], [ 134.291, 47.414 ], [ 134.26, 47.378 ], [ 134.225, 47.353 ], [ 134.168, 47.302 ], [ 134.163, 47.259 ], [ 134.189, 47.194 ], [ 134.202, 47.128 ], [ 134.137, 47.069 ], [ 134.086, 46.978 ], [ 134.071, 46.951 ], [ 134.046, 46.882 ], [ 134.039, 46.858 ], [ 134.023, 46.713 ], [ 133.958, 46.614 ], [ 133.867, 46.499 ], [ 133.887, 46.431 ], [ 133.903, 46.367 ], [ 133.88, 46.336 ], [ 133.875, 46.309 ], [ 133.861, 46.248 ], [ 133.833, 46.224 ], [ 133.75, 46.186 ], [ 133.701, 46.14 ], [ 133.711, 46.07 ], [ 133.686, 46.009 ], [ 133.648, 45.955 ], [ 133.608, 45.92 ], [ 133.551, 45.898 ], [ 133.513, 45.879 ], [ 133.485, 45.81 ], [ 133.476, 45.758 ], [ 133.449, 45.705 ], [ 133.466, 45.651 ], [ 133.436, 45.605 ], [ 133.356, 45.572 ], [ 133.31, 45.553 ], [ 133.267, 45.545 ], [ 133.186, 45.495 ], [ 133.113, 45.321 ], [ 133.097, 45.22 ], [ 133.113, 45.131 ], [ 133.012, 45.075 ], [ 132.936, 45.03 ], [ 132.889, 45.046 ], [ 132.839, 45.061 ], [ 132.723, 45.081 ], [ 132.666, 45.094 ], [ 132.549, 45.123 ], [ 132.363, 45.16 ], [ 132.181, 45.203 ], [ 132.067, 45.226 ], [ 131.978, 45.244 ], [ 131.909, 45.274 ], [ 131.852, 45.327 ], [ 131.795, 45.305 ], [ 131.742, 45.243 ], [ 131.654, 45.205 ], [ 131.614, 45.137 ], [ 131.579, 45.084 ], [ 131.488, 45.013 ], [ 131.447, 44.984 ], [ 131.268, 44.936 ], [ 131.228, 44.92 ], [ 131.082, 44.91 ], [ 131.033, 44.889 ], [ 130.982, 44.844 ], [ 130.968, 44.8 ], [ 131.004, 44.753 ], [ 131.061, 44.66 ], [ 131.087, 44.596 ], [ 131.126, 44.469 ], [ 131.255, 44.072 ], [ 131.213, 44.003 ], [ 131.174, 43.705 ], [ 131.184, 43.651 ], [ 131.18, 43.567 ], [ 131.182, 43.506 ], [ 131.209, 43.49 ], [ 131.244, 43.469 ], [ 131.262, 43.433 ], [ 131.257, 43.378 ], [ 131.239, 43.338 ], [ 131.212, 43.258 ], [ 131.176, 43.142 ], [ 131.136, 43.098 ], [ 131.109, 43.062 ], [ 131.086, 43.038 ], [ 131.084, 42.956 ], [ 131.069, 42.902 ], [ 131.006, 42.883 ], [ 130.943, 42.852 ], [ 130.869, 42.863 ], [ 130.803, 42.857 ], [ 130.722, 42.836 ], [ 130.577, 42.812 ], [ 130.493, 42.779 ], [ 130.453, 42.755 ], [ 130.425, 42.727 ], [ 130.42, 42.7 ], [ 130.439, 42.686 ], [ 130.521, 42.674 ], [ 130.577, 42.623 ], [ 130.584, 42.567 ], [ 130.527, 42.535 ] ],\n  [ [ 87.323, 49.086 ], [ 87.417, 49.077 ], [ 87.476, 49.091 ], [ 87.516, 49.122 ], [ 87.577, 49.132 ], [ 87.668, 49.147 ], [ 87.762, 49.166 ], [ 87.818, 49.162 ] ] \n\n  ] }",
@@ -8953,6 +8944,20 @@
         "updatedat": {
           "_seconds": 1769526929,
           "_nanoseconds": 524000000
+        },
+        "border_posts": {
+          "9JBmq9hCSCxEnFr3Ml4e": "Zabaikalsk/Manchuria",
+          "AB2kbwsaYGJDF32FdmP4": "Kraskino/Hunchun",
+          "DMqrZp9YxmLEjs643SK4": "Pokrovka/Zhaohe",
+          "LW4ksNtKpaEoQW8d3DDh": "Pogranitschny/Suifenhe",
+          "RZrKRHeDoCQrKyp0kjSS": "Fuyuan - Khabarovsk",
+          "Ue15AAMOxHyDqcmlLaHi": "Starotsurukhaytuysky/Heishantou",
+          "VuQmmQMRHxIzG7z2VEeP": "Olochi/Shiwei",
+          "a5XtXZDzjKNYz0VQW1sj": "Nizhneleninskoye/Tongjiang",
+          "cpe4ryiDgakeyw9jozax": "Blagoveschensk/Heihe",
+          "dRIneQLPGq90jSTmBpNo": "Amurzet/Lobei",
+          "hWv5UtS4abPUEDyIsXt8": "Lesozavodsk",
+          "nzM0JdPbX7SqdfvweAnh": "Turiy Rog/Mishan"
         }
       }
     },
@@ -9859,11 +9864,6 @@
         "geomtype": "MultiLineString",
         "is_open": 2,
         "name": "MMR - THA",
-        "border_posts": {
-          "EfYnSXCdnXaQDaDxLaf1": "Mae Sai/Tachilek",
-          "Ew2oUH9Or7g4KrStT1CA": "Mae Sot/Myawaddy",
-          "oZ2mWa4E21DCivQ1ZoRS": "Phu Nam Ron/Htee Khee"
-        },
         "bounding_box": [
           97.374,
           10.19,
@@ -9873,6 +9873,16 @@
         "updatedat": {
           "_seconds": 1769526929,
           "_nanoseconds": 597000000
+        },
+        "border_posts": {
+          "8Xmq4rABvOgtIdZ6UR0z": "Kew Pha Wok",
+          "EfYnSXCdnXaQDaDxLaf1": "Mae Sai/Tachilek",
+          "Ew2oUH9Or7g4KrStT1CA": "Mae Sot/Myawaddy",
+          "N2BYZPpxqNoB0HUXeUJp": "Dan Singkhon",
+          "bqXsOgfdCqKhSsPzKWV9": "Kawthaung",
+          "ebjuKMjNhuRWjWrg2QAp": "Myawaddy",
+          "nTlDv6lDN4JUrpvtyILu": "Three Pagodas",
+          "oZ2mWa4E21DCivQ1ZoRS": "Phu Nam Ron/Htee Khee"
         }
       }
     },
@@ -10510,6 +10520,14 @@
         "updatedat": {
           "_seconds": 1769526929,
           "_nanoseconds": 644000000
+        },
+        "border_posts": {
+          "7zdSDYYPrpoYwpoVkjX2": "Mengding - Qingshuihe",
+          "EVbwjRfYFBIKUU3ueRdw": "Zhangfeng",
+          "TlkkQAdhtPnxXpUnNgAs": "Pang Kham - Menglian",
+          "W11CsOhayjTZNtKhKwQ1": "Kan Pai Ti - Houqiao",
+          "ZJT2bSBeIza5pslrvYyS": "Daluo - Mongla",
+          "zDWDBOtjskyfoxMJStfG": "Muse - Riuli"
         }
       }
     },
@@ -19646,14 +19664,6 @@
         "geomtype": "MultiLineString",
         "is_open": 2,
         "name": "THA - MYS",
-        "border_posts": {
-          "F3R0T8CJgjwQgfOd5zj7": "Sadao",
-          "Jgc7YesrAtPTqiOVzCdg": "Padang Besar",
-          "JSXsh8Pr5izA5jz4sBqj": "Wang Prajan",
-          "FGc7AwGswQ1CPpSN5ttD": "Betong",
-          "CgEbeDzRufqr4wZwaZey": "Sungai Kolok",
-          "2GsgydjaHpd5uOAUcWvT": "Bukit Bunga"
-        },
         "bounding_box": [
           100.119,
           5.637,
@@ -19663,6 +19673,15 @@
         "updatedat": {
           "_seconds": 1769526930,
           "_nanoseconds": 726000000
+        },
+        "border_posts": {
+          "2GsgydjaHpd5uOAUcWvT": "Bukit Bunga",
+          "5C4wZvVMAjtZQJz5XXav": "Durian Burung - Prakob",
+          "CgEbeDzRufqr4wZwaZey": "Sungai Kolok",
+          "F3R0T8CJgjwQgfOd5zj7": "Sadao",
+          "FGc7AwGswQ1CPpSN5ttD": "Betong",
+          "JSXsh8Pr5izA5jz4sBqj": "Wang Prajan",
+          "Jgc7YesrAtPTqiOVzCdg": "Padang Besar"
         }
       }
     },
@@ -23193,11 +23212,6 @@
         "geomtype": "MultiLineString",
         "is_open": 2,
         "name": "CHN - VNM",
-        "border_posts": {
-          "RncggZSryCLVG42aoucy": "Mong Cai/Dongxing",
-          "DIYThVlvFhIXlSuZqm17": "Friendship Gate",
-          "K9OA4D6N3YFIIUf1F8Hx": "Lao Cai/Hekou"
-        },
         "bounding_box": [
           102.127,
           21.508,
@@ -23207,6 +23221,13 @@
         "updatedat": {
           "_seconds": 1769526931,
           "_nanoseconds": 309000000
+        },
+        "border_posts": {
+          "DIYThVlvFhIXlSuZqm17": "Friendship Gate",
+          "K9OA4D6N3YFIIUf1F8Hx": "Lao Cai/Hekou",
+          "RncggZSryCLVG42aoucy": "Mong Cai/Dongxing",
+          "r3GplSOxS80kwYE4oLtR": "Tian Bao - Thanh Thuy",
+          "tbQMTmo4X1u7nRMPEwdi": "Longbang - Tra Linh"
         }
       }
     },
@@ -24018,6 +24039,9 @@
         "updatedat": {
           "_seconds": 1769526931,
           "_nanoseconds": 436000000
+        },
+        "border_posts": {
+          "fagaQPFsD0YLUYSKVBn2": "Dandong"
         }
       }
     },
@@ -25303,6 +25327,9 @@
         "updatedat": {
           "_seconds": 1769526931,
           "_nanoseconds": 591000000
+        },
+        "border_posts": {
+          "9myx43grx0HAfA5ezu8C": "JSA"
         }
       }
     },
@@ -28305,7 +28332,6 @@
       },
       "properties": {
         "id": "-KwAYrjIwvyd_MMf8eD6",
-        "comment": "The border is closed, except for pilgrims heading to Mecca.",
         "country1": "SAU",
         "country2": "IRQ",
         "geomstring": "{\"coordinates\":[[[46.531,29.096],[46.356,29.064],[45.95,29.096],[45.499,29.132],[45.05,29.167],[44.716,29.194],[44.691,29.202],[44.361,29.435],[44.1,29.619],[43.774,29.849],[43.441,30.084],[43.103,30.322],[42.858,30.495],[42.56,30.718],[42.289,30.92],[42.074,31.08],[41.8,31.22],[41.585,31.33],[41.272,31.489],[41.022,31.616],[40.808,31.725],[40.479,31.893],[40.369,31.939],[40.028,31.995],[39.704,32.043],[39.369,32.092],[39.145,32.124]]],\"type\":\"MultiLineString\"}",
@@ -28332,9 +28358,10 @@
           46.531,
           32.124
         ],
+        "comment": "The border is closed, except for pilgrims traveling to Mecca.",
         "updatedat": {
-          "_seconds": 1769526931,
-          "_nanoseconds": 719000000
+          "_seconds": 1796021174,
+          "_nanoseconds": 851000000
         }
       }
     },
@@ -28703,15 +28730,6 @@
         "geomtype": "MultiLineString",
         "is_open": 2,
         "name": "VNM - KHM",
-        "border_posts": {
-          "RHP0lYaZ4JL8vxF5O8iy": "Bavet/Moc Bai",
-          "i4ZZYTHtXABJdE60hgPx": "Phnom Den/Tinh Bien",
-          "NkFV9IJNqmcm54MSuHBY": "Prek Chak/Ha Tien",
-          "d7KWlaQ2w9BAV1gbaA56": "Le Thanh",
-          "WCK2OS7Wv0S4uKLtSOBi": "Bu Prang/Dak Dam",
-          "VQZBmeuwgTuwX2suFrYb": "Xa Mat/Trapeang Plong",
-          "PywjXKPMj0M5mdkLL6bP": "Trapaing Sre/Hoa Lur"
-        },
         "bounding_box": [
           104.426,
           10.411,
@@ -28721,6 +28739,16 @@
         "updatedat": {
           "_seconds": 1769526931,
           "_nanoseconds": 767000000
+        },
+        "border_posts": {
+          "HbMD2jQ8WycCK1h0BPiC": "Vinh Xuong",
+          "NkFV9IJNqmcm54MSuHBY": "Prek Chak/Ha Tien",
+          "PywjXKPMj0M5mdkLL6bP": "Trapaing Sre/Hoa Lur",
+          "RHP0lYaZ4JL8vxF5O8iy": "Bavet/Moc Bai",
+          "VQZBmeuwgTuwX2suFrYb": "Xa Mat/Trapeang Plong",
+          "WCK2OS7Wv0S4uKLtSOBi": "Bu Prang/Dak Dam",
+          "d7KWlaQ2w9BAV1gbaA56": "Le Thanh",
+          "i4ZZYTHtXABJdE60hgPx": "Phnom Den/Tinh Bien"
         }
       }
     },
@@ -31294,6 +31322,9 @@
         "updatedat": {
           "_seconds": 1769526931,
           "_nanoseconds": 958000000
+        },
+        "border_posts": {
+          "7QDOqQMK0c55hYSggaXv": "Aung Zay Ya"
         }
       }
     },
@@ -33470,9 +33501,6 @@
       },
       "properties": {
         "id": "-KwAYrjSVCHsupnwJ1vZ",
-        "border_posts": {
-          "oC2Hph7XGGKOWAx5fxEL": "Moreh"
-        },
         "country1": "IND",
         "country2": "MMR",
         "geomstring": "{\"coordinates\":[[[97.323,28.218],[97.31,28.155],[97.303,28.086],[97.339,28.031],[97.344,27.982],[97.335,27.938],[97.306,27.907],[97.226,27.89],[97.158,27.837],[97.05,27.76],[96.963,27.698],[96.9,27.644],[96.877,27.587],[96.884,27.515],[96.902,27.44],[97.104,27.163],[97.102,27.115],[97.038,27.102],[96.953,27.133],[96.88,27.178],[96.798,27.296],[96.732,27.332],[96.666,27.339],[96.274,27.278],[96.191,27.261],[96.061,27.217],[95.971,27.128],[95.905,27.047],[95.837,27.014],[95.738,26.95],[95.464,26.756],[95.305,26.672],[95.201,26.641],[95.129,26.597],[95.089,26.526],[95.06,26.474],[95.051,26.347],[95.069,26.191],[95.108,26.091],[95.129,26.07],[95.132,26.041],[95.093,25.987],[95.041,25.941],[95.015,25.913],[94.992,25.77],[94.946,25.7],[94.861,25.597],[94.786,25.519],[94.668,25.459],[94.623,25.41],[94.58,25.32],[94.554,25.243],[94.553,25.216],[94.567,25.192],[94.616,25.165],[94.675,25.139],[94.704,25.098],[94.708,25.049],[94.663,24.931],[94.584,24.767],[94.493,24.638],[94.399,24.514],[94.377,24.474],[94.293,24.322],[94.22,24.113],[94.17,23.973],[94.128,23.876],[94.075,23.872],[94.011,23.903],[93.855,23.944],[93.756,23.977],[93.683,24.007],[93.633,24.005],[93.564,23.986],[93.494,23.973],[93.452,23.987],[93.356,24.074],[93.326,24.064],[93.307,24.022],[93.373,23.774],[93.415,23.682],[93.408,23.528],[93.391,23.339],[93.366,23.133],[93.349,23.085],[93.308,23.03],[93.253,23.015],[93.204,23.037],[93.164,23.032],[93.151,22.997],[93.163,22.908],[93.114,22.806],[93.079,22.718],[93.088,22.633],[93.105,22.547],[93.162,22.36],[93.162,22.292],[93.151,22.231],[93.121,22.205],[93.071,22.209],[93.043,22.184],[93.022,22.146],[92.965,22.004],[92.909,21.989],[92.854,22.01],[92.771,22.105],[92.721,22.132],[92.689,22.131],[92.675,22.106],[92.653,22.049],[92.63,22.011],[92.575,21.978]]],\"type\":\"MultiLineString\"}",
@@ -33488,6 +33516,11 @@
         "updatedat": {
           "_seconds": 1769526932,
           "_nanoseconds": 244000000
+        },
+        "border_posts": {
+          "PlZuzI1dRZVzxKX47Kw0": "Pansaung - Nampong",
+          "oC2Hph7XGGKOWAx5fxEL": "Moreh",
+          "p6YNcytsoCOonAUAUW9H": "Zokhawthat"
         }
       }
     },
@@ -34273,10 +34306,6 @@
         "geomtype": "MultiLineString",
         "is_open": 2,
         "name": "LAO - CHN",
-        "border_posts": {
-          "0qY7bEc3FDWjy3TrvOq6": "Mohan/Boten",
-          "TcLBOln9SdLIwNetiJkr": "Mengkang/Lanetoui"
-        },
         "bounding_box": [
           101.139,
           21.15,
@@ -34286,6 +34315,11 @@
         "updatedat": {
           "_seconds": 1769526932,
           "_nanoseconds": 320000000
+        },
+        "border_posts": {
+          "0qY7bEc3FDWjy3TrvOq6": "Mohan/Boten",
+          "O1K67HaAoar8fQhDfGF6": "Panghai -  Chahe",
+          "TcLBOln9SdLIwNetiJkr": "Mengkang/Lanetoui"
         }
       }
     },
@@ -47301,6 +47335,11 @@
         "updatedat": {
           "_seconds": 1769526933,
           "_nanoseconds": 634000000
+        },
+        "border_posts": {
+          "4r5RxWR4ipPQWrzcmo9W": "Mampata",
+          "i1SIensZxiSmRzvDi27O": "Kampou - N'Gaduru",
+          "m8pyASh1cxxtir3H9NQH": "Kandika - Buruntuma"
         }
       }
     },
@@ -49273,7 +49312,9 @@
           "_nanoseconds": 788000000
         },
         "border_posts": {
+          "Au1AIsma3Nptibcx5mrI": "Souloulou - Maiwa",
           "EdwkGSg97RlQOQohMFJU": "Fotokol - Gamboru",
+          "OXj5O1SXeRJli73DHdVs": "Farou",
           "TvZ6b2MRKAXD7MlKwD4Q": "Sabon Birni - Kamba",
           "WimwYiOdXC4XRd0jYm76": "Banki",
           "k9cmSb6MVZLsFX5E4UT8": "Tuga Nama",
@@ -50876,7 +50917,8 @@
           "dT8LrbvG29SqnaNyeVhS": "Kan-Iyaka",
           "eS8VhXyVUH9xmjuAoNCt": "Tamnyar - Djang II",
           "lSehkpTGWSKvwAju8l69": "Ouéssimi",
-          "lX1dBC5mpjzxSgYaAmle": "Dorofi"
+          "lX1dBC5mpjzxSgYaAmle": "Dorofi",
+          "x0ITxrs9nPgoR2glXttb": "Kiwara"
         }
       }
     },
@@ -54910,6 +54952,7 @@
           "_nanoseconds": 364000000
         },
         "border_posts": {
+          "1cu9wSb5ok7XkNAT2abP": "Rongai",
           "SpgdzBJilR9D797QsRtC": "Horohoro",
           "WV5daaEL6GwD4bbnEXZY": "Namanga",
           "hOTJjgupcRe5vfq5i0qf": "Isebania - Sirari",
@@ -60487,7 +60530,9 @@
           "_nanoseconds": 840000000
         },
         "border_posts": {
-          "RRlR9vlbya7WxUK8AA2e": "Sao Domingos"
+          "RRlR9vlbya7WxUK8AA2e": "Sao Domingos",
+          "b4LfzS19qOsVxCpLnp4i": "Salikégné",
+          "lfSk4kVIT06owWJxTZui": "Pirada"
         }
       }
     },
@@ -66914,9 +66959,11 @@
         },
         "border_posts": {
           "9YGC6zfTi8ZMbLvgGGtI": "Ségou - Gadha Lougué",
+          "OdocZ4kmQkbv52CCtzoZ": "Dialadian - Missirah",
           "dYWkWvtZyH0sqdiJ9oE6": "Niagalla",
           "nj7ILG96WnsaVjqCMRMP": "Boundou Fourdou",
-          "vtzhFdNcAeFIeGvnZiQm": "Termesse - Dakateli"
+          "vtzhFdNcAeFIeGvnZiQm": "Termesse - Dakateli",
+          "zEuZ8ipzqWLD0fIsiNRf": "Oubadji - Youkounkou"
         }
       }
     },
@@ -68770,6 +68817,9 @@
         "updatedat": {
           "_seconds": 1769526935,
           "_nanoseconds": 775000000
+        },
+        "border_posts": {
+          "stNV2LhMxb0IpTse3jkA": "Am Dafok"
         }
       }
     },
@@ -80442,7 +80492,8 @@
         },
         "border_posts": {
           "1CKDge0C3YoOTktTfb9D": "West Nicosia",
-          "GPE9xySeIxYpd7mG6AaO": "Deryneia"
+          "GPE9xySeIxYpd7mG6AaO": "Deryneia",
+          "O59UDCuGVNbDkqZQnFZC": "Pergamos  - Beyarmudu"
         }
       }
     },
@@ -91230,6 +91281,42 @@
           "CkndUQN4pKCi8MCO1pNA": "Melilla",
           "H123jn8UbGgWyX4g5qDF": "Ceuta",
           "RkZpVmmG7yjorhhD17jN": "Ceuta North"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          [
+            -5.351894,
+            36.154819
+          ],
+          [
+            -5.351205,
+            36.154876
+          ],
+          [
+            -5.345345,
+            36.155024
+          ],
+          [
+            -5.338908,
+            36.152834
+          ]
+        ],
+        "type": "LineString"
+      },
+      "properties": {
+        "id": "c2YWqs5UVCYUmnK5cfbM",
+        "country1": "ESP",
+        "country2": "GIB",
+        "geomstring": "{\"coordinates\":[[-5.3518939999999997,36.154819000000003],[-5.3512050000000002,36.154876000000002],[-5.345345,36.155023999999997],[-5.338908,36.152833999999999]],\"type\":\"LineString\"}",
+        "geomtype": "LineString",
+        "is_open": 2,
+        "name": "ESP - GIB",
+        "border_posts": {
+          "KAjecZDinhFPFRRixwAp": "Gibraltar"
         }
       }
     },

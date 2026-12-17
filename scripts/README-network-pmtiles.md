@@ -42,8 +42,8 @@ display localized country badges and combine land and ferry segments in the
 same country. Ferries between different countries and shipping segments remain
 separate tiles.
 Segments also carry the hand-maintained attributes (`duration_hours`,
-`duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`,
-`driver_excluded`) when the segmented network has them; absent values are
+`duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `shipping_transport`,
+`driver_excluded`, `bike_only`, `passenger_only`) when the segmented network has them; absent values are
 omitted. See the segmentation README.
 Its `border_post_nodes` mapping links graph-node IDs to border-post IDs. This
 also supports nearby post associations where the node retains its original ID
@@ -86,7 +86,8 @@ for the generated file's limitations.
 | `segment_length_km` | Segment length in kilometres, rounded to the nearest integer. |
 | `track_length_km` | Full length of the first referenced track in kilometres, rounded to the nearest integer. |
 | `start_node`, `end_node` | Endpoint node IDs. |
-| `duration_hours`, `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `roro`, `driver_excluded` | Hand-maintained attributes copied from the segmented network (see the segmentation README). Each is written only when the segment has a value, so a missing property means "no information". `road_speed` is 0–4 (0 unknown, 1 very slow, 2 slow, 3 normal, 4 fast); the other fields are booleans or whole numbers. |
+| `port1`, `port2` | Reverse-geocoded names at the start and end of ferry/shipping segments longer than 1 km. |
+| `duration_hours`, `duration_days`, `escort`, `permit`, `road_speed`, `unpaved`, `is_open`, `shipping_transport`, `driver_excluded`, `bike_only`, `passenger_only` | Hand-maintained attributes copied from the segmented network (see the segmentation README). Each is written only when the segment has a value, so a missing property means "no information". `road_speed` is 0–4 (0 unknown, 1 very slow, 2 slow, 3 normal, 4 fast); the other fields are booleans or whole numbers. |
 
 Track lengths sum the lengths of every segment traversal across all track parts,
 including repeated traversals, before rounding. Shared segment features use their
@@ -125,6 +126,8 @@ for ports absent from the cache. If Overpass is unavailable, use
 `--geocoder nominatim --port-cache port-city-nominatim-cache.json` for reverse
 geocoding instead. Nominatim returns a nearby indexed address, so its settlement
 name is approximate and can be a town or village rather than the nearest city.
+If no settlement is returned, the first part of the detailed address is used
+instead (for example, a governorate).
 Alternatively set `MAPBOX_ACCESS_TOKEN` in the environment and use
 `--geocoder mapbox --port-cache port-city-mapbox-cache.json`. Mapbox requests
 use permanent geocoding because their results are stored in the cache and
@@ -139,6 +142,12 @@ Ferry endpoint countries use the polygon containing the endpoint, or the nearest
 polygon when the endpoint is offshore. Endpoint IDs on segments can refer to
 nodes omitted from the tiles. The report includes the port lookup results and
 the distance to each inferred ferry endpoint country.
+Ferry and shipping segments longer than 1 km also receive `port1` and `port2`
+names by reverse-geocoding their start and end nodes with Nominatim. The results
+are cached separately in `port-segment-nominatim-cache.json`; use
+`--segment-port-cache` to choose another cache (when `--geocoder nominatim` is
+selected, the existing `--port-cache` is reused). Segments of 1 km or less and
+land segments do not receive these fields.
 
 The default archive covers zooms 0–14. Points are retained at all zooms, and
 the maximum zoom keeps the input line detail subject to vector-tile coordinate

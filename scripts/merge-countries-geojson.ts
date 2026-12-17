@@ -83,7 +83,7 @@ function initializeFirebase() {
  * Load countries GeoJSON file
  */
 function loadCountriesGeoJSON(): CountryGeoJSON {
-  const publicGeoJsonPath = path.join(process.cwd(), 'public', 'data', 'countries-10m.geojson')
+  const publicGeoJsonPath = path.join(process.cwd(), 'data-source', 'countries-10m.geojson')
   const rootGeoJsonPath = path.join(process.cwd(), 'countries-10m.geojson')
   const geoJsonPath = fs.existsSync(publicGeoJsonPath) ? publicGeoJsonPath : rootGeoJsonPath
   
@@ -340,7 +340,7 @@ function mergeData(geoJson: CountryGeoJSON, firestoreCountries: FirestoreCountry
  * Save merged GeoJSON to file
  */
 function saveMergedGeoJSON(mergedGeoJson: CountryGeoJSON) {
-  const outputPath = path.join(process.cwd(), 'public', 'data', 'countries-merged.geojson')
+  const outputPath = path.join(process.cwd(), 'data-source', 'countries-merged.geojson')
   
   try {
     const jsonString = JSON.stringify(mergedGeoJson, null, 2)

@@ -7,9 +7,8 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { useLanguage } from '../contexts/LanguageContext'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
-import { getTranslatedLabel, getTranslatedMonths, getRoutePopupLabels } from '../lib/i18n'
+import { getTranslatedLabel, getTranslatedMonths } from '../lib/i18n'
 import { COLOR_SCHEMES } from '../lib/color-expressions'
-import { segmentAttributeLines } from '../lib/segment-popup'
 import LegendExplanationPopup from './LegendExplanationPopup'
 import ColorSchemeHelpPopup from './ColorSchemeHelpPopup'
 import AppStoreButtons from './AppStoreButtons'
@@ -111,6 +110,7 @@ interface SimpleMapContainerProps {
   onZoneClick?: (zoneId: string, zoneData: any, feature: any) => void
   onItineraryClick?: (itineraryId: string, itineraryData: any, feature: any) => void
   onSelectionClear?: () => void
+  onTransportSegmentClick?: (segmentId: string, mode: 'ferry' | 'shipping') => void
   onMapReady?: (interactions: any) => void
   // Selection props for URL-driven highlighting
   selectedCountryId?: string | null
@@ -141,6 +141,7 @@ export default function SimpleMapContainer({
   onZoneClick,
   onItineraryClick,
   onSelectionClear,
+  onTransportSegmentClick,
   onMapReady,
   selectedCountryId,
   selectedBorderId,
@@ -162,10 +163,9 @@ export default function SimpleMapContainer({
   planModeRef.current = planMode
   const savedRouteClickRef = useRef(onSavedRouteClick)
   savedRouteClickRef.current = onSavedRouteClick
+  const transportClickRef = useRef(onTransportSegmentClick)
+  transportClickRef.current = onTransportSegmentClick
   const selectedSegmentRef = useRef<string | null>(null)
-  const languageRef = useRef(language)
-  languageRef.current = language
-  const routePopupRef = useRef<maplibregl.Popup | null>(null)
   const [selectedMonth, setSelectedMonth] = useState<number>(0) // 0 = January, 11 = December
   const [climateDataType, setClimateDataType] = useState<'temperature' | 'precipitation'>('temperature')
   const [showLegend, setShowLegend] = useState(() => {
@@ -749,44 +749,22 @@ export default function SimpleMapContainer({
     const savedRouteId = savedRouteFeature?.properties?.routeId
     if (typeof savedRouteId === 'string' && savedRouteClickRef.current) {
       clearAllHighlights()
-      routePopupRef.current?.remove()
       savedRouteClickRef.current(savedRouteId)
       return
     }
 
-    // Route segments take precedence over area fills. Only the segments source
-    // layer is rendered, so border-post and port waypoints remain hidden.
-    const routeFeature = features.find(f => f.source === ROUTE_SOURCE && f.sourceLayer === 'segments')
-    if (routeFeature) {
-      routePopupRef.current?.remove()
-      const properties = routeFeature.properties || {}
-      const segmentId = typeof properties.id === 'string' ? properties.id : null
-      selectedSegmentRef.current = segmentId
-      setHighlightedSegment(map.current, segmentId)
-      const popupLanguage = languageRef.current
-      const labels = getRoutePopupLabels(popupLanguage)
-      const content = document.createElement('div')
-      const title = document.createElement('strong')
-      title.textContent = String(properties.name || labels.unnamed)
-      content.append(title)
-      for (const text of segmentAttributeLines(properties, popupLanguage)) {
-        const line = document.createElement('div')
-        line.textContent = text
-        content.append(line)
+    // Ferry and shipping segments open their viewer. Land segments are not selectable:
+    // a click on land falls through to the country underneath.
+    const transportFeature = features.find(f => f.source === ROUTE_SOURCE && f.sourceLayer === 'segments' &&
+      (f.properties?.mode === 'ferry' || f.properties?.mode === 'shipping'))
+    if (transportFeature && transportClickRef.current) {
+      const segmentId = typeof transportFeature.properties?.id === 'string' ? transportFeature.properties.id : null
+      if (segmentId) {
+        setHighlightedSegment(map.current, segmentId)
+        transportClickRef.current(segmentId, transportFeature.properties.mode)
+        return
       }
-      const popup = new maplibregl.Popup({ closeButton: true })
-        .setLngLat(e.lngLat).setDOMContent(content).addTo(map.current)
-      routePopupRef.current = popup
-      popup.on('close', () => {
-        if (routePopupRef.current === popup) {
-          routePopupRef.current = null
-          selectedSegmentRef.current = null
-          if (map.current) setHighlightedSegment(map.current, null)
-        }
-      })
-      return
     }
-
     // Look for zone features SECOND (high priority - restricted areas)
     const zoneFeature = features.find(f => f.source === 'country-border' && f.sourceLayer === 'zones')
     if (zoneFeature) {
@@ -2172,7 +2150,6 @@ export default function SimpleMapContainer({
     for (const id of ROUTE_LAYER_IDS) {
       if (map.current.getLayer(id)) map.current.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none')
     }
-    if (!visible) routePopupRef.current?.remove()
   }, [showRoutes, colorScheme, isLoaded, planMode])
 
   useSavedRouteOverlay(map, isLoaded, savedRoutes, showSavedRoutes, planMode ? planRoute?.id : null, planMode)
@@ -2183,10 +2160,6 @@ export default function SimpleMapContainer({
     route: planRoute, onEdit: onPlanEdit, onRemove: onPlanRemoveWaypoint,
     onCancel: onPlanCancelPreview, waypointLabel: planLabels(language).waypoint
   })
-  useEffect(() => {
-    if (planMode) routePopupRef.current?.remove()
-  }, [planMode])
-
   // Set initial legend visibility based on screen size (only if no saved preference)
   useEffect(() => {
     if (initialLegendSetRef.current) return
@@ -2868,7 +2841,7 @@ export default function SimpleMapContainer({
           map.current.on('click', handleMapClick)
 
           // Add cursor pointer for clickable layers
-          const clickableLayers = ['country', 'border', 'border_post', 'zones', 'itinerary', ...ROUTE_LAYER_IDS]
+          const clickableLayers = ['country', 'border', 'border_post', 'zones', 'itinerary', 'route-ferry', 'route-shipping']
 
           clickableLayers.forEach(layerId => {
             // Change cursor to pointer when hovering over clickable features
@@ -3086,7 +3059,6 @@ export default function SimpleMapContainer({
                     <p className="text-xs text-gray-800 mb-3">
                       {getTranslatedLabel('itinerary_app_promotion', language)}
                     </p>
-                    <AppStoreButtons size="small" />
                   </div>
                 </>
               ) : colorScheme === 'climate' ? (

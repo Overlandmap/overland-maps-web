@@ -35,6 +35,15 @@ export interface RoutePopupLabels {
   roadFast: string
   roro: string
   container: string
+  flight: string
+  truck: string
+  train: string
+  other: string
+  bikeOnly: string
+  passengerOnly: string
+  transport: string
+  yes: string
+  no: string
   driverSeparate: string
   duration: string
   days: string
@@ -50,19 +59,19 @@ export interface RoutePopupLabels {
 }
 
 const ROUTE_POPUP_TRANSLATIONS: Record<SupportedLanguage, RoutePopupLabels> = {
-  en: { escort: 'Escort needed', permit: 'Permit needed', roadVerySlow: 'Very slow', roadSlow: 'Slow', roadFast: 'Fast', roro: 'RoRo', container: 'Container', driverSeparate: 'Driver must travel separately', duration: 'Duration', days: 'days', hours: 'hours', unpaved: 'Unpaved', unnamed: 'Unnamed segment', status: 'Status', country: 'Country', length: 'Length',
+  en: { transport: 'Transport', yes: 'Yes', no: 'No', escort: 'Escort needed', permit: 'Permit needed', roadVerySlow: 'Very slow', roadSlow: 'Slow', roadFast: 'Fast', roro: 'RoRo', container: 'Container', flight: 'Flight', truck: 'Truck', train: 'Train', other: 'Other', bikeOnly: 'Bikes only', passengerOnly: 'Passenger/bicycle only', driverSeparate: 'Driver must travel separately', duration: 'Duration', days: 'days', hours: 'hours', unpaved: 'Unpaved', unnamed: 'Unnamed segment', status: 'Status', country: 'Country', length: 'Length',
     open: 'Open', closed: 'Closed', bilateral: 'Bilateral', restricted: 'Restricted', unknown: 'Unknown' },
-  de: { escort: 'Begleitung erforderlich', permit: 'Genehmigung erforderlich', roadVerySlow: 'Sehr langsam', roadSlow: 'Langsam', roadFast: 'Schnell', roro: 'RoRo', container: 'Container', driverSeparate: 'Fahrer reist separat', duration: 'Dauer', days: 'Tage', hours: 'Stunden', unpaved: 'Unbefestigt', unnamed: 'Unbenannter Abschnitt', status: 'Status', country: 'Land', length: 'Länge',
+  de: { transport: 'Transport', yes: 'Ja', no: 'Nein', escort: 'Begleitung erforderlich', permit: 'Genehmigung erforderlich', roadVerySlow: 'Sehr langsam', roadSlow: 'Langsam', roadFast: 'Schnell', roro: 'RoRo', container: 'Container', flight: 'Flug', truck: 'Lkw', train: 'Zug', other: 'Andere', bikeOnly: 'Nur Zweiräder', passengerOnly: 'Nur Passagiere/Fahrräder', driverSeparate: 'Fahrer reist separat', duration: 'Dauer', days: 'Tage', hours: 'Stunden', unpaved: 'Unbefestigt', unnamed: 'Unbenannter Abschnitt', status: 'Status', country: 'Land', length: 'Länge',
     open: 'Offen', closed: 'Geschlossen', bilateral: 'Bilateral', restricted: 'Eingeschränkt', unknown: 'Unbekannt' },
-  es: { escort: 'Escolta necesaria', permit: 'Permiso necesario', roadVerySlow: 'Muy lento', roadSlow: 'Lento', roadFast: 'Rápido', roro: 'RoRo', container: 'Contenedor', driverSeparate: 'El conductor viaja por separado', duration: 'Duración', days: 'días', hours: 'horas', unpaved: 'No asfaltado', unnamed: 'Tramo sin nombre', status: 'Estado', country: 'País', length: 'Longitud',
+  es: { transport: 'Transporte', yes: 'Sí', no: 'No', escort: 'Escolta necesaria', permit: 'Permiso necesario', roadVerySlow: 'Muy lento', roadSlow: 'Lento', roadFast: 'Rápido', roro: 'RoRo', container: 'Contenedor', flight: 'Avión', truck: 'Camión', train: 'Tren', other: 'Otro', bikeOnly: 'Solo dos ruedas', passengerOnly: 'Solo pasajeros/bicicletas', driverSeparate: 'El conductor viaja por separado', duration: 'Duración', days: 'días', hours: 'horas', unpaved: 'No asfaltado', unnamed: 'Tramo sin nombre', status: 'Estado', country: 'País', length: 'Longitud',
     open: 'Abierto', closed: 'Cerrado', bilateral: 'Bilateral', restricted: 'Restringido', unknown: 'Desconocido' },
-  fr: { escort: 'Escorte requise', permit: 'Permis requis', roadVerySlow: 'Très lent', roadSlow: 'Lent', roadFast: 'Rapide', roro: 'RoRo', container: 'Conteneur', driverSeparate: 'Le conducteur voyage séparément', duration: 'Durée', days: 'jours', hours: 'heures', unpaved: 'Non goudronné', unnamed: 'Segment sans nom', status: 'Statut', country: 'Pays', length: 'Longueur',
+  fr: { transport: 'Transport', yes: 'Oui', no: 'Non', escort: 'Escorte requise', permit: 'Permis requis', roadVerySlow: 'Très lent', roadSlow: 'Lent', roadFast: 'Rapide', roro: 'RoRo', container: 'Conteneur', flight: 'Avion', truck: 'Camion', train: 'Train', other: 'Autre', bikeOnly: 'Deux-roues uniquement', passengerOnly: 'Passagers/vélos uniquement', driverSeparate: 'Le conducteur voyage séparément', duration: 'Durée', days: 'jours', hours: 'heures', unpaved: 'Non goudronné', unnamed: 'Segment sans nom', status: 'Statut', country: 'Pays', length: 'Longueur',
     open: 'Ouvert', closed: 'Fermé', bilateral: 'Bilatéral', restricted: 'Restreint', unknown: 'Inconnu' },
-  it: { escort: 'Scorta necessaria', permit: 'Permesso necessario', roadVerySlow: 'Molto lento', roadSlow: 'Lento', roadFast: 'Veloce', roro: 'RoRo', container: 'Container', driverSeparate: 'Il conducente viaggia separatamente', duration: 'Durata', days: 'giorni', hours: 'ore', unpaved: 'Non asfaltato', unnamed: 'Tratto senza nome', status: 'Stato', country: 'Paese', length: 'Lunghezza',
+  it: { transport: 'Trasporto', yes: 'Sì', no: 'No', escort: 'Scorta necessaria', permit: 'Permesso necessario', roadVerySlow: 'Molto lento', roadSlow: 'Lento', roadFast: 'Veloce', roro: 'RoRo', container: 'Container', flight: 'Aereo', truck: 'Camion', train: 'Treno', other: 'Altro', bikeOnly: 'Solo due ruote', passengerOnly: 'Solo passeggeri/biciclette', driverSeparate: 'Il conducente viaggia separatamente', duration: 'Durata', days: 'giorni', hours: 'ore', unpaved: 'Non asfaltato', unnamed: 'Tratto senza nome', status: 'Stato', country: 'Paese', length: 'Lunghezza',
     open: 'Aperto', closed: 'Chiuso', bilateral: 'Bilaterale', restricted: 'Limitato', unknown: 'Sconosciuto' },
-  nl: { escort: 'Begeleiding vereist', permit: 'Vergunning vereist', roadVerySlow: 'Zeer traag', roadSlow: 'Traag', roadFast: 'Snel', roro: 'RoRo', container: 'Container', driverSeparate: 'Bestuurder reist apart', duration: 'Duur', days: 'dagen', hours: 'uren', unpaved: 'Onverhard', unnamed: 'Naamloos segment', status: 'Status', country: 'Land', length: 'Lengte',
+  nl: { transport: 'Vervoer', yes: 'Ja', no: 'Nee', escort: 'Begeleiding vereist', permit: 'Vergunning vereist', roadVerySlow: 'Zeer traag', roadSlow: 'Traag', roadFast: 'Snel', roro: 'RoRo', container: 'Container', flight: 'Vliegtuig', truck: 'Vrachtwagen', train: 'Trein', other: 'Anders', bikeOnly: 'Alleen tweewielers', passengerOnly: 'Alleen passagiers/fietsen', driverSeparate: 'Bestuurder reist apart', duration: 'Duur', days: 'dagen', hours: 'uren', unpaved: 'Onverhard', unnamed: 'Naamloos segment', status: 'Status', country: 'Land', length: 'Lengte',
     open: 'Open', closed: 'Gesloten', bilateral: 'Bilateraal', restricted: 'Beperkt', unknown: 'Onbekend' },
-  ru: { escort: 'Нужно сопровождение', permit: 'Нужно разрешение', roadVerySlow: 'Очень медленно', roadSlow: 'Медленно', roadFast: 'Быстро', roro: 'RoRo', container: 'Контейнер', driverSeparate: 'Водитель едет отдельно', duration: 'Длительность', days: 'дн.', hours: 'ч.', unpaved: 'Грунтовая дорога', unnamed: 'Участок без названия', status: 'Статус', country: 'Страна', length: 'Длина',
+  ru: { transport: 'Перевозка', yes: 'Да', no: 'Нет', escort: 'Нужно сопровождение', permit: 'Нужно разрешение', roadVerySlow: 'Очень медленно', roadSlow: 'Медленно', roadFast: 'Быстро', roro: 'RoRo', container: 'Контейнер', flight: 'Самолёт', truck: 'Грузовик', train: 'Поезд', other: 'Другое', bikeOnly: 'Только двухколёсные', passengerOnly: 'Только пассажиры/велосипеды', driverSeparate: 'Водитель едет отдельно', duration: 'Длительность', days: 'дн.', hours: 'ч.', unpaved: 'Грунтовая дорога', unnamed: 'Участок без названия', status: 'Статус', country: 'Страна', length: 'Длина',
     open: 'Открыто', closed: 'Закрыто', bilateral: 'Двусторонний', restricted: 'Ограничено', unknown: 'Неизвестно' }
 }
 
@@ -588,6 +597,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Restrictions apply',
     'temporary_closed': 'Temporary closed',
     'temp_closed': 'Temp. closed',
+    'transport_app_promotion': 'Discuss and report your crossing/shipping experience in the Overland Map app.',
     'zones': 'Zones',
     'restricted_areas': 'Restricted areas',
     'zone_closed': 'Closed',
@@ -705,6 +715,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Einschränkungen gelten',
     'temporary_closed': 'Vorübergehend geschlossen',
     'temp_closed': 'Temp. geschl.',
+    'transport_app_promotion': 'Besprechen und melden Sie Ihre Erfahrung mit Überfahrt oder Verschiffung in der Overland Map App.',
     'zones': 'Zonen',
     'restricted_areas': 'Sperrgebiete',
     'zone_closed': 'Geschlossen',
@@ -822,6 +833,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Se aplican restricciones',
     'temporary_closed': 'Cerrado temporalmente',
     'temp_closed': 'Temp. cerrado',
+    'transport_app_promotion': 'Comenta y comparte tu experiencia de cruce o transporte marítimo en la aplicación Overland Map.',
     'zones': 'Zonas',
     'restricted_areas': 'Áreas restringidas',
     'zone_closed': 'Cerrado',
@@ -939,6 +951,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Restrictions applicables',
     'temporary_closed': 'Fermé temporairement',
     'temp_closed': 'Temp. fermé',
+    'transport_app_promotion': 'Discutez et signalez votre expérience de traversée ou de transport dans l’application Overland Map.',
     'zones': 'Zones',
     'restricted_areas': 'Zones restreintes',
     'zone_closed': 'Fermé',
@@ -1056,6 +1069,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Si applicano restrizioni',
     'temporary_closed': 'Chiuso temporaneamente',
     'temp_closed': 'Temp. chiuso',
+    'transport_app_promotion': 'Discuti e segnala la tua esperienza di traversata o spedizione nell’app Overland Map.',
     'zones': 'Zone',
     'restricted_areas': 'Aree riservate',
     'zone_closed': 'Chiuso',
@@ -1173,6 +1187,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Beperkingen van toepassing',
     'temporary_closed': 'Tijdelijk gesloten',
     'temp_closed': 'Tijd. gesl.',
+    'transport_app_promotion': 'Bespreek en meld je ervaring met de overtocht of verscheping in de Overland Map-app.',
     'zones': 'Zones',
     'restricted_areas': 'Beperkte gebieden',
     'zone_closed': 'Gesloten',
@@ -1290,6 +1305,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'restrictions_apply': 'Применяются ограничения',
     'temporary_closed': 'Временно закрыто',
     'temp_closed': 'Врем. закрыто',
+    'transport_app_promotion': 'Обсуждайте и сообщайте о своём опыте переправы или перевозки в приложении Overland Map.',
     'zones': 'Зоны',
     'restricted_areas': 'Запретные зоны',
     'zone_closed': 'Закрыто',

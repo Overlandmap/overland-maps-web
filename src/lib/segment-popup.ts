@@ -1,4 +1,4 @@
-import { getRoutePopupLabels, getTranslatedLabel, type SupportedLanguage } from './i18n'
+import { getRoutePopupLabels, getTranslatedLabel, type RoutePopupLabels, type SupportedLanguage } from './i18n'
 import { segmentLengthKm } from './route-map'
 
 /** A value is set when it is neither null, undefined nor an empty string. */
@@ -18,10 +18,22 @@ export function segmentDurationLine(properties: Record<string, unknown>, languag
   return parts.length ? `${labels.duration}: ${parts.join(', ')}` : null
 }
 
+/** The label of a `shipping_transport` value; a missing or unknown value is "other". */
+function shippingTransportLabel(value: unknown, labels: RoutePopupLabels): string {
+  switch (value) {
+    case 'roro': return labels.roro
+    case 'container': return labels.container
+    case 'flight': return labels.flight
+    case 'truck': return labels.truck
+    case 'train': return labels.train
+    default: return labels.other
+  }
+}
 /**
  * Popup lines for a segment, depending on its mode. The name is shown by the caller.
  * Land: length in whole km, closed (is_open 0) and temporarily closed (4), restricted (3), unpaved, escort, permit, road speed (1, 2, 4).
- * Shipping: RoRo or Container. Ferry: driver travels separately.
+ * Shipping: the transport (RoRo, Container, Flight, Truck, Train or Other). Ferry: driver travels separately.
+ * Ferry and shipping: bikes only. Ferry: passengers and bicycles only.
  * Every mode: duration.
  */
 export function segmentAttributeLines(properties: Record<string, unknown>, language: SupportedLanguage): string[] {
@@ -44,9 +56,12 @@ export function segmentAttributeLines(properties: Record<string, unknown>, langu
     else if (roadSpeed === 2) lines.push(labels.roadSlow)
     else if (roadSpeed === 4) lines.push(labels.roadFast)
   } else if (mode === 'shipping') {
-    lines.push(properties.roro === true ? labels.roro : labels.container)
+    lines.push(shippingTransportLabel(properties.shipping_transport, labels))
+    if (properties.bike_only === true) lines.push(labels.bikeOnly)
   } else if (mode === 'ferry') {
     if (properties.driver_excluded === true) lines.push(labels.driverSeparate)
+    if (properties.bike_only === true) lines.push(labels.bikeOnly)
+    if (properties.passenger_only === true) lines.push(labels.passengerOnly)
   }
   const duration = segmentDurationLine(properties, language)
   if (duration) lines.push(duration)

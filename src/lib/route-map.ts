@@ -1,7 +1,7 @@
 import type maplibregl from 'maplibre-gl'
 
 export const ROUTE_SOURCE = 'route-segments'
-export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-outline-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points', 'route-segment-selected', 'route-segment-selected-point'] as const
+export const ROUTE_LAYER_IDS = ['route-land-outline', 'route-land-escort-outline', 'route-land-outline-points', 'route-land', 'route-ferry', 'route-shipping', 'route-segment-points', 'route-segment-selected', 'route-segment-selected-point'] as const
 export const SAVED_ROUTE_LAYER_IDS = ['saved-user-routes-line', 'saved-user-routes-point'] as const
 
 /** Read the current kilometre field, with a fallback for older archives. */
@@ -19,10 +19,11 @@ export const CLOSED_SEGMENT_COLOR = '#000000'
 function blackIfClosed(color: maplibregl.ExpressionSpecification | string): maplibregl.ExpressionSpecification {
   return ['case', CLOSED_SEGMENT, CLOSED_SEGMENT_COLOR, color]
 }
-/** Colour of a ferry or shipping line, black when the segment is closed. */
-const WATER_COLOR = blackIfClosed('#2563eb')
+/** Colour of a ferry or shipping line, red when the segment is closed. */
+const WATER_COLOR: maplibregl.ExpressionSpecification = ['case', CLOSED_SEGMENT, '#ff0000', '#2563eb']
 const LAND_COLOR = blackIfClosed('#ffffff')
-const POINT_COLOR = blackIfClosed(['case', ['in', ['get', 'mode'], ['literal', ['ferry', 'shipping']]], '#2563eb', '#ffffff'])
+const POINT_COLOR: maplibregl.ExpressionSpecification = ['case',
+  ['in', ['get', 'mode'], ['literal', ['ferry', 'shipping']]], WATER_COLOR, LAND_COLOR]
 
 function routeSize(base: number): maplibregl.ExpressionSpecification {
   return ['interpolate', ['linear'], ['zoom'],
@@ -43,9 +44,14 @@ export function addRouteLayers(map: maplibregl.Map, url: string, visible: boolea
   // Land is a white line over a black outline.
   // Dash lengths are scaled because MapLibre measures them in line widths.
   const layers: maplibregl.LayerSpecification[] = [
-    { ...base, id: 'route-land-outline', type: 'line', filter: ['==', ['get', 'mode'], 'land'],
+    { ...base, id: 'route-land-outline', type: 'line',
+      filter: ['all', ['==', ['get', 'mode'], 'land'], ['!=', ['get', 'escort'], true]],
       layout: { ...layout, 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#000000', 'line-width': routeSize(7) } },
+    { ...base, id: 'route-land-escort-outline', type: 'line',
+      filter: ['all', ['==', ['get', 'mode'], 'land'], ['==', ['get', 'escort'], true]],
+      layout: { ...layout, 'line-cap': 'butt', 'line-join': 'round' },
+      paint: { 'line-color': '#000000', 'line-width': routeSize(7), 'line-dasharray': [1, 1] } },
     { ...base, id: 'route-land-outline-points', type: 'circle',
       filter: ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'mode'], 'land']], layout,
       paint: { 'circle-color': '#000000', 'circle-radius': routeSize(5) } },

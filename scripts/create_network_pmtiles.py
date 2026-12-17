@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import tempfile
 
-from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints, short_ferry_endpoint_nodes
+from network_tile_enrichment import ENDPOINT_COUNTRY_MODES, track_references, ferry_country_codes, lookup_port_cities, ferry_name, reverse_geocode_ports, mapbox_geocode_ports, ferry_terminal_hints, short_ferry_endpoint_nodes, segment_port_segments
 from network_geohash import geohash
 from segment_attributes import segment_attribute_values
 from network_country_status import load_country_statuses, overlanding_status
@@ -190,6 +190,10 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
         if segment.get("mode") != "ferry":
             properties["index"] = refs[0]["index"]
         properties["tracks"] = json.dumps(refs, ensure_ascii=False, separators=(",", ":"))
+    if mode in ENDPOINT_COUNTRY_MODES and segment.get("length_m", 0) > 1000:
+        for port in ("port1", "port2"):
+            if segment.get(port):
+                properties[port] = segment[port]
     if len(countries) == 1:
         properties["country_code"] = countries[0]
     for i, code in enumerate(countries, 1):
@@ -199,6 +203,18 @@ def segment_feature(segment, max_zoom=14, references=None, ferry_countries=None,
     geometry = ({"type": "Point", "coordinates": coordinates[len(coordinates) // 2]} if as_point
                 else {"type": "LineString", "coordinates": coordinates})
     return {"type": "Feature", "properties": properties, "geometry": geometry}
+
+
+def add_segment_port_names(segments, port_names):
+    """Attach the reverse-geocoded names of qualifying segment endpoints."""
+    qualifying = {segment["id"] for segment in segment_port_segments(segments)}
+    for segment in segments:
+        segment.pop("port1", None)
+        segment.pop("port2", None)
+        if segment["id"] not in qualifying:
+            continue
+        segment["port1"] = port_names[segment["start_node"]]["name"]
+        segment["port2"] = port_names[segment["end_node"]]["name"]
 
 
 def node_feature(node, posts, port_cities=None):
@@ -246,7 +262,8 @@ def write_geometry_records(path, segments):
 
 def build_archive(network_path, country_path, posts_path, output_path, min_zoom=0, max_zoom=14, force=False,
                   port_cache="port-city-cache.json", overpass_url="https://overpass-api.de/api/interpreter", geocoder="overpass",
-                  country_status_path="public/data/countries.json"):
+                  country_status_path="public/data/countries.json",
+                  segment_port_cache="port-segment-nominatim-cache.json"):
     network_path, country_path, posts_path, output_path = map(Path, (network_path, country_path, posts_path, output_path))
     if output_path.suffix.lower() != ".pmtiles":
         raise ValueError("Output filename must end in .pmtiles")
@@ -301,6 +318,9 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
     ferry_nodes = set(ferry_hints)
     # Ports at both ends of a ferry shorter than 1 km are not geocoded.
     skipped_ports = short_ferry_endpoint_nodes(segments)
+    qualifying_port_segments = segment_port_segments(segments)
+    segment_port_node_ids = {node_id for segment in qualifying_port_segments
+                             for node_id in (segment["start_node"], segment["end_node"])}
     ports = [n for n in nodes if n["id"] in ferry_nodes and n["id"] not in skipped_ports and not n.get("border_post_id")]
     if geocoder == "mapbox":
         port_cities = mapbox_geocode_ports(ports, port_cache, os.environ.get("MAPBOX_ACCESS_TOKEN"), ferry_hints)
@@ -308,6 +328,11 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
         port_cities = reverse_geocode_ports(ports, port_cache)
     else:
         port_cities = lookup_port_cities(ports, port_cache, overpass_url)
+    if qualifying_port_segments:
+        segment_port_nodes = [n for n in nodes if n["id"] in segment_port_node_ids]
+        cache = port_cache if geocoder == "nominatim" else segment_port_cache
+        segment_port_names = reverse_geocode_ports(segment_port_nodes, cache)
+        add_segment_port_names(segments, segment_port_names)
     country_features = load_feature_collection(country_path)
     ferry_countries, ferry_country_evidence = ferry_country_codes(segments, country_features, references)
     exported_nodes = [feature for n in nodes if (feature := node_feature(n, posts, port_cities)) is not None]
@@ -390,6 +415,7 @@ def build_archive(network_path, country_path, posts_path, output_path, min_zoom=
                 "name": references[s["id"]][0]["track_name"]},
              **routing_properties[s["id"]],
              **geometry_index[s["id"]],
+             **{key: s[key] for key in ("port1", "port2") if key in s},
              **({"legacy_id": s["legacy_id"]} if s.get("legacy_id") else {}),
              # Hand-maintained attributes (duration, escort, permit, road speed, ...) used by the app.
              **segment_attribute_values(s)}
@@ -420,6 +446,8 @@ def main():
     parser.add_argument("--min-zoom", type=int, default=0)
     parser.add_argument("--max-zoom", type=int, default=14)
     parser.add_argument("--port-cache", default="port-city-cache.json", help="Cached OSM city lookups")
+    parser.add_argument("--segment-port-cache", default="port-segment-nominatim-cache.json",
+                        help="Cached Nominatim reverse-geocoding results for ferry/shipping segment ports")
     parser.add_argument("--geocoder", choices=("overpass", "nominatim", "mapbox"), default="overpass", help="City lookup provider; Mapbox reads MAPBOX_ACCESS_TOKEN from the environment")
     parser.add_argument("--overpass-url", default="https://overpass-api.de/api/interpreter")
     parser.add_argument("--force", action="store_true", help="Replace an existing archive and report")
@@ -427,7 +455,7 @@ def main():
     try:
         build_archive(args.input, args.countries, args.border_posts, args.output,
                       args.min_zoom, args.max_zoom, args.force, args.port_cache, args.overpass_url, args.geocoder,
-                      args.country_statuses)
+                      args.country_statuses, args.segment_port_cache)
     except (ValueError, FileNotFoundError, FileExistsError, RuntimeError) as error:
         parser.exit(1, f"Error: {error}\n")
 

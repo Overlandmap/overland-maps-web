@@ -31,16 +31,29 @@ for (const id of ['route-ferry', 'route-shipping']) {
   assert.equal(colorOf(id, 'line-color', { mode: 'ferry', is_open: 2 }), '#2563eb')
 }
 assert(layers.indexOf(map.getLayer('route-land-outline')) < layers.indexOf(map.getLayer('route-land')))
+assert(layers.indexOf(map.getLayer('route-land-escort-outline')) < layers.indexOf(map.getLayer('route-land')))
+const matchesFilter = (id, properties) => {
+  const compiled = expression.createExpression(map.getLayer(id).filter)
+  assert.equal(compiled.result, 'success')
+  return compiled.value.evaluate({ zoom: 5 }, { type: 'LineString', properties })
+}
+for (const escort of [undefined, false, true]) {
+  const properties = { mode: 'land', escort }
+  assert.equal(matchesFilter('route-land-outline', properties), escort !== true)
+  assert.equal(matchesFilter('route-land-escort-outline', properties), escort === true)
+}
+assert.equal(matchesFilter('route-land-escort-outline', { mode: 'ferry', escort: true }), false)
+assert.deepEqual(map.getLayer('route-land-escort-outline').paint['line-dasharray'], [1, 1])
 const colorBefore = expression.createExpression(map.getLayer('route-land').paint['line-color']).value
 assert.equal(colorBefore.evaluate({ zoom: 5 }, { type: 'LineString', properties: { id: 'a' } }).toString(), '#ffffff')
-// A closed segment (is_open 0 in the tile properties) is drawn black in every route layer.
-for (const [id, open] of [['route-land', '#ffffff'], ['route-ferry', '#2563eb'], ['route-shipping', '#2563eb']]) {
-  assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 0 }), '#000000', `${id} closed`)
+for (const [id, open, closed] of [['route-land', '#ffffff', '#000000'], ['route-ferry', '#2563eb', '#ff0000'], ['route-shipping', '#2563eb', '#ff0000']]) {
+  assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 0 }), closed, `${id} closed`)
   assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 1 }), open, `${id} bilateral keeps its colour`)
   assert.equal(colorOf(id, 'line-color', { id: 'a', is_open: 2 }), open, `${id} open keeps its colour`)
   assert.equal(colorOf(id, 'line-color', { id: 'a' }), open, `${id} without is_open keeps its colour`)
 }
-assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'ferry', is_open: 0 }), '#000000')
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'ferry', is_open: 0 }), '#ff0000')
+assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'shipping', is_open: 0 }), '#ff0000')
 assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'ferry' }), '#2563eb')
 assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'land', is_open: 0 }), '#000000')
 assert.equal(colorOf('route-segment-points', 'circle-color', { mode: 'land' }), '#ffffff')

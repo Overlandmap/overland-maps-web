@@ -159,13 +159,15 @@ def main():
                         help='Segmented network JSON; must be the one the PMTiles archive was built from')
     parser.add_argument('--border-posts', default='public/data/border-posts.geojson')
     parser.add_argument('--tile-report', default='routes.pmtiles.report.json',
-                        help='Optional PMTiles report used for port names; use an empty string to omit')
+                        help='Optional PMTiles report used for node names and endpoint countries; use an empty string to omit enrichment')
     parser.add_argument('--output', default='routing-graph.json')
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
     try:
         out = Path(args.output)
-        input_paths = [Path(args.input), Path(args.border_posts)] + ([Path(args.tile_report)] if args.tile_report else [])
+        input_paths = [Path(args.input), Path(args.border_posts)]
+        if args.tile_report:
+            input_paths.append(Path(args.tile_report))
         if out.resolve() in {p.resolve() for p in input_paths}:
             raise ValueError('Output must differ from each input')
         if out.exists() and not args.force:

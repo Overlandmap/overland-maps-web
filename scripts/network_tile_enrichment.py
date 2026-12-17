@@ -71,6 +71,12 @@ def short_ferry_endpoint_nodes(segments, limit_m=SHORT_FERRY_LIMIT_M):
 ENDPOINT_COUNTRY_MODES = ('ferry', 'shipping')
 
 
+def segment_port_segments(segments, limit_m=1000):
+    """Return ferry and shipping segments longer than the port lookup threshold."""
+    return [segment for segment in segments
+            if segment.get('mode') in ENDPOINT_COUNTRY_MODES and segment.get('length_m', 0) > limit_m]
+
+
 def ferry_country_codes(segments, country_features, references):
     """Country code at each end of every ferry and shipping segment, in traversal order."""
     builder = NetworkBuilder([], country_features, [], [])
@@ -204,6 +210,8 @@ def reverse_geocode_ports(nodes, cache_path, url='https://nominatim.openstreetma
                 raise RuntimeError(f'Reverse geocoding failed at {url}: {exc}') from exc
             address = result.get('address', {})
             name = next((address[k] for k in ('city', 'town', 'municipality', 'village', 'hamlet') if address.get(k)), None)
+        if not name and isinstance(result.get('display_name'), str):
+            name = result['display_name'].split(',', 1)[0].strip()
         if not name:
             raise RuntimeError(f'No settlement returned for ferry port {node["id"]}: {result.get("display_name", result)}')
         entries[key] = {'name': name, 'osm_type': result.get('osm_type'), 'osm_id': result.get('osm_id'),

@@ -17,7 +17,16 @@ information", and the app interprets it with the defaults given here.
 |                   |         |            | (100-130)                                       |
 | unpaved           | boolean | land       | unpaved road; null = false                      |
 | is_open           | int64   | all        | status of the segment, copied unchanged         |
-| roro              | boolean | shipping   | true = RoRO; false/null = container             |
+| shipping_transport | enum   | shipping   | roro, container, flight, truck or train;       |
+|                   |         |            | null = other                                    |
+| port1, port2      | string  | ferry,     | Firestore-maintained names for the segment's   |
+|                   |         | shipping   | start and end ports                            |
+| bike_only         | boolean | ferry,     | true = only bikes are carried;                  |
+|                   |         | shipping   | false/null = any vehicle                        |
+| passenger_only    | boolean | ferry      | true = only passengers and bicycles are         |
+|                   |         |            | carried; false/null = vehicles too              |
+| comment           | string  | ferry,     | free-text note shown in the ferry and shipping  |
+|                   |         | shipping   | viewer; empty strings are ignored               |
 | driver_excluded   | boolean | ferry      | true = the driver must travel separately,       |
 |                   |         |            | false/null = the driver travels with the vehicle |
 """
@@ -29,6 +38,7 @@ from pathlib import Path
 LAND, FERRY, SHIPPING = "land", "ferry", "shipping"
 ALL_MODES = (LAND, FERRY, SHIPPING)
 ROAD_SPEEDS = (0, 1, 2, 3, 4)
+SHIPPING_TRANSPORTS = ("roro", "container", "flight", "truck", "train")
 SEGMENT_COLLECTION = "segment"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -41,8 +51,13 @@ ATTRIBUTE_FIELDS = {
     "road_speed": ("enum", (LAND,)),
     "unpaved": ("bool", (LAND,)),
     "is_open": ("int64", ALL_MODES),  # imported as is: any integer, no range check
-    "roro": ("bool", (SHIPPING,)),
+    "shipping_transport": ("transport", (SHIPPING,)),
+    "port1": ("text", (FERRY, SHIPPING)),
+    "port2": ("text", (FERRY, SHIPPING)),
     "driver_excluded": ("bool", (FERRY,)),
+    "bike_only": ("bool", (FERRY, SHIPPING)),
+    "passenger_only": ("bool", (FERRY,)),
+    "comment": ("text", (FERRY, SHIPPING)),
 }
 
 
@@ -53,15 +68,27 @@ def log(message):
 def parse_value(name, value):
     """Return the value as stored in the network, or raise ValueError."""
     kind = ATTRIBUTE_FIELDS[name][0]
-    if kind == "bool":
+    if kind == "transport":
+        if isinstance(value, str) and value in SHIPPING_TRANSPORTS:
+            return value
+    elif kind == "bool":
         if isinstance(value, bool):
             return value
+    elif kind == "text":
+        if isinstance(value, str) and value.strip():
+            return value.strip()
     elif not isinstance(value, bool):  # bool is an int subclass, but True is not a number
         if isinstance(value, float) and value.is_integer():
             value = int(value)
         if isinstance(value, int) and (kind == "int64" or (value in ROAD_SPEEDS if kind == "enum" else value >= 0)):
             return value
-    expected = {"bool": "a boolean", "enum": "a road speed 0-4", "int64": "an integer"}.get(kind, "a non-negative integer")
+    expected = {
+        "bool": "a boolean",
+        "enum": "a road speed 0-4",
+        "int64": "an integer",
+        "transport": "one of " + ", ".join(SHIPPING_TRANSPORTS),
+        "text": "a non-empty string",
+    }.get(kind, "a non-negative integer")
     raise ValueError(f"{name} must be {expected}, got {value!r}")
 
 

@@ -53,3 +53,10 @@ pmtiles
 .env
 # python compile cache
 scripts/__pycache__/
+
+# Source data for the build scripts; not served by the site.
+data-source/
+
+# Copied from the root route export by scripts/sync-route-assets.js; regenerated on dev and build.
+public/routes.pmtiles.graph.json
+public/routes.pmtiles.tracks.json

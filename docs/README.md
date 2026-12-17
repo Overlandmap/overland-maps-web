@@ -2,6 +2,9 @@
 
 A simplified, read-only version of the overlanding country and border information system. This application displays interactive maps with overlanding difficulty ratings and border status information using PMTiles for efficient map data delivery.
 
+For the cross-platform trip exchange format, see
+[Portable trip JSON](./TRIP_JSON.md).
+
 ## Features
 
 - **Interactive Map**: Powered by MapLibre GL JS with PMTiles for fast loading

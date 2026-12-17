@@ -57,8 +57,68 @@ test('segment document IDs are the 5-character start and end geohashes', () => {
 
 test('write operations require a project and explicit execute', () => {
   assert.throws(() => parseArgs(['--execute']), /project/);
+  assert.throws(() => parseArgs(['--execute', '--emulator']), /project/);
   assert.equal(parseArgs([]).execute, false);
   assert.throws(() => parseArgs(['--overwrite']), /Unknown argument/);
+});
+
+test('emulator uploads use the configured host without production credentials', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'routing-upload-test-'));
+  try {
+    const graphPath = path.join(dir, 'graph.json');
+    const mockPath = path.join(dir, 'firebase-mock.js');
+    fs.writeFileSync(graphPath, JSON.stringify({
+      format_version: 1, graph_id: 'test', segments: [],
+      nodes: [{ id: 'node1', data: { id: 'node1', graph_id: 'test', connections: [] } }]
+    }));
+    fs.writeFileSync(mockPath, `
+const Module = require('module');
+const load = Module._load;
+Module._load = function(request, ...args) {
+  if (request === 'firebase-admin/app') return {
+    initializeApp: options => {
+      if ('credential' in options) throw new Error('Emulator used credentials');
+      console.log('Mock target: ' + process.env.FIRESTORE_EMULATOR_HOST + ', project ' + options.projectId);
+      return options;
+    },
+    cert: () => { throw new Error('Unexpected service account'); },
+    applicationDefault: () => { throw new Error('Unexpected application credentials'); }
+  };
+  if (request === 'firebase-admin/firestore') return {
+    getFirestore: () => ({
+      collection: name => ({
+        listDocuments: async () => [],
+        doc: id => ({ path: name + '/' + id })
+      }),
+      bulkWriter: () => ({
+        set: async (ref, data) => console.log('Mock write: ' + ref.path + ' ' + data.graph_id),
+        close: async () => {}
+      })
+    })
+  };
+  return load.call(this, request, ...args);
+};
+`);
+    const env = { ...process.env, FIREBASE_SERVICE_ACCOUNT_KEY: 'invalid JSON' };
+    delete env.FIRESTORE_EMULATOR_HOST;
+    const run = (args, extraEnv = {}) => execFileSync(process.execPath, [
+      '--require', mockPath, path.join(__dirname, 'upload-routing-graph.js'),
+      '--input', graphPath, '--project', 'demo-project', ...args
+    ], { cwd: dir, env: { ...env, ...extraEnv }, encoding: 'utf8' });
+
+    const local = run(['--execute', '--emulator']);
+    assert.match(local, /Target: Firestore emulator at 127\.0\.0\.1:8080, project demo-project/);
+    assert.match(local, /Mock target: 127\.0\.0\.1:8080, project demo-project/);
+    assert.match(local, /Mock write: node\/node1 test/);
+    for (const args of [['--execute', '--emulator'], ['--execute']]) {
+      const custom = run(args, { FIRESTORE_EMULATOR_HOST: 'localhost:9090' });
+      assert.match(custom, /Mock target: localhost:9090, project demo-project/);
+      assert.match(custom, /Mock write: node\/node1 test/);
+    }
+    assert.doesNotMatch(run(['--emulator']), /Mock (target|write):/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('upload selection and mode default to both and update', () => {

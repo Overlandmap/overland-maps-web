@@ -362,14 +362,15 @@
       "_latitude": 35.181876869579085,
       "_longitude": 33.323130514166905
     },
-    "name": "West Nicosia",
     "createdAt": {
       "_seconds": 1794056536,
       "_nanoseconds": 395000000
     },
+    "name": "Agios Dometios / Metehan",
+    "comment": "Main border crossing",
     "updatedAt": {
-      "_seconds": 1794056536,
-      "_nanoseconds": 395000000
+      "_seconds": 1795797875,
+      "_nanoseconds": 145000000
     }
   },
   {
@@ -492,6 +493,25 @@
     "updatedAt": {
       "_seconds": 1795628927,
       "_nanoseconds": 228000000
+    }
+  },
+  {
+    "id": "1cu9wSb5ok7XkNAT2abP",
+    "is_open": 0,
+    "countries": "KEN-TZA",
+    "geohash": "kz6xkdmf8",
+    "location": {
+      "_latitude": -2.931514253419266,
+      "_longitude": 37.471275876048
+    },
+    "name": "Rongai",
+    "createdAt": {
+      "_seconds": 1795796366,
+      "_nanoseconds": 304000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796366,
+      "_nanoseconds": 304000000
     }
   },
   {
@@ -1095,6 +1115,25 @@
     }
   },
   {
+    "id": "4r5RxWR4ipPQWrzcmo9W",
+    "is_open": 2,
+    "countries": "GIN-GNB",
+    "geohash": "edj97qg63",
+    "location": {
+      "_latitude": 11.50722,
+      "_longitude": -14.61826
+    },
+    "name": "Mampata",
+    "createdAt": {
+      "_seconds": 1795795957,
+      "_nanoseconds": 853000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795957,
+      "_nanoseconds": 853000000
+    }
+  },
+  {
     "id": "4rCkXw1LtjMYXUAwj2k3",
     "is_open": 0,
     "countries": "UGA-COD",
@@ -1130,6 +1169,25 @@
     "updatedAt": {
       "_seconds": 1795616410,
       "_nanoseconds": 630000000
+    }
+  },
+  {
+    "id": "5C4wZvVMAjtZQJz5XXav",
+    "is_open": 2,
+    "countries": "THA-MYS",
+    "geohash": "w1psg9vtj",
+    "location": {
+      "_latitude": 6.470467497729942,
+      "_longitude": 100.70845152554051
+    },
+    "name": "Durian Burung - Prakob",
+    "createdAt": {
+      "_seconds": 1795793589,
+      "_nanoseconds": 493000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793589,
+      "_nanoseconds": 493000000
     }
   },
   {
@@ -1603,6 +1661,25 @@
     }
   },
   {
+    "id": "7QDOqQMK0c55hYSggaXv",
+    "is_open": 0,
+    "countries": "BGD-MMR",
+    "geohash": "w5c8987yk",
+    "location": {
+      "_latitude": 21.184116591294924,
+      "_longitude": 92.18062470464173
+    },
+    "name": "Aung Zay Ya",
+    "createdAt": {
+      "_seconds": 1795792833,
+      "_nanoseconds": 523000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792833,
+      "_nanoseconds": 523000000
+    }
+  },
+  {
     "id": "7Qrr0o71aMf8NJPOu7gx",
     "is_open": 0,
     "countries": "ZMB-MWI",
@@ -1672,6 +1749,26 @@
     "updatedAt": {
       "_seconds": 1795533595,
       "_nanoseconds": 378000000
+    }
+  },
+  {
+    "id": "7zdSDYYPrpoYwpoVkjX2",
+    "is_open": 2,
+    "countries": "MMR-CHN",
+    "description": "Permit needed.",
+    "geohash": "whnm8gh2b",
+    "location": {
+      "_latitude": 23.483429525128287,
+      "_longitude": 98.82786611575187
+    },
+    "name": "Mengding - Qingshuihe",
+    "createdAt": {
+      "_seconds": 1795793028,
+      "_nanoseconds": 981000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793028,
+      "_nanoseconds": 981000000
     }
   },
   {
@@ -1816,6 +1913,25 @@
     }
   },
   {
+    "id": "8Xmq4rABvOgtIdZ6UR0z",
+    "is_open": 1,
+    "countries": "THA-MMR",
+    "geohash": "w5w27wv1u",
+    "location": {
+      "_latitude": 19.768837429570226,
+      "_longitude": 98.94993958002232
+    },
+    "name": "Kew Pha Wok",
+    "createdAt": {
+      "_seconds": 1795793216,
+      "_nanoseconds": 586000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793216,
+      "_nanoseconds": 586000000
+    }
+  },
+  {
     "id": "9C5Ap0WBJwJ5yQgfk1HK",
     "is_open": 1,
     "countries": "RUS-MNG",
@@ -1900,6 +2016,26 @@
     "updatedAt": {
       "_seconds": 1794059871,
       "_nanoseconds": 529000000
+    }
+  },
+  {
+    "id": "9myx43grx0HAfA5ezu8C",
+    "is_open": 0,
+    "countries": "PRK-KOR",
+    "description": "Famous place that one can visit where the cease fire was signed.",
+    "geohash": "wydpftehu",
+    "location": {
+      "_latitude": 37.955833,
+      "_longitude": 126.676667
+    },
+    "name": "JSA",
+    "createdAt": {
+      "_seconds": 1795794235,
+      "_nanoseconds": 347000000
+    },
+    "updatedAt": {
+      "_seconds": 1795794235,
+      "_nanoseconds": 347000000
     }
   },
   {
@@ -2140,6 +2276,25 @@
     "updatedAt": {
       "_seconds": 1769107906,
       "_nanoseconds": 670000000
+    }
+  },
+  {
+    "id": "Au1AIsma3Nptibcx5mrI",
+    "is_open": 0,
+    "countries": "NER-NGA",
+    "geohash": "s4kt3v9zz",
+    "location": {
+      "_latitude": 13.61064741377811,
+      "_longitude": 6.40773438490794
+    },
+    "name": "Souloulou - Maiwa",
+    "createdAt": {
+      "_seconds": 1795796217,
+      "_nanoseconds": 57000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796217,
+      "_nanoseconds": 57000000
     }
   },
   {
@@ -2707,6 +2862,25 @@
     }
   },
   {
+    "id": "EVbwjRfYFBIKUU3ueRdw",
+    "is_open": 1,
+    "countries": "MMR-CHN",
+    "geohash": "whm3xuft8",
+    "location": {
+      "_latitude": 24.196990203907347,
+      "_longitude": 97.72685571653437
+    },
+    "name": "Zhangfeng",
+    "createdAt": {
+      "_seconds": 1795792959,
+      "_nanoseconds": 648000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792959,
+      "_nanoseconds": 648000000
+    }
+  },
+  {
     "id": "EdpEcHg4TGdpSq1hbSlD",
     "is_open": 0,
     "countries": "ETH-SOM",
@@ -2814,7 +2988,7 @@
   },
   {
     "id": "Ew2oUH9Or7g4KrStT1CA",
-    "is_open": 2,
+    "is_open": 1,
     "name": "Mae Sot/Myawaddy",
     "countries": "THA-MMR",
     "location": {
@@ -2823,8 +2997,8 @@
     },
     "geohash": "w4yp1kcb",
     "updatedAt": {
-      "_seconds": 1769107907,
-      "_nanoseconds": 237000000
+      "_seconds": 1795793251,
+      "_nanoseconds": 698000000
     }
   },
   {
@@ -3507,6 +3681,25 @@
     }
   },
   {
+    "id": "HbMD2jQ8WycCK1h0BPiC",
+    "is_open": 2,
+    "countries": "KHM - VNM",
+    "geohash": "w3fy16kye",
+    "location": {
+      "_latitude": 10.911933120963383,
+      "_longitude": 105.17878738170202
+    },
+    "name": "Vinh Xuong",
+    "createdAt": {
+      "_seconds": 1795793659,
+      "_nanoseconds": 360000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793659,
+      "_nanoseconds": 360000000
+    }
+  },
+  {
     "id": "Hp0AUfU58jDrsRkR7TM9",
     "is_open": 2,
     "countries": "TZA-MOZ",
@@ -4102,6 +4295,25 @@
     }
   },
   {
+    "id": "KAjecZDinhFPFRRixwAp",
+    "is_open": 2,
+    "countries": "ESP-GIB",
+    "geohash": "eykjwmc3u",
+    "location": {
+      "_latitude": 36.15496326866811,
+      "_longitude": -5.348433593053215
+    },
+    "name": "Gibraltar",
+    "createdAt": {
+      "_seconds": 1795795361,
+      "_nanoseconds": 658000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795361,
+      "_nanoseconds": 658000000
+    }
+  },
+  {
     "id": "KD4oRKKJxbXNJIidnAWf",
     "is_open": 2,
     "countries": "TZA-BDI",
@@ -4588,6 +4800,25 @@
     }
   },
   {
+    "id": "N2BYZPpxqNoB0HUXeUJp",
+    "is_open": 1,
+    "countries": "THA-MMR",
+    "geohash": "w4ng56hx1",
+    "location": {
+      "_latitude": 11.789571353463174,
+      "_longitude": 99.64124425165909
+    },
+    "name": "Dan Singkhon",
+    "createdAt": {
+      "_seconds": 1795793333,
+      "_nanoseconds": 684000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793333,
+      "_nanoseconds": 684000000
+    }
+  },
+  {
     "id": "N5uZUJfhZy1Qu3t86FXF",
     "is_open": 2,
     "countries": "MOZ-ZWE",
@@ -4798,6 +5029,44 @@
     }
   },
   {
+    "id": "O1K67HaAoar8fQhDfGF6",
+    "is_open": 1,
+    "countries": "LAO-CHN",
+    "geohash": "w7b085bmp",
+    "location": {
+      "_latitude": 21.203102081956985,
+      "_longitude": 101.25067910911457
+    },
+    "name": "Panghai -  Chahe",
+    "createdAt": {
+      "_seconds": 1795793136,
+      "_nanoseconds": 318000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793136,
+      "_nanoseconds": 318000000
+    }
+  },
+  {
+    "id": "O59UDCuGVNbDkqZQnFZC",
+    "is_open": 2,
+    "countries": "CYP-CYN",
+    "geohash": "swpzr489p",
+    "location": {
+      "_latitude": 35.0383451218066,
+      "_longitude": 33.70707403059612
+    },
+    "name": "Pergamos  - Beyarmudu",
+    "createdAt": {
+      "_seconds": 1795797981,
+      "_nanoseconds": 861000000
+    },
+    "updatedAt": {
+      "_seconds": 1795797981,
+      "_nanoseconds": 861000000
+    }
+  },
+  {
     "id": "O8MX9FOvNNCOQEJ9yPM6",
     "is_open": 2,
     "countries": "UZB-TKM",
@@ -4911,6 +5180,25 @@
     }
   },
   {
+    "id": "OXj5O1SXeRJli73DHdVs",
+    "is_open": 0,
+    "countries": "NER-NGA",
+    "geohash": "s4m4tm0zt",
+    "location": {
+      "_latitude": 13.124463796859004,
+      "_longitude": 7.263248920786282
+    },
+    "name": "Farou",
+    "createdAt": {
+      "_seconds": 1795796228,
+      "_nanoseconds": 550000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796228,
+      "_nanoseconds": 550000000
+    }
+  },
+  {
     "id": "OcpLvWq5jlnHZ9dRpSE7",
     "is_open": 2,
     "countries": "GHA-TGO",
@@ -4927,6 +5215,25 @@
     "updatedAt": {
       "_seconds": 1795533554,
       "_nanoseconds": 219000000
+    }
+  },
+  {
+    "id": "OdocZ4kmQkbv52CCtzoZ",
+    "is_open": 2,
+    "countries": "SEN-GIN",
+    "geohash": "edq205d20",
+    "location": {
+      "_latitude": 12.67548453413086,
+      "_longitude": -13.707823570893709
+    },
+    "name": "Dialadian - Missirah",
+    "createdAt": {
+      "_seconds": 1795795454,
+      "_nanoseconds": 378000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795454,
+      "_nanoseconds": 378000000
     }
   },
   {
@@ -5170,6 +5477,25 @@
     "updatedAt": {
       "_seconds": 1795533719,
       "_nanoseconds": 944000000
+    }
+  },
+  {
+    "id": "PlZuzI1dRZVzxKX47Kw0",
+    "is_open": 1,
+    "countries": "IND-MMR",
+    "geohash": "whu7h01n2",
+    "location": {
+      "_latitude": 27.247205352003718,
+      "_longitude": 96.15372768897305
+    },
+    "name": "Pansaung - Nampong",
+    "createdAt": {
+      "_seconds": 1795792882,
+      "_nanoseconds": 420000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792882,
+      "_nanoseconds": 420000000
     }
   },
   {
@@ -5523,6 +5849,26 @@
     "updatedAt": {
       "_seconds": 1769107909,
       "_nanoseconds": 117000000
+    }
+  },
+  {
+    "id": "RZrKRHeDoCQrKyp0kjSS",
+    "is_open": 2,
+    "countries": "RUS-CHN",
+    "description": "Passenger ferry only.",
+    "geohash": "ybxg4y425",
+    "location": {
+      "_latitude": 48.37282,
+      "_longitude": 134.77253
+    },
+    "name": "Fuyuan - Khabarovsk",
+    "createdAt": {
+      "_seconds": 1795794413,
+      "_nanoseconds": 923000000
+    },
+    "updatedAt": {
+      "_seconds": 1795794413,
+      "_nanoseconds": 923000000
     }
   },
   {
@@ -6004,6 +6350,26 @@
     "updatedAt": {
       "_seconds": 1795617602,
       "_nanoseconds": 592000000
+    }
+  },
+  {
+    "id": "TlkkQAdhtPnxXpUnNgAs",
+    "is_open": 2,
+    "countries": "MMR-CHN",
+    "description": "Permit needed.",
+    "geohash": "w5yw0v6dv",
+    "location": {
+      "_latitude": 22.177758902890133,
+      "_longitude": 99.17724085026549
+    },
+    "name": "Pang Kham - Menglian",
+    "createdAt": {
+      "_seconds": 1795793052,
+      "_nanoseconds": 917000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793052,
+      "_nanoseconds": 917000000
     }
   },
   {
@@ -6673,6 +7039,26 @@
     "updatedAt": {
       "_seconds": 1769107909,
       "_nanoseconds": 695000000
+    }
+  },
+  {
+    "id": "W11CsOhayjTZNtKhKwQ1",
+    "is_open": 2,
+    "countries": "MMR-CHN",
+    "description": "Permits needed.",
+    "geohash": "whtb2tzm2",
+    "location": {
+      "_latitude": 25.388934973575118,
+      "_longitude": 98.11789188835843
+    },
+    "name": "Kan Pai Ti - Houqiao",
+    "createdAt": {
+      "_seconds": 1795792926,
+      "_nanoseconds": 711000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792926,
+      "_nanoseconds": 711000000
     }
   },
   {
@@ -7463,6 +7849,26 @@
     }
   },
   {
+    "id": "ZJT2bSBeIza5pslrvYyS",
+    "is_open": 2,
+    "countries": "MMR-CHN",
+    "description": "Permit needed.",
+    "geohash": "w5z5k68wx",
+    "location": {
+      "_latitude": 21.6798964014544,
+      "_longitude": 100.03152502119133
+    },
+    "name": "Daluo - Mongla",
+    "createdAt": {
+      "_seconds": 1795793070,
+      "_nanoseconds": 702000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793070,
+      "_nanoseconds": 702000000
+    }
+  },
+  {
     "id": "ZJedNA11DTK0RamNVWW2",
     "is_open": 2,
     "countries": "BDI-COD",
@@ -7757,6 +8163,25 @@
     }
   },
   {
+    "id": "b4LfzS19qOsVxCpLnp4i",
+    "is_open": 2,
+    "countries": "SEN-GNB",
+    "geohash": "edm80egz4",
+    "location": {
+      "_latitude": 12.678086050432299,
+      "_longitude": -14.738404084763289
+    },
+    "name": "Salikégné",
+    "createdAt": {
+      "_seconds": 1795795419,
+      "_nanoseconds": 687000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795419,
+      "_nanoseconds": 687000000
+    }
+  },
+  {
     "id": "bA7H1nB3eWGZ0LZ54ZIR",
     "is_open": 1,
     "countries": "TUR-IRQ",
@@ -7822,6 +8247,26 @@
     "updatedAt": {
       "_seconds": 1794058103,
       "_nanoseconds": 795000000
+    }
+  },
+  {
+    "id": "bqXsOgfdCqKhSsPzKWV9",
+    "is_open": 2,
+    "description": "Ferry crossing.",
+    "geohash": "w1y0enfcq",
+    "location": {
+      "_latitude": 9.96894359561351,
+      "_longitude": 98.57338502905498
+    },
+    "name": "Kawthaung",
+    "createdAt": {
+      "_seconds": 1795793367,
+      "_nanoseconds": 463000000
+    },
+    "countries": "THA-MMR",
+    "updatedAt": {
+      "_seconds": 1795793436,
+      "_nanoseconds": 279000000
     }
   },
   {
@@ -8442,6 +8887,25 @@
     }
   },
   {
+    "id": "ebjuKMjNhuRWjWrg2QAp",
+    "is_open": 1,
+    "countries": "THA-MMR",
+    "geohash": "w4yncy3qn",
+    "location": {
+      "_latitude": 16.69064078924859,
+      "_longitude": 98.51641483717128
+    },
+    "name": "Myawaddy",
+    "createdAt": {
+      "_seconds": 1795793236,
+      "_nanoseconds": 869000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793236,
+      "_nanoseconds": 869000000
+    }
+  },
+  {
     "id": "edM84IDrTyXbtxSpvKwK",
     "is_open": 2,
     "countries": "TJK-UZB",
@@ -8575,6 +9039,25 @@
     "updatedAt": {
       "_seconds": 1769107910,
       "_nanoseconds": 943000000
+    }
+  },
+  {
+    "id": "fagaQPFsD0YLUYSKVBn2",
+    "is_open": 2,
+    "countries": "CHN-PRK",
+    "geohash": "wz0knwezg",
+    "location": {
+      "_latitude": 40.11517172282561,
+      "_longitude": 124.39249316623852
+    },
+    "name": "Dandong",
+    "createdAt": {
+      "_seconds": 1795794305,
+      "_nanoseconds": 402000000
+    },
+    "updatedAt": {
+      "_seconds": 1795794305,
+      "_nanoseconds": 402000000
     }
   },
   {
@@ -9115,6 +9598,25 @@
     "updatedAt": {
       "_seconds": 1794058351,
       "_nanoseconds": 923000000
+    }
+  },
+  {
+    "id": "i1SIensZxiSmRzvDi27O",
+    "is_open": 2,
+    "countries": "GIN-GNB",
+    "geohash": "edj2xug5k",
+    "location": {
+      "_latitude": 11.364582,
+      "_longitude": -14.772285
+    },
+    "name": "Kampou - N'Gaduru",
+    "createdAt": {
+      "_seconds": 1795795856,
+      "_nanoseconds": 898000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795856,
+      "_nanoseconds": 898000000
     }
   },
   {
@@ -9687,6 +10189,25 @@
     }
   },
   {
+    "id": "lNDIDqDtP16s0q7C0Ueh",
+    "is_open": 0,
+    "countries": "CAF-TCD",
+    "geohash": "s3mqcf7nd",
+    "location": {
+      "_latitude": 8.231262838540104,
+      "_longitude": 18.713950525701648
+    },
+    "name": "Sido",
+    "createdAt": {
+      "_seconds": 1795796410,
+      "_nanoseconds": 671000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796410,
+      "_nanoseconds": 671000000
+    }
+  },
+  {
     "id": "lRpyyyEUach4aQ0SwQHv",
     "is_open": 2,
     "countries": "OMN-SAU",
@@ -9776,6 +10297,25 @@
     }
   },
   {
+    "id": "lfSk4kVIT06owWJxTZui",
+    "is_open": 2,
+    "countries": "SEN-GNB",
+    "geohash": "edmbjg3vm",
+    "location": {
+      "_latitude": 12.675035734024434,
+      "_longitude": -14.158753592444782
+    },
+    "name": "Pirada",
+    "createdAt": {
+      "_seconds": 1795795430,
+      "_nanoseconds": 932000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795430,
+      "_nanoseconds": 932000000
+    }
+  },
+  {
     "id": "lly9ejIEwMuGDJaqTisc",
     "is_open": 2,
     "countries": "SEN-GMB",
@@ -9830,6 +10370,25 @@
     "updatedAt": {
       "_seconds": 1795617868,
       "_nanoseconds": 100000000
+    }
+  },
+  {
+    "id": "m8pyASh1cxxtir3H9NQH",
+    "is_open": 2,
+    "countries": "GIN-GNB",
+    "geohash": "ednq9wz49",
+    "location": {
+      "_latitude": 12.430093359925948,
+      "_longitude": -13.635321187248394
+    },
+    "name": "Kandika - Buruntuma",
+    "createdAt": {
+      "_seconds": 1795795560,
+      "_nanoseconds": 9000000
+    },
+    "updatedAt": {
+      "_seconds": 1795795560,
+      "_nanoseconds": 9000000
     }
   },
   {
@@ -10023,6 +10582,25 @@
     "updatedAt": {
       "_seconds": 1769107911,
       "_nanoseconds": 895000000
+    }
+  },
+  {
+    "id": "nTlDv6lDN4JUrpvtyILu",
+    "is_open": 1,
+    "countries": "THA-MMR",
+    "geohash": "w4tzncej1",
+    "location": {
+      "_latitude": 15.302081047979868,
+      "_longitude": 98.38673513796846
+    },
+    "name": "Three Pagodas",
+    "createdAt": {
+      "_seconds": 1795793287,
+      "_nanoseconds": 847000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793287,
+      "_nanoseconds": 847000000
     }
   },
   {
@@ -10414,6 +10992,25 @@
     }
   },
   {
+    "id": "p6YNcytsoCOonAUAUW9H",
+    "is_open": 1,
+    "countries": "IND-MMR",
+    "geohash": "wh4kvj57r",
+    "location": {
+      "_latitude": 23.363001907095352,
+      "_longitude": 93.38856510044195
+    },
+    "name": "Zokhawthat",
+    "createdAt": {
+      "_seconds": 1795792866,
+      "_nanoseconds": 730000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792866,
+      "_nanoseconds": 730000000
+    }
+  },
+  {
     "id": "p9H9DqWzpjqjl9M6ww4H",
     "is_open": 2,
     "countries": "ZAF-LSO",
@@ -10713,6 +11310,27 @@
     }
   },
   {
+    "id": "r3GplSOxS80kwYE4oLtR",
+    "is_open": 2,
+    "countries": "CHN-VNM",
+    "description": "Vietnamese e-visa not accepted here.",
+    "geohash": "wk4d3zt0d",
+    "location": {
+      "_latitude": 22.93683160378859,
+      "_longitude": 104.84951416718496
+    },
+    "name": "Tian Bao - Thanh Thuy",
+    "createdAt": {
+      "_seconds": 1795793804,
+      "_nanoseconds": 272000000
+    },
+    "comment": "Vietnamese e-visa not accepted here.",
+    "updatedAt": {
+      "_seconds": 1795793881,
+      "_nanoseconds": 752000000
+    }
+  },
+  {
     "id": "rEr7QbUF6voRsdqu43nZ",
     "is_open": 3,
     "comment": "Only on foot, no motor vehicles allowed.",
@@ -11002,6 +11620,25 @@
     }
   },
   {
+    "id": "stNV2LhMxb0IpTse3jkA",
+    "is_open": 0,
+    "countries": "CAF-SDN",
+    "geohash": "s9bed147e",
+    "location": {
+      "_latitude": 10.465089093709736,
+      "_longitude": 23.29424562613309
+    },
+    "name": "Am Dafok",
+    "createdAt": {
+      "_seconds": 1795796326,
+      "_nanoseconds": 953000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796326,
+      "_nanoseconds": 953000000
+    }
+  },
+  {
     "id": "sxrViQr7OclnoD5Rzu79",
     "is_open": 0,
     "countries": "RWA-COD",
@@ -11110,6 +11747,27 @@
     "updatedAt": {
       "_seconds": 1769107912,
       "_nanoseconds": 419000000
+    }
+  },
+  {
+    "id": "tbQMTmo4X1u7nRMPEwdi",
+    "is_open": 2,
+    "countries": "CHN-VNM",
+    "description": "Vietnamese e-visa not accepted here.",
+    "geohash": "wk5d57yzb",
+    "location": {
+      "_latitude": 22.87351092961657,
+      "_longitude": 106.32400108757173
+    },
+    "name": "Longbang - Tra Linh",
+    "createdAt": {
+      "_seconds": 1795793847,
+      "_nanoseconds": 35000000
+    },
+    "comment": "Vietnamese e-visa not accepted here.",
+    "updatedAt": {
+      "_seconds": 1795793869,
+      "_nanoseconds": 860000000
     }
   },
   {
@@ -11793,6 +12451,25 @@
     }
   },
   {
+    "id": "x0ITxrs9nPgoR2glXttb",
+    "is_open": 0,
+    "countries": "NGA-CMR",
+    "geohash": "s3czss618",
+    "location": {
+      "_latitude": 11.185747037353082,
+      "_longitude": 13.911440647491077
+    },
+    "name": "Kiwara",
+    "createdAt": {
+      "_seconds": 1795796292,
+      "_nanoseconds": 88000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796292,
+      "_nanoseconds": 88000000
+    }
+  },
+  {
     "id": "x6ak52xTzzhkHByuZF5Z",
     "is_open": 2,
     "countries": "ETH-DJI",
@@ -12285,6 +12962,25 @@
     }
   },
   {
+    "id": "ytl6u8Ax1qEP5gUI1e69",
+    "is_open": 1,
+    "countries": "LAO-MMR",
+    "geohash": "w5xqxzkv9",
+    "location": {
+      "_latitude": 20.870866963915105,
+      "_longitude": 100.54246083469019
+    },
+    "name": "Laos Friendship Bridge",
+    "createdAt": {
+      "_seconds": 1795793111,
+      "_nanoseconds": 563000000
+    },
+    "updatedAt": {
+      "_seconds": 1795793111,
+      "_nanoseconds": 563000000
+    }
+  },
+  {
     "id": "ywqcERpxn769fEhV5s8p",
     "is_open": -1,
     "name": "Imam Nazar",
@@ -12316,6 +13012,45 @@
     "updatedAt": {
       "_seconds": 1795530578,
       "_nanoseconds": 870000000
+    }
+  },
+  {
+    "id": "zDWDBOtjskyfoxMJStfG",
+    "is_open": 2,
+    "countries": "MMR-CHN",
+    "description": "Permit needed.",
+    "geohash": "whm87tw75",
+    "location": {
+      "_latitude": 23.980958708516752,
+      "_longitude": 97.89692196032536
+    },
+    "name": "Muse - Riuli",
+    "createdAt": {
+      "_seconds": 1795792991,
+      "_nanoseconds": 875000000
+    },
+    "updatedAt": {
+      "_seconds": 1795792991,
+      "_nanoseconds": 875000000
+    }
+  },
+  {
+    "id": "zEuZ8ipzqWLD0fIsiNRf",
+    "is_open": 2,
+    "countries": "SEN-GIN",
+    "geohash": "ednxvsmrd",
+    "location": {
+      "_latitude": 12.636959003735043,
+      "_longitude": -13.110376812818515
+    },
+    "name": "Oubadji - Youkounkou",
+    "createdAt": {
+      "_seconds": 1795796134,
+      "_nanoseconds": 206000000
+    },
+    "updatedAt": {
+      "_seconds": 1795796134,
+      "_nanoseconds": 206000000
     }
   },
   {

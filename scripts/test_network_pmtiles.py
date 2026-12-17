@@ -1,17 +1,81 @@
 """Validate PMTiles properties using a small real archive when tools exist."""
+import io
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from create_network_pmtiles import build_archive, node_feature, segment_feature, load_network, build_track_index, track_lengths_km
+from create_network_pmtiles import add_segment_port_names, build_archive, node_feature, segment_feature, load_network, build_track_index, track_lengths_km
 from segment_routes import metres
-from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports, short_ferry_endpoint_nodes
+from network_tile_enrichment import track_references, ferry_country_codes, city_cache_key, lookup_port_cities, ferry_terminal_hints, mapbox_geocode_ports, short_ferry_endpoint_nodes, segment_port_segments, reverse_geocode_ports
 
 
 class NetworkPMTilesTests(unittest.TestCase):
+    def test_reverse_geocoding_falls_back_to_first_display_name_component(self):
+        response = {"address": {"county": "Governorate of Duba", "state": "Tabuk Province"},
+                    "display_name": "Governorate of Duba, Tabuk Province, Saudi Arabia"}
+        nodes = [{"id": "port", "coordinate": [35, 27]}]
+        with tempfile.TemporaryDirectory() as directory:
+            cache = Path(directory) / "ports.json"
+            with patch("network_tile_enrichment.request.urlopen",
+                       side_effect=lambda *args, **kwargs: io.BytesIO(json.dumps(response).encode())), \
+                 patch("network_tile_enrichment.time.sleep"):
+                result = reverse_geocode_ports(nodes, cache)
+            self.assertEqual(result["port"]["name"], "Governorate of Duba")
+            self.assertEqual(json.loads(cache.read_text())["entries"][city_cache_key(nodes[0]["coordinate"])]["name"],
+                             "Governorate of Duba")
+
+    def test_reverse_geocoding_prefers_detailed_settlement_and_rejects_empty_response(self):
+        cases = [
+            ({"address": {"town": "Duba"}, "display_name": "Governorate of Duba, Saudi Arabia"}, "Duba"),
+            ({"address": {}, "display_name": " , "}, None),
+        ]
+        for detail, expected in cases:
+            with self.subTest(detail=detail), tempfile.TemporaryDirectory() as directory:
+                responses = [io.BytesIO(b'{"address": {}}'), io.BytesIO(json.dumps(detail).encode())]
+                with patch("network_tile_enrichment.request.urlopen", side_effect=responses), \
+                     patch("network_tile_enrichment.time.sleep"):
+                    if expected is None:
+                        with self.assertRaisesRegex(RuntimeError, "No settlement returned"):
+                            reverse_geocode_ports([{"id": "port", "coordinate": [35, 27]}], Path(directory) / "ports.json")
+                    else:
+                        result = reverse_geocode_ports([{"id": "port", "coordinate": [35, 27]}], Path(directory) / "ports.json")
+                        self.assertEqual(result["port"]["name"], expected)
+
+    def test_only_long_ferry_and_shipping_segments_get_port_names(self):
+        segments = [
+            {"id": "ferry", "mode": "ferry", "length_m": 1000.1, "start_node": "a", "end_node": "b"},
+            {"id": "shipping", "mode": "shipping", "length_m": 2000, "start_node": "b", "end_node": "c"},
+            {"id": "short", "mode": "ferry", "length_m": 1000, "start_node": "d", "end_node": "e",
+             "port1": "Stale", "port2": "Stale"},
+            {"id": "land", "mode": "land", "length_m": 3000, "start_node": "f", "end_node": "g",
+             "port1": "Stale", "port2": "Stale"},
+        ]
+        port_names = {node: {"name": name} for node, name in
+                      (("a", "Alpha"), ("b", "Beta"), ("c", "Gamma"))}
+
+        self.assertEqual([s["id"] for s in segment_port_segments(segments)], ["ferry", "shipping"])
+        add_segment_port_names(segments, port_names)
+
+        self.assertEqual((segments[0]["port1"], segments[0]["port2"]), ("Alpha", "Beta"))
+        self.assertEqual((segments[1]["port1"], segments[1]["port2"]), ("Beta", "Gamma"))
+        self.assertNotIn("port1", segments[2])
+        self.assertNotIn("port2", segments[2])
+        self.assertNotIn("port1", segments[3])
+        self.assertNotIn("port2", segments[3])
+
+    def test_port_names_are_included_in_segment_features(self):
+        segment = {"id": "s", "coordinates": [[0, 0], [1, 1]], "countries": [],
+                   "mode": "ferry", "length_m": 2000, "start_node": "a", "end_node": "b",
+                   "port1": "Alpha", "port2": "Beta"}
+
+        properties = segment_feature(segment)["properties"]
+
+        self.assertEqual((properties["port1"], properties["port2"]), ("Alpha", "Beta"))
+
     def test_gpx_input_explains_json_requirement(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "network.gpx"
@@ -221,7 +285,7 @@ class NetworkPMTilesTests(unittest.TestCase):
             # Hand-maintained attributes reach the app's graph; false is a value, absent fields stay absent.
             self.assertEqual({k: graph["segments"][0][k] for k in ("duration_hours", "permit", "unpaved", "road_speed", "is_open")},
                              {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2, "is_open": 0})
-            for absent in ("duration_days", "escort", "roro", "driver_excluded"):
+            for absent in ("duration_days", "escort", "shipping_transport", "driver_excluded", "bike_only", "passenger_only"):
                 self.assertNotIn(absent, graph["segments"][0])
             self.assertNotIn("duration_hours", graph["segments"][1])
             geometry_path = Path(str(output) + ".geometry")
@@ -266,7 +330,7 @@ class NetworkPMTilesTests(unittest.TestCase):
             self.assertEqual({k: props[k] for k in ("duration_hours", "permit", "unpaved", "road_speed")},
                              {"duration_hours": 30, "permit": True, "unpaved": False, "road_speed": 2})
             self.assertNotIn("is_open", segments["segment-tiny"]["properties"])
-            for absent in ("duration_days", "escort", "roro", "driver_excluded"):
+            for absent in ("duration_days", "escort", "shipping_transport", "driver_excluded", "bike_only", "passenger_only"):
                 self.assertNotIn(absent, props)
             self.assertNotIn("duration_hours", segments["segment-tiny"]["properties"])
 

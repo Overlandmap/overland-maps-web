@@ -54,14 +54,15 @@ class ApplyAttributesTests(unittest.TestCase):
         self.assertEqual(report["segments_with_attributes"], 1)
 
     def test_fields_apply_only_to_their_modes(self):
-        everything = {name: 1 if kind != "bool" else True for name, (kind, _) in ATTRIBUTE_FIELDS.items()}
+        sample = {"bool": True, "transport": "roro", "text": "note"}
+        everything = {name: sample.get(kind, 1) for name, (kind, _) in ATTRIBUTE_FIELDS.items()}
         net = network("land", "ferry", "shipping")
         report = quiet(apply_segment_attributes, net, {segment["id"]: dict(everything) for segment in net["segments"]})
         land, ferry, shipping = net["segments"]
         self.assertEqual(set(segment_attribute_values(land)), {"duration_hours", "duration_days", "escort", "permit", "road_speed", "unpaved", "is_open"})
-        self.assertEqual(set(segment_attribute_values(ferry)), {"duration_hours", "duration_days", "driver_excluded", "is_open"})
-        self.assertEqual(set(segment_attribute_values(shipping)), {"duration_hours", "duration_days", "roro", "is_open"})
-        self.assertEqual(len(report["ignored_not_applicable"]), 2 + 5 + 5)
+        self.assertEqual(set(segment_attribute_values(ferry)), {"duration_hours", "duration_days", "driver_excluded", "bike_only", "passenger_only", "comment", "is_open", "port1", "port2"})
+        self.assertEqual(set(segment_attribute_values(shipping)), {"duration_hours", "duration_days", "shipping_transport", "bike_only", "comment", "is_open", "port1", "port2"})
+        self.assertEqual(len(report["ignored_not_applicable"]), 7 + 5 + 6)
         self.assertIn({"segment_id": "s1", "field": "escort", "mode": "ferry"}, report["ignored_not_applicable"])
         self.assertTrue(any("do not apply" in warning for warning in net["report"]["warnings"]))
 
@@ -76,6 +77,41 @@ class ApplyAttributesTests(unittest.TestCase):
         self.assertEqual(segment_attribute_values(net["segments"][0]), {"permit": True})
         self.assertEqual([item["field"] for item in report["invalid_values"]], ["duration_hours", "road_speed"])
 
+    def test_shipping_transport_takes_one_of_five_values(self):
+        net = network("shipping", "shipping", "shipping", "shipping", "shipping", "shipping", "shipping")
+        documents = {
+            "s0": {"shipping_transport": "roro"}, "s1": {"shipping_transport": "container"},
+            "s2": {"shipping_transport": "flight"}, "s3": {"shipping_transport": "truck"},
+            "s4": {"shipping_transport": "boat"}, "s5": {"roro": True}, "s6": {"shipping_transport": "train"},
+        }
+        report = quiet(apply_segment_attributes, net, documents)
+        self.assertEqual([segment.get("shipping_transport") for segment in net["segments"]],
+                         ["roro", "container", "flight", "truck", None, None, "train"])
+        self.assertEqual([item["segment_id"] for item in report["invalid_values"]], ["s4"])
+        self.assertNotIn("roro", net["segments"][5], "The old roro field is no longer copied")
+
+    def test_port_names_are_copied_as_non_empty_strings_for_maritime_segments(self):
+        net = network("land", "ferry", "shipping")
+        documents = {
+            "s0": {"port1": "Land port"},
+            "s1": {"port1": "  Port A ", "port2": "Port B"},
+            "s2": {"port1": None, "port2": "Port D"},
+        }
+        report = quiet(apply_segment_attributes, net, documents)
+        self.assertNotIn("port1", net["segments"][0])
+        self.assertEqual(segment_attribute_values(net["segments"][1]), {"port1": "Port A", "port2": "Port B"})
+        self.assertEqual(segment_attribute_values(net["segments"][2]), {"port2": "Port D"})
+        self.assertEqual(report["ignored_not_applicable"], [{"segment_id": "s0", "field": "port1", "mode": "land"}])
+
+    def test_bike_only_applies_to_ferry_and_shipping_only(self):
+        net = network("land", "ferry", "shipping")
+        report = quiet(apply_segment_attributes, net, {segment["id"]: {"bike_only": True} for segment in net["segments"]})
+        self.assertEqual([segment.get("bike_only") for segment in net["segments"]], [None, True, True])
+        self.assertEqual(report["ignored_not_applicable"], [{"segment_id": "s0", "field": "bike_only", "mode": "land"}])
+        net = network("ferry")
+        report = quiet(apply_segment_attributes, net, {"s0": {"bike_only": "yes"}})
+        self.assertNotIn("bike_only", net["segments"][0])
+        self.assertEqual([item["field"] for item in report["invalid_values"]], ["bike_only"])
     def test_segments_without_a_document_and_orphan_documents_are_reported(self):
         net = network("land", "land")
         report = quiet(apply_segment_attributes, net, {"s0": {"permit": True}, "gone": {"escort": True}, "gone-empty": {}})
@@ -121,6 +157,8 @@ class FetchTests(unittest.TestCase):
         documents = quiet(fetch_segment_documents, None, Client())
         self.assertEqual(documents, {"a-b": {"permit": True}, "c-d": {}})
         self.assertEqual(calls, [("collection", "segment"), ("select", list(ATTRIBUTE_FIELDS))])
+        self.assertIn("port1", calls[1][1])
+        self.assertIn("port2", calls[1][1])
 
 
 if __name__ == "__main__":

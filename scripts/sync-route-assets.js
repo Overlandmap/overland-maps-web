@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 'use strict'
-
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
@@ -16,24 +15,25 @@ function sha256(file) {
   return hash.digest('hex')
 }
 
-/** Copy the newest complete root export to public without mixing archive versions. */
+/**
+ * Copy the route graph and track index from the root export to public, after checking every file
+ * against the root routes.pmtiles and the graph's geometry digest. The archive and the geometry
+ * are served from overlanding.io (NEXT_PUBLIC_ROUTES_GEOMETRY_URL), so they are never copied into
+ * public; copies left there by an earlier sync are removed.
+ */
 function syncRouteAssets(root = process.cwd()) {
   const source = path.join(root, 'routes.pmtiles')
   const publicDir = path.join(root, 'public')
-  const target = path.join(publicDir, 'routes.pmtiles')
-  if (!fs.existsSync(source)) return 'No root routes.pmtiles; using the existing public archive.'
+  const publicArchive = path.join(publicDir, 'routes.pmtiles')
+  const publicGeometry = publicArchive + '.geometry'
+  if (!fs.existsSync(source)) return 'No root routes.pmtiles; using the existing public companion files.'
   const sourceHash = sha256(source)
-  const targetExists = fs.existsSync(target)
-  const targetHash = targetExists ? sha256(target) : null
-  if (targetExists && sourceHash !== targetHash && fs.statSync(source).mtimeMs <= fs.statSync(target).mtimeMs) {
-    return 'The public routes.pmtiles is newer than the root export; keeping the public archive.'
-  }
   const graphFile = source + '.graph.json'
   if (!fs.existsSync(graphFile)) throw new Error(`Missing ${path.basename(graphFile)}; export the archive and both companion files together.`)
   const sourceGraph = JSON.parse(fs.readFileSync(graphFile, 'utf8'))
-  const suffixes = ['', '.tracks.json', '.graph.json', ...(sourceGraph.geometry_sha256 ? ['.geometry'] : [])]
-  const paths = suffixes.map(suffix => ({ source: source + suffix, target: target + suffix }))
-  for (const item of paths.slice(1)) {
+  const suffixes = ['.tracks.json', '.graph.json', ...(sourceGraph.geometry_sha256 ? ['.geometry'] : [])]
+  const sources = suffixes.map(suffix => ({ source: source + suffix, target: publicArchive + suffix }))
+  for (const item of sources) {
     if (!fs.existsSync(item.source)) throw new Error(`Missing ${path.basename(item.source)}; export the archive and both companion files together.`)
     if (item.source.endsWith('.geometry')) {
       if (sha256(item.source) !== sourceGraph.geometry_sha256) throw new Error(`${path.basename(item.source)} does not match the route graph; regenerate the export.`)
@@ -42,21 +42,20 @@ function syncRouteAssets(root = process.cwd()) {
     const data = JSON.parse(fs.readFileSync(item.source, 'utf8'))
     if (data.archive_sha256 !== sourceHash) throw new Error(`${path.basename(item.source)} does not match routes.pmtiles; regenerate the export.`)
   }
-  const changes = paths.filter((item, index) => {
+  // Only the small companions are copied. The geometry is validated above but not copied.
+  const copied = sources.filter(item => !item.source.endsWith('.geometry'))
+  const changes = copied.filter(item => {
     if (!fs.existsSync(item.target)) return true
-    if (index === 0) return sourceHash !== targetHash
-    if (item.source.endsWith('.geometry')) return sha256(item.target) !== sourceGraph.geometry_sha256
     const targetContent = fs.readFileSync(item.target)
     try {
       const targetData = JSON.parse(targetContent.toString('utf8'))
       if (targetData.archive_sha256 !== sourceHash) return true
       if (item.source.endsWith('.graph.json') && sourceGraph.geometry_sha256 && targetData.geometry_sha256 !== sourceGraph.geometry_sha256) return true
     } catch (_) { return true }
-    // A newer generated companion can add metadata even if the archive is identical.
-    return !fs.readFileSync(item.source).equals(targetContent) &&
-      (sourceHash !== targetHash || fs.statSync(item.source).mtimeMs > fs.statSync(item.target).mtimeMs)
+    return !fs.readFileSync(item.source).equals(targetContent)
   })
-  if (!changes.length) return 'Route archive and companion files are up to date.'
+  const removals = [publicArchive, publicGeometry].filter(file => fs.existsSync(file))
+  if (!changes.length && !removals.length) return 'Route companion files are up to date.'
   fs.mkdirSync(publicDir, { recursive: true })
   const staging = fs.mkdtempSync(path.join(publicDir, '.routes-sync-'))
   try {
@@ -64,27 +63,23 @@ function syncRouteAssets(root = process.cwd()) {
       item.staged = path.join(staging, path.basename(item.target))
       fs.copyFileSync(item.source, item.staged)
     }
-    const stagedArchive = changes.find(item => item.target === target)
-    if (stagedArchive && sha256(stagedArchive.staged) !== sourceHash) throw new Error('Route archive changed while it was being copied; retry.')
-    for (const item of changes.filter(item => item.target !== target)) {
-      if (item.source.endsWith('.geometry')) {
-        if (sha256(item.staged) !== sourceGraph.geometry_sha256) throw new Error('Route geometry changed while it was being copied; retry.')
-        continue
-      }
+    for (const item of changes) {
       const data = JSON.parse(fs.readFileSync(item.staged, 'utf8'))
       if (data.archive_sha256 !== sourceHash) throw new Error('Route companion changed while it was being copied; retry.')
     }
-    // Install the archive last, after the matching graph and track index.
-    changes.sort((a, b) => Number(a.target === target) - Number(b.target === target))
     for (const item of changes) fs.renameSync(item.staged, item.target)
+    for (const file of removals) fs.rmSync(file, { force: true })
   } finally {
     fs.rmSync(staging, { recursive: true, force: true })
   }
-  return `Updated public route assets: ${changes.map(item => path.basename(item.target)).join(', ')}`
+  const updated = changes.map(item => path.basename(item.target))
+  if (removals.length) updated.push(`${removals.map(file => path.basename(file)).join(', ')} (removed; served from overlanding.io)`)
+  return `Updated public route assets: ${updated.join(', ')}`
 }
 
 if (require.main === module) {
   try { console.log(syncRouteAssets()) }
   catch (error) { console.error(`Route asset sync failed: ${error.message}`); process.exitCode = 1 }
 }
+
 module.exports = { syncRouteAssets, sha256 }

@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-27T13:10:41.222Z",
-    "totalCountries": 242,
+    "generatedAt": "2026-12-11T06:50:42.539Z",
+    "totalCountries": 243,
     "countriesWithIso3": 0,
     "countriesWithBorders": 0
   },
@@ -494,9 +494,11 @@
           "zh": "安道爾城",
           "pt": "Andorra-a-Velha"
         },
+        "comment": "Not officially part of Schengen Area, but they don't sta",
+        "visa_comment": "Not officially part of Schengen Area, but they don't stamp your visa out (nor do they really check your passport as a matter of fact).",
         "updatedat": {
-          "_seconds": 1770199379,
-          "_nanoseconds": 759000000
+          "_seconds": 1795797364,
+          "_nanoseconds": 20000000
         }
       },
       "borderIds": [],
@@ -1024,9 +1026,10 @@
           "zh": "維也納",
           "pt": "Viena"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 266000000
+          "_seconds": 1795796842,
+          "_nanoseconds": 172000000
         }
       },
       "borderIds": [],
@@ -1254,9 +1257,10 @@
           "zh": "比利时",
           "pt": "Bélgica"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199381,
-          "_nanoseconds": 687000000
+          "_seconds": 1795796828,
+          "_nanoseconds": 359000000
         }
       },
       "borderIds": [],
@@ -1517,9 +1521,10 @@
           "zh": "索非亞",
           "pt": "Sófia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199382,
-          "_nanoseconds": 87000000
+          "_seconds": 1795796987,
+          "_nanoseconds": 721000000
         }
       },
       "borderIds": [],
@@ -2366,9 +2371,10 @@
           "zh": "伯爾尼",
           "pt": "Berna"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199384,
-          "_nanoseconds": 115000000
+          "_seconds": 1795796822,
+          "_nanoseconds": 146000000
         }
       },
       "borderIds": [],
@@ -3304,9 +3310,11 @@
           "zh": "尼科西亞",
           "pt": "Nicósia"
         },
+        "visa": 0,
+        "visa_comment": "Europeans (and Turks) don't need a visa, can stay up to 90 days. Many other nationals (US, UK, Canada, etc.) can stay up to 30 days with a free VOA.",
         "updatedat": {
-          "_seconds": 1770199385,
-          "_nanoseconds": 824000000
+          "_seconds": 1795797784,
+          "_nanoseconds": 818000000
         }
       },
       "borderIds": [],
@@ -3357,9 +3365,11 @@
           "zh": "尼科西亞",
           "pt": "Nicósia"
         },
+        "visa": 0,
+        "visa_comment": "Part of the EU but not the Schengen Area. Most nationalities don't need a visa, and can stay 90 days.",
         "updatedat": {
-          "_seconds": 1770199385,
-          "_nanoseconds": 908000000
+          "_seconds": 1795797682,
+          "_nanoseconds": 310000000
         }
       },
       "borderIds": [],
@@ -3419,9 +3429,10 @@
           "zh": "布拉格",
           "pt": "Praga"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199385,
-          "_nanoseconds": 990000000
+          "_seconds": 1795796846,
+          "_nanoseconds": 776000000
         }
       },
       "borderIds": [],
@@ -3482,9 +3493,10 @@
           "zh": "柏林",
           "pt": "Berlim"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199386,
-          "_nanoseconds": 75000000
+          "_seconds": 1795796838,
+          "_nanoseconds": 403000000
         }
       },
       "borderIds": [],
@@ -4026,15 +4038,17 @@
           "ru": "Мадрид",
           "zh": "馬德里"
         },
-        "updatedat": {
-          "_seconds": 1770199387,
-          "_nanoseconds": 60000000
-        },
         "borders": {
-          "-KwAYrilPTak2V5qXJhB": "FRA",
+          "NQcnDgA5cYKdtXKy4spc": "MAR",
           "-KwAYrivgBljMAZ6H3mb": "AND",
           "-KwAYrlVi56-A6YCp3uP": "PRT",
-          "NQcnDgA5cYKdtXKy4spc": "MAR"
+          "-KwAYrilPTak2V5qXJhB": "FRA",
+          "c2YWqs5UVCYUmnK5cfbM": "GIB"
+        },
+        "visa_comment": "Schengen Area",
+        "updatedat": {
+          "_seconds": 1795796816,
+          "_nanoseconds": 719000000
         }
       },
       "borderIds": [],
@@ -4084,9 +4098,10 @@
           "ru": "Таллин",
           "zh": "塔林"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199387,
-          "_nanoseconds": 204000000
+          "_seconds": 1795797093,
+          "_nanoseconds": 992000000
         }
       },
       "borderIds": [],
@@ -4229,9 +4244,10 @@
           "zh": "赫爾辛基",
           "pt": "Helsínquia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199387,
-          "_nanoseconds": 408000000
+          "_seconds": 1795797086,
+          "_nanoseconds": 827000000
         }
       },
       "borderIds": [],
@@ -4379,9 +4395,10 @@
           "ru": "Париж",
           "zh": "巴黎"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199387,
-          "_nanoseconds": 710000000
+          "_seconds": 1795796819,
+          "_nanoseconds": 652000000
         }
       },
       "borderIds": [],
@@ -4861,6 +4878,31 @@
       "hasIso3": false
     },
     {
+      "id": "GIB",
+      "name": "Gibraltar",
+      "parameters": {
+        "name": "Gibraltar",
+        "overlanding": 3,
+        "continent": "Europe",
+        "currency": "GBP",
+        "driving": "l",
+        "currency_symbol": "£",
+        "capital": "Gibraltar",
+        "borders": {
+          "c2YWqs5UVCYUmnK5cfbM": "ESP"
+        },
+        "insurance_scheme": "green_card",
+        "visa": 0,
+        "updatedat": {
+          "_seconds": 1795941985,
+          "_nanoseconds": 938000000
+        }
+      },
+      "borderIds": [],
+      "hasBorders": false,
+      "hasIso3": false
+    },
+    {
       "id": "GIN",
       "name": "Guinea",
       "parameters": {
@@ -5140,9 +5182,10 @@
           "zh": "希腊",
           "pt": "Grécia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199389,
-          "_nanoseconds": 5000000
+          "_seconds": 1795796991,
+          "_nanoseconds": 675000000
         }
       },
       "borderIds": [],
@@ -5568,9 +5611,10 @@
           "ru": "Загреб",
           "zh": "薩格勒布"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199389,
-          "_nanoseconds": 946000000
+          "_seconds": 1795796868,
+          "_nanoseconds": 91000000
         }
       },
       "borderIds": [],
@@ -5675,9 +5719,10 @@
           "zh": "布達佩斯",
           "pt": "Budapeste"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199390,
-          "_nanoseconds": 144000000
+          "_seconds": 1795796863,
+          "_nanoseconds": 863000000
         }
       },
       "borderIds": [],
@@ -6282,9 +6327,10 @@
           "ru": "Reykjavk",
           "zh": "Reykjavk"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199391,
-          "_nanoseconds": 17000000
+          "_seconds": 1795796800,
+          "_nanoseconds": 212000000
         }
       },
       "borderIds": [],
@@ -6430,9 +6476,10 @@
           "ru": "Рим",
           "zh": "羅馬"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199391,
-          "_nanoseconds": 237000000
+          "_seconds": 1795796825,
+          "_nanoseconds": 234000000
         }
       },
       "borderIds": [],
@@ -7882,9 +7929,10 @@
           "ru": "Вадуц",
           "zh": "瓦杜茲"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 8000000
+          "_seconds": 1795797248,
+          "_nanoseconds": 756000000
         }
       },
       "borderIds": [],
@@ -8040,9 +8088,10 @@
           "ru": "Вильнюс",
           "zh": "維爾紐斯"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 333000000
+          "_seconds": 1795797120,
+          "_nanoseconds": 404000000
         }
       },
       "borderIds": [],
@@ -8097,9 +8146,10 @@
           "zh": "盧森堡市",
           "pt": "Luxemburgo"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 424000000
+          "_seconds": 1795796831,
+          "_nanoseconds": 972000000
         }
       },
       "borderIds": [],
@@ -8158,9 +8208,10 @@
           "zh": "拉脱维亚",
           "pt": "Letônia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 511000000
+          "_seconds": 1795797097,
+          "_nanoseconds": 400000000
         }
       },
       "borderIds": [],
@@ -8371,9 +8422,10 @@
           "zh": "摩納哥",
           "pt": "Mônaco"
         },
+        "visa_comment": "Not officially part of the Schengen Area, but in practice nobody will ever check your passport. There are no border posts.",
         "updatedat": {
-          "_seconds": 1770199393,
-          "_nanoseconds": 933000000
+          "_seconds": 1795797505,
+          "_nanoseconds": 188000000
         }
       },
       "borderIds": [],
@@ -8428,9 +8480,11 @@
           "en": "Chiinu",
           "it": "Chiinu"
         },
+        "visa": 0,
+        "visa_comment": "No visa needed for most nationalities (Europeans, USA, Canada, UK, etc.)",
         "updatedat": {
-          "_seconds": 1770199394,
-          "_nanoseconds": 49000000
+          "_seconds": 1795796608,
+          "_nanoseconds": 571000000
         }
       },
       "borderIds": [],
@@ -8792,9 +8846,10 @@
           "ru": "Мальта",
           "zh": "馬爾他"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199394,
-          "_nanoseconds": 682000000
+          "_seconds": 1795797174,
+          "_nanoseconds": 225000000
         }
       },
       "borderIds": [],
@@ -9940,9 +9995,10 @@
           "zh": "阿姆斯特丹",
           "pt": "Amsterdã"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199396,
-          "_nanoseconds": 403000000
+          "_seconds": 1795796833,
+          "_nanoseconds": 893000000
         }
       },
       "borderIds": [],
@@ -9993,9 +10049,10 @@
           "ru": "Осло",
           "zh": "奧斯陸"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199396,
-          "_nanoseconds": 499000000
+          "_seconds": 1795797075,
+          "_nanoseconds": 192000000
         }
       },
       "borderIds": [],
@@ -10801,9 +10858,10 @@
           "zh": "波兰",
           "pt": "Polônia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199397,
-          "_nanoseconds": 831000000
+          "_seconds": 1795796854,
+          "_nanoseconds": 767000000
         }
       },
       "borderIds": [],
@@ -10976,9 +11034,10 @@
           "nl": "Lissabon",
           "zh": "里斯本"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199398,
-          "_nanoseconds": 91000000
+          "_seconds": 1795796814,
+          "_nanoseconds": 155000000
         }
       },
       "borderIds": [],
@@ -11277,9 +11336,10 @@
           "zh": "罗马尼亚",
           "pt": "Romênia"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199398,
-          "_nanoseconds": 525000000
+          "_seconds": 1795796981,
+          "_nanoseconds": 23000000
         }
       },
       "borderIds": [],
@@ -11596,12 +11656,10 @@
         "overlanding": 3,
         "population": 31540000,
         "timezone": "Asia/Riyadh",
-        "carnet_comment": "Carnet isn't required or asked for. If you manage to have it stamped the vehicle can stay up to 6 months. Otherwise 3 months, legally, although it seems this isn't enforced at the border.",
         "visa": 2,
         "visa_url": "https://visa.visitsaudi.com/",
         "carnet": 0,
         "insurance_url": "https://manafith.sa/en/",
-        "stay_duration": "Theroretically, 6 months, but there is no definite information about it.",
         "insurance_comment": "Insurance can be bought at the border, in theory. In practice, they will direct you to the online site to purchase it, but if you insist, they will reluctantly open a booth to sell it to you.\nPrice for a car is about 250 SAR / 1 month.",
         "visa_comment": "Most countries are eligible to an e-visa. It's done online, very easy and fast. \nVisa is valid for 90 days (multiple entries) within 1 year. You can re-apply for a new visa only after 1 year.\nPrice (2025) about 385 SAR, it includes a mandatory health insurance.\nJust show your passport at the border, if you have bought the e-visa online, it will show up on their computer and they will let you go (no stamp in the passport).\nIf you don't have a visa, and if you're eligible, you can also buy the visa at the border, it's the same price but it takes a little more time.\nNote that your entry in the country is only recorded in the computer system, there is no entry or exit stamp (or visa) physically in your passport. So take note of your entry and exit dates to calculate how many days you've spent in the country and how much time you have left.",
         "bounding_box": [
@@ -11692,9 +11750,11 @@
         },
         "visapricecurrency": "USD",
         "visaprice": 100,
+        "carnet_comment": "Carnet isn't required or asked for. If you manage to have it stamped the vehicle can stay up to 6 months. Otherwise it seems that 3 months is the legal limit.",
+        "stay_duration": "Theoretically, 6 months, but there is no definite information about it.",
         "updatedat": {
-          "_seconds": 1795506750,
-          "_nanoseconds": 463000000
+          "_seconds": 1796021147,
+          "_nanoseconds": 526000000
         }
       },
       "borderIds": [],
@@ -12301,9 +12361,10 @@
           "de": "Citt di San Marino",
           "ru": "Citt di San Marino"
         },
+        "visa_comment": "Not officially part of the Schengen Area, but in practice nobody will ever check your passport. There are no border posts.",
         "updatedat": {
-          "_seconds": 1770199399,
-          "_nanoseconds": 775000000
+          "_seconds": 1795797530,
+          "_nanoseconds": 14000000
         }
       },
       "borderIds": [],
@@ -12930,9 +12991,10 @@
           "zh": "斯德哥爾摩",
           "pt": "Estocolmo"
         },
+        "visa_comment": "Schengen Area",
         "updatedat": {
-          "_seconds": 1770199400,
-          "_nanoseconds": 694000000
+          "_seconds": 1795797080,
+          "_nanoseconds": 620000000
         }
       },
       "borderIds": [],

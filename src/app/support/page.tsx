@@ -14,6 +14,8 @@ const translations = {
     whats_new_desc: 'Check out the latest features, updates, and improvements to Overland Map.',
     privacy_title: 'Privacy Policy',
     privacy_desc: 'Learn how we protect your data and respect your privacy.',
+    tos_title: 'Terms of Service',
+    tos_desc: 'Read the terms that apply when using Overland Map and its downloaded content.',
     delete_account_title: 'Delete Account',
     delete_account_desc: 'Request to permanently delete your account and associated data.',
     need_more_help: 'Need More Help?',
@@ -31,6 +33,8 @@ const translations = {
     whats_new_desc: 'Entdecken Sie die neuesten Funktionen, Updates und Verbesserungen von Overland Map.',
     privacy_title: 'Datenschutzrichtlinie',
     privacy_desc: 'Erfahren Sie, wie wir Ihre Daten schützen und Ihre Privatsphäre respektieren.',
+    tos_title: 'Nutzungsbedingungen',
+    tos_desc: 'Lesen Sie die Bedingungen für die Nutzung von Overland Map und heruntergeladenen Inhalten.',
     delete_account_title: 'Konto löschen',
     delete_account_desc: 'Beantragen Sie die dauerhafte Löschung Ihres Kontos und der zugehörigen Daten.',
     need_more_help: 'Benötigen Sie weitere Hilfe?',
@@ -48,6 +52,8 @@ const translations = {
     whats_new_desc: 'Descubre las últimas funciones, actualizaciones y mejoras de Overland Map.',
     privacy_title: 'Política de Privacidad',
     privacy_desc: 'Aprende cómo protegemos tus datos y respetamos tu privacidad.',
+    tos_title: 'Términos del Servicio',
+    tos_desc: 'Consulta las condiciones aplicables al uso de Overland Map y su contenido descargado.',
     delete_account_title: 'Eliminar Cuenta',
     delete_account_desc: 'Solicita la eliminación permanente de tu cuenta y los datos asociados.',
     need_more_help: '¿Necesitas más ayuda?',
@@ -65,6 +71,8 @@ const translations = {
     whats_new_desc: 'Découvrez les dernières fonctionnalités, mises à jour et améliorations d\'Overland Map.',
     privacy_title: 'Politique de Confidentialité',
     privacy_desc: 'Découvrez comment nous protégeons vos données et respectons votre vie privée.',
+    tos_title: 'Conditions d’utilisation',
+    tos_desc: 'Consultez les conditions applicables à Overland Map et aux contenus téléchargés.',
     delete_account_title: 'Supprimer le Compte',
     delete_account_desc: 'Demandez la suppression permanente de votre compte et des données associées.',
     need_more_help: 'Besoin d\'Aide Supplémentaire ?',
@@ -82,6 +90,8 @@ const translations = {
     whats_new_desc: 'Scopri le ultime funzionalità, aggiornamenti e miglioramenti di Overland Map.',
     privacy_title: 'Informativa sulla Privacy',
     privacy_desc: 'Scopri come proteggiamo i tuoi dati e rispettiamo la tua privacy.',
+    tos_title: 'Termini di servizio',
+    tos_desc: 'Leggi le condizioni applicabili all’uso di Overland Map e dei contenuti scaricati.',
     delete_account_title: 'Elimina Account',
     delete_account_desc: 'Richiedi l\'eliminazione permanente del tuo account e dei dati associati.',
     need_more_help: 'Hai bisogno di ulteriore aiuto?',
@@ -99,6 +109,8 @@ const translations = {
     whats_new_desc: 'Bekijk de nieuwste functies, updates en verbeteringen van Overland Map.',
     privacy_title: 'Privacybeleid',
     privacy_desc: 'Leer hoe we je gegevens beschermen en je privacy respecteren.',
+    tos_title: 'Servicevoorwaarden',
+    tos_desc: 'Lees de voorwaarden voor het gebruik van Overland Map en gedownloade inhoud.',
     delete_account_title: 'Account verwijderen',
     delete_account_desc: 'Vraag de permanente verwijdering van je account en bijbehorende gegevens aan.',
     need_more_help: 'Meer hulp nodig?',
@@ -116,6 +128,8 @@ const translations = {
     whats_new_desc: 'Ознакомьтесь с последними функциями, обновлениями и улучшениями Overland Map.',
     privacy_title: 'Политика конфиденциальности',
     privacy_desc: 'Узнайте, как мы защищаем ваши данные и уважаем вашу конфиденциальность.',
+    tos_title: 'Условия использования',
+    tos_desc: 'Ознакомьтесь с условиями использования Overland Map и загружаемого контента.',
     delete_account_title: 'Удалить аккаунт',
     delete_account_desc: 'Запросите постоянное удаление вашей учетной записи и связанных данных.',
     need_more_help: 'Нужна дополнительная помощь?',
@@ -211,6 +225,30 @@ function SupportPageContent() {
                   </h2>
                   <p className="text-gray-600">
                     {t.privacy_desc}
+                  </p>
+                </div>
+              </div>
+            </Link>
+
+            {/* Terms of Service */}
+            <Link
+              href="/support/terms-of-service"
+              className="bg-white rounded-lg shadow-sm p-8 hover:shadow-md transition-shadow group"
+            >
+              <div className="flex items-start space-x-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                    <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586A1 1 0 0113.293 3.293L19.707 9.707A1 1 0 0120 10.414V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-xl font-semibold text-gray-900 mb-2 group-hover:text-amber-600 transition-colors">
+                    {t.tos_title}
+                  </h2>
+                  <p className="text-gray-600">
+                    {t.tos_desc}
                   </p>
                 </div>
               </div>

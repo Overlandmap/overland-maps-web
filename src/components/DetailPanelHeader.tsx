@@ -20,10 +20,7 @@ export default function DetailPanelHeader({ title, category, parentCategory, sub
   return (
     <header className="compass-panel-header">
       <div className="compass-between">
-        <div className="compass-breadcrumb">
-          {parentCategory && <>{parentCategory} &nbsp;/&nbsp; </>}
-          <b>{category}</b>
-        </div>
+        <span />
         <button type="button" onClick={onClose} aria-label={compassLabels(language).closePanel} className="compass-iconbutton">
           ×
         </button>

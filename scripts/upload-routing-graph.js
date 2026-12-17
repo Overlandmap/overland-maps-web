@@ -24,11 +24,12 @@ const UPLOAD_TYPES = ['segments', 'nodes', 'both'];
 const MODES = ['update', 'delete'];
 
 function parseArgs(argv) {
-  const args = { input: 'routing-graph.json', execute: false, upload: 'both', mode: 'update' };
+  const args = { input: 'routing-graph.json', execute: false, emulator: false, upload: 'both', mode: 'update' };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help') return { help: true };
     if (arg === '--execute') args.execute = true;
+    else if (arg === '--emulator') args.emulator = true;
     else if (['--input', '--project', '--upload', '--mode'].includes(arg)) {
       if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(`Missing value for ${arg}`);
       args[arg.slice(2)] = argv[++i];
@@ -163,9 +164,13 @@ async function reportLeftovers(db, graph, selection) {
 }
 
 async function upload(graph, args) {
+  if (args.emulator && !process.env.FIRESTORE_EMULATOR_HOST) {
+    process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
+  }
+  const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
   let credential;
   let projectId = args.project;
-  if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+  if (!emulatorHost && process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
     let account;
     try { account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY); }
     catch (_) { throw new Error('FIREBASE_SERVICE_ACCOUNT_KEY must contain valid JSON'); }
@@ -173,11 +178,12 @@ async function upload(graph, args) {
       throw new Error('Service account project does not match --project');
     projectId = projectId || account.project_id;
     credential = cert(account);
-  } else credential = applicationDefault();
+  } else if (!emulatorHost) credential = applicationDefault();
   if (!projectId) throw new Error('--execute requires --project or a project_id in FIREBASE_SERVICE_ACCOUNT_KEY');
-  const app = initializeApp({ credential, projectId });
+  const app = initializeApp(credential ? { credential, projectId } : { projectId });
   const db = getFirestore(app);
   const selection = selectedCollections(args);
+  console.log(`Target: ${emulatorHost ? `Firestore emulator at ${emulatorHost}` : 'production Firestore'}, project ${projectId}`);
 
   if (args.mode === 'delete') {
     // Delete everything in the selected collections first, so nothing from an older graph remains.
@@ -234,6 +240,7 @@ async function main() {
       '  --upload TYPE         segments, nodes or both (default both)',
       '  --mode MODE           update: overwrite the documents in this graph and keep others (default)',
       '                        delete: delete the selected collections first, then upload',
+      '  --emulator            use FIRESTORE_EMULATOR_HOST or 127.0.0.1:8080',
       '  --project ID --execute   write to Firestore; without --execute only the graph is validated'
     ].join('\n'));
     return;

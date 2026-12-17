@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-27T13:10:41.256Z",
+    "generatedAt": "2026-12-11T06:50:42.601Z",
     "totalTrackPacks": 6,
     "editor": "GOA"
   },
@@ -71,13 +71,11 @@
     {
       "id": "D7LkvGDh8YTAz0EJ2LGj",
       "editor": "GOA",
-      "online": false,
       "region": "Middle-East",
       "titlePhotoId": "636ee493-8ddf-47bf-211e-77016f9bfe00",
       "titlePhotoUrl": "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/636ee493-8ddf-47bf-211e-77016f9bfe00/public",
       "type": "itineraries",
       "vehicle": "4x4",
-      "price": 19,
       "name": "Saudi Arabia",
       "translatedName": {
         "de": "Saudi-Arabien",
@@ -88,25 +86,10 @@
         "pt": "Arábia Saudita",
         "ru": "Саудовская Аравия"
       },
-      "createdAt": {
-        "_seconds": 1788599083,
-        "_nanoseconds": 530520000
-      },
       "lonMax": 46.20880126953125,
-      "lastUpdate": {
-        "_seconds": 1788599083,
-        "_nanoseconds": 530520000
-      },
-      "generationDate": "2026-09-05T09:00:14Z",
       "latMin": 22.888322830200195,
-      "nbItineraries": 21,
       "latMax": 29.027639389038086,
       "lonMin": 34.82626724243164,
-      "updatedAt": {
-        "_seconds": 1788599083,
-        "_nanoseconds": 530519000
-      },
-      "beta": true,
       "freeItineraryZip_version": 2,
       "dem_version": 6,
       "dem": "j00jxo1covUtMgHzayg4",
@@ -115,22 +98,36 @@
       "pmtilesMap_version": 3,
       "pmtilesMap": "o5XhLUv2rN2O8paXAoxg",
       "freeItineraryZip": "TkJwK4lZDU5l1I3p4taK",
-      "trackPackZip_version": 5,
-      "version": 5,
-      "trackPackZip": "pQqaKqDn0x8987xCnhjo"
+      "country": "SAU",
+      "createdAt": {
+        "_seconds": 1796927049,
+        "_nanoseconds": 240931000
+      },
+      "generationDate": "2026-12-10T18:11:45Z",
+      "description": "Few places on this planet offer the sheer scale, freedom, and raw beauty that await self-driving travelers in Saudi Arabia. Designed for overlanders, 4x4 enthusiasts, adventure motorcyclists, and camper rigs, this guide unlocks one of the world’s final frontiers for independent exploration.\n::Why Explore Saudi Arabia ?::\n• Incredible, varied landscapes: Saudi Arabia is far more than an endless expanse of sand. Within its borders lie towering sand dunes, deep-cut rocky canyons, dramatic mountain peaks, and lush green wadis fed by hidden springs.\n• Freedom of travel with few Restrictions: As a vast and wide-open country, Arabia offers an unrivaled sense of freedom. Off the main highways, you are free to navigate open tracks, set up camp under starlit skies, and chart your own path through the wild.\n• Warm and welcoming locals: Perhaps the greatest highlight of traveling here is the legendary hospitality of the Saudi people. Open-minded, curious, and remarkably generous, locals will routinely welcome you with fresh dates and Arabic coffee, eager to offer directions or a helping hand - although the language barrier is sometimes high.\n• A year-round overland destination (almost): Thanks to its dramatic topography, there is always a region in season. During the hotter spring and autumn months, retreat to the high-altitude cool of the northern mountains or the lush, temperate highlands of the southwest. When winter arrives, head into the central heartland or tackle the epic, wild dune expanses of the Rub' al Khali (the Empty Quarter). It is however difficult to avoid the stifling heat of the middle summer, from June to September.\n• Budget friendly : Low fuel prices, affordable local dining, and reasonably priced accommodations keep living expenses surprisingly low, allowing you to extend your stay.\n• Tourist-friendly paperwork : the visas are quick and easy to get online, allowing 6 months of travel within a year, and the insurance for the car is also available online.\n::Our preferred routes::\n• If you're after `b`photogenic desert landscapes` with the occasional stretch of technical off-roading, the absolute must-dos are the [Hisma desert](::SA2) in the Tabuk region and the [Nefud desert](::SA10) around Ha'il.\n• If you prefer `b`easier off-road track`, [Wadi Disah](::SA8) is a classic highlight, alongside the short route to the iconic [Split Rock](::SA13) and the [Al Hatima crater](::SA19), both set just off the main highway. Other easily accessible gems include the grand canyon of [Al Shaq](::SA6), the famous [Edge of the World](::SA30) within easy reach of Riyadh, and [Juddah's thumb](::SA29) a popular weekend camping spot for locals.\n• If you are interested in the history of the country and the archaeology, Hegra, near AlUla, is a must-see. It is Saudi Arabia’s premier heritage site, though visits require joining a group tour bus. The much smaller site of [Al Bad](::SA5:1) is worth a stop only if you are already passing through the area. In your own vehicle, you can follow the remains of the [Hejaz railway](::SA16) and its restored stations (the best-preserved ones are in Tabuk and Medina). For rock-art enthusiasts, thousands of petroglyphs are scattered across the country, notably in the [Hisma Desert](::SA2:33) and the [Nefud](::SA10:13), as well as the protected UNESCO sites of Jubbah and [Shuwaymis](::SA15), which must be explored on foot. Near [Khaybar](::SA15:1) you will find the country's highest concentration of stone \"kites\" and \"pendants,\" while the [Nefud](::SA10:7) features intriguing ancient stone alignments. Finally, if you venture all the way south near the Yemen border, do not miss the Hima rock carvings—the richest concentration of petroglyphs in southern Saudi Arabia.\n• If you are driving a camper or a heavy motorcycle and prefer to stick mostly to `b`paved roads or easy gravel tracks`, there is still plenty to enjoy. Start with the [Edge of the World](::SA30), go camp in front of [Juddah's thumb](::SA29), or head to the [Al Wahbah](::SA17) visitor center and walk along the crater rim. You can also drive almost all the way to [Al Shaq canyon](::SA6) on a well-graded dirt road before walking the final few kilometers to the viewpoint. The [Needle rocks](::SA11) are easily reached from the tarmac via a short, flat, albeit heavily corrugated dirt track (simply take it slow). In the southwest, [Wadi Lajab](::SA27) sits right off the main road and offers an easy yet spectacular drive.\n• If you love sand driving, the possibilities are endless. The [Umm Al-Hish lakes](::SA1) area is the obvious choice, serving as the gateway to a massive dune field. Closer to Riyadh, [Wadi Nisah](::SA35) offers easy, shallow dunes tucked inside a scenic valley. Arguably the most striking desert of all is the [Hisma desert](::SA2), where dramatic sandstone formations rise out of golden dunes, while between Ha'il and AlUla, the Nefud Desert delivers unforgettable scenery, even though the dunes are rather small : the [Mahajjah arches](::SA10) and [Al Misma](::SA14) rank as our personal favorites.\n",
+      "online": true,
+      "nbItineraries": 36,
+      "version": 6,
+      "translatedDesc": {
+        "fr": "Peu d’endroits sur cette planète offrent l’immensité, la liberté et la beauté des paysages qui attendent les voyageurs en Arabie saoudite. Conçu pour les voyageurs au long cours, les amateurs de 4×4, les motards aventuriers et les voyageurs en véhicule aménagé, ce guide ouvre les portes de l’un des derniers grands territoires d’exploration en autonomie.\n::Pourquoi visiter l’Arabie saoudite ?::\n• Des paysages incroyables et variés : l’Arabie saoudite est bien plus qu’une étendue de sable à perte de vue. Elle abrite des dunes gigantesques, de profonds canyons rocheux, des sommets spectaculaires et des wadis verdoyants alimentés par des sources cachées.\n• Une grande liberté de voyage, avec peu de restrictions : vaste et ouvert, le pays offre un sentiment de liberté incomparable. Loin des grands axes, vous pouvez parcourir les pistes, installer votre campement sous un ciel étoilé et tracer votre propre itinéraire à travers les grands espaces.\n• Des habitants chaleureux et accueillants : l’hospitalité légendaire des Saoudiens est peut-être l’un des plus beaux aspects du voyage. Ouverts d’esprit, curieux et remarquablement généreux, les habitants vous accueilleront souvent avec des dattes et du café arabe, toujours prêts à vous indiquer le chemin ou à vous donner un coup de main, même si la barrière de la langue peut parfois être importante.\n• Une destination à explorer toute l’année, ou presque : grâce à la diversité du relief, il y a toujours une région où la saison se prête au voyage. Pendant les mois chauds du printemps et de l’automne, recherchez la fraîcheur des montagnes du nord ou des hauts plateaux verdoyants et tempérés du sud-ouest. En hiver, rejoignez le centre du pays ou partez à l’aventure dans les immenses étendues de dunes sauvages du Rub al Khali, le « Quart Vide ». Il reste toutefois difficile d’échapper à la chaleur étouffante de juin à septembre.\n• Un budget abordable : le carburant bon marché, les repas à petits prix dans les restaurants locaux et les hébergements à tarifs raisonnables permettent de limiter les dépenses quotidiennes et de prolonger le séjour.\n• Des formalités simples pour les touristes : les visas s’obtiennent rapidement et facilement en ligne et permettent de voyager six mois sur une année. L’assurance du véhicule peut également être souscrite en ligne.\n::Nos itinéraires préférés::\n• Si vous recherchez des `b`paysages désertiques photogéniques` agrémentés d'un peu de difficulté tout-terrain, les incontournables absolus sont le [désert de Hisma](::SA2) dans la région de Tabuk et le [désert du Néfoud](::SA10) autour de Haïl.\n• Si vous préférez des `b`pistes plus faciles`, [Wadi Disah](::SA8) est un grand classique, tout comme les courtes pistes menant à l'emblématique [Split Rock](::SA13) et au [cratère d'Al Hatima](::SA19), tous deux situés juste à côté de la route principale. Parmi les autres merveilles facilement accessibles figurent le grand canyon d'[Al Shaq](::SA6), le célèbre [Edge of the World](::SA30) tout près de Riyad, ainsi que [Juddah thumb](::SA29), un lieu de bivouac très prisé des Saoudiens le week-end.\n• Si vous vous intéressez à `b`l'histoire et à l'archéologie`, le site touristique majeur d'Arabie saoudite, Hégra, près d'AlUla, est un passage obligé, bien que la visite ne peut se faire que dans un bus touristique. Le site beaucoup plus modeste d'[Al Bad](::SA5:1) ne mérite un arrêt que si vous passez déjà dans le secteur. Avec votre propre véhicule, vous pourrez suivre les vestiges du [chemin de fer du Hejaz](::SA16) et ses gares restaurées (les mieux conservées se trouvent à Tabuk et à Médine). Pour les passionnés d'art rupestre, des milliers de pétroglyphes sont disséminés à travers tout le pays, notamment dans le [désert de Hisma](::SA2:33) et dans le [Néfoud](::SA10:13), ainsi que dans les sites classés de Jubbah et de [Shuwaymis](::SA15), qui se découvrent à pied. Près de [Khaybar](::SA15:1), vous observerez la plus forte concentration dalignements de pierre connus sous le nom de « cerfs-volants » (kites) et de « pendentifs », tandis que le [Néfoud](::SA10:7) abrite d'intrigants alignements. Enfin, si vous descendez tout au sud près de la frontière yéménite, ne manquez pas les gravures rupestres de Hima, la plus riche concentration de pétroglyphes du sud de l'Arabie saoudite.\n• Si vous voyagez en camping-car ou à moto lourdement chargée et préférez vous en tenir principalement aux `b`routes goudronnées` ou aux pistes de terre faciles, vous aurez également de quoi vous régaler. Commencez par [Edge of the World](::SA30), allez camper en face de [Juddah's thumb](::SA29), ou rendez-vous au centre des visiteurs de [Al Wahbah](::SA17) pour longer le bord du cratère à pied. Vous pouvez également rouler presque jusqu'au [canyon d'Al Shaq](::SA6) sur une bonne piste en terre avant de parcourir à pied les derniers kilomètres jusqu'au point de vue. Les formations rocheuses de [Needle rocks](::SA11) sont facilement accessible depuis le bitume par une courte piste plate mais très marquée par la tôle ondulée (il suffit de rouler doucement). Dans le sud-ouest, [Wadi Lajab](::SA27) se trouve juste au bord de la route principale et offre un parcours aussi facile que spectaculaire.\n• Si vous aimez `b`conduire dans le sable`, les possibilités sont infinies. La région des [lacs d'Umm Al-Hish](::SA1) est le choix évident, c'est la porte d'entrée vers un immense champ de dunes. Plus près de Riyad, [Wadi Nisah](::SA35) propose des dunes basses et faciles au cœur d'une superbe vallée. Le désert le plus beau est sans doute le [désert d'Hisma](::SA2), où d'impressionnantes formations de grès surgissent des dunes dorées, tandis qu'entre Haïl et AlUla, le désert du Néfoud, offre des paysages inoubliables, même si les passages de sable sont relativement courts : [les arches de Mahajjah](::SA10) et [Al Misma](::SA14) sont nos coups de cœur.\n"
+      },
+      "updatedAt": {
+        "_seconds": 1796927049,
+        "_nanoseconds": 240926000
+      },
+      "trackPackZip": "J6wwX20zfOXnHPYeeT9N",
+      "trackPackZip_version": 7,
+      "price": 39.9,
+      "lastUpdate": {
+        "_seconds": 1796971608,
+        "_nanoseconds": 791000000
+      }
     },
     {
       "id": "Fh1H3yWIttiixo79a0Xp",
-      "createdAt": {
-        "_seconds": 1710424812,
-        "_nanoseconds": 769000000
-      },
       "editor": "GOA",
       "email": "info@overlandaventure.com",
       "latMax": 26.243898391723633,
-      "latMin": 16.740997314453125,
-      "lonMax": 59.26436996459961,
-      "lonMin": 53.047218322753906,
       "name": "Oman",
       "online": true,
       "otherPhotoFSIds": [
@@ -157,27 +154,12 @@
       "titlePhotoId": "d1265aa2-33ea-46d7-f938-af6bd0f78c00",
       "zipSize": 198.71539199999998,
       "zipHash": "bb8abc031e6081327b9da34b5c5c4ea6e99ac37d0d51976c39c02817635188e6",
-      "otherPhotoUrls": [
-        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/GOA/Fh1H3yWIttiixo79a0Xp/6e8130b1-7345-4f78-44cd-f070b3773400.jpg/public",
-        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/GOA/Fh1H3yWIttiixo79a0Xp/d4a39315-4a97-4a3e-5a1d-81c5f3fcf700.jpg/public",
-        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/GOA/Fh1H3yWIttiixo79a0Xp/bcc57e45-da70-40c3-34f6-edd701287d00.jpg/public",
-        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/GOA/Fh1H3yWIttiixo79a0Xp/b1661186-8081-4b38-27c5-bc1ddba1d300.jpg/public"
-      ],
       "mbtilesName": "",
       "description": "Oman is a dream destination for travelers due to its incredible diversity, from the steep winding road of [Musandam](::Om1) to the babobas of [Dhofar](::Om21) in the far south. With its vast deserts, dramatic mountain ranges, pristine coastline, and welcoming culture, the country offers an incredible variety of landscapes and experiences—often just hours apart. Camp under the stars in the [Wahiba Sands](::Om14), drive the hairpin bends of [Jebel Shams](::Om7) for stunning canyon views, drive to the end of the world and camp on stunning beaches in [Bar al Hikman](::Om16) or follow the [coastal road](::Om18) to discover hidden wadis and turquoise pools. Oman’s well-maintained roads, open wild camping policy, and low crime rate make it one of the safest and most rewarding countries for self-drive adventures in the Middle East.",
       "offlineMap": "TAYquxxUzUMBq0vVCuqm",
       "offlineMap_version": 4,
       "hillshade": "tXUV56NHn9sbBGF83PTM",
       "hillshade_version": 2,
-      "nbItineraries": 22,
-      "lastUpdate": {
-        "_seconds": 1774982988,
-        "_nanoseconds": 154000000
-      },
-      "generationDate": {
-        "_seconds": 1785183655,
-        "_nanoseconds": 778381824
-      },
       "translatedName": {
         "pt": "Omã",
         "es": "Omán",
@@ -187,11 +169,6 @@
       "translatedDesc": {
         "fr": "Oman est une destination de rêve pour les voyageurs en raison de son incroyable diversité, depuis les routes escarpées de [Musandam](::Om1) jusqu'aux baobabs du [Dhofar](::Om21) dans l'extrême sud, en passant par les champs de dunes immenses de [Rub Al-Khali](::Om23). Avec ses vastes déserts, ses chaînes montagneuses spectaculaires, son littoral immaculé et sa culture accueillante, le pays offre une variété incroyable de paysages et d'expériences, où les distances à parcourir restent modestes. Campez sous les étoiles dans les sables de [Wahiba](::Om14), parcourez les lacets du [Jebel Shams](::Om7) pour admirer des vues époustouflantes sur les canyons, partez au bout du monde sur les plages de rêve de [Bar al Hikman](::Om16) ou suivez la [route côtière](::Om18) pour découvrir des wadis cachés et des vasques turquoise pour se baigner. Les routes bien entretenues d'Oman, les possibilités infinie de camping suavages et son faible taux de criminalité en font l'un des pays les plus sûrs et les plus gratifiants pour une aventure inoubliable au Moyen-Orient."
       },
-      "updatedAt": {
-        "_seconds": 1785183707,
-        "_nanoseconds": 381549000
-      },
-      "trackPackZip_version": 10,
       "freeItineraryZip": "YhWPsFI3dGswbszfFzLF",
       "freeItineraryZip_version": 10,
       "dem_version": 5,
@@ -201,7 +178,32 @@
       "pmtilesMap_version": 3,
       "pmtilesMap": "jbaHlwghpSZuUApthg1Y",
       "version": 10,
-      "trackPackZip": "9XF6UEpkesqT3lAvBWdm"
+      "country": "OMN",
+      "createdAt": {
+        "_seconds": 1796764536,
+        "_nanoseconds": 808079000
+      },
+      "lonMax": 59.26099395751953,
+      "lastUpdate": {
+        "_seconds": 1796764536,
+        "_nanoseconds": 808079000
+      },
+      "generationDate": "2026-12-07T12:27:52Z",
+      "latMin": 16.741153717041016,
+      "otherPhotoUrls": [
+        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/6e8130b1-7345-4f78-44cd-f070b3773400/public",
+        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/d4a39315-4a97-4a3e-5a1d-81c5f3fcf700/public",
+        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/bcc57e45-da70-40c3-34f6-edd701287d00/public",
+        "https://imagedelivery.net/kLFoGYyvldGdieKRrzQmRQ/b1661186-8081-4b38-27c5-bc1ddba1d300/public"
+      ],
+      "nbItineraries": 26,
+      "lonMin": 53.04709243774414,
+      "updatedAt": {
+        "_seconds": 1796764536,
+        "_nanoseconds": 808068000
+      },
+      "trackPackZip": "iuErhJguz123FrgFDQVN",
+      "trackPackZip_version": 11
     },
     {
       "id": "MKPLji4UsbEGj2Qh4XKU",
