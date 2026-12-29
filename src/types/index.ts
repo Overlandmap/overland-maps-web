@@ -14,6 +14,9 @@ export interface CountryData {
 export interface CountryParameters {
   // Existing fields
   capital?: string
+  eta?: boolean
+  eta_website?: string
+  eta_price?: string
   visa_comment?: string
   comment?: string
   insurance_comment?: string
@@ -26,6 +29,7 @@ export interface CountryParameters {
   insurance_comment_translations?: Record<string, string>
   tip_translations?: Record<string, string>
   stay_duration_translations?: Record<string, string>
+  road_rules_translations?: Record<string, string>
   
   // Other existing parameters (flexible for backward compatibility)
   [key: string]: any

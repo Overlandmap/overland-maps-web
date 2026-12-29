@@ -427,6 +427,32 @@ export function getTranslatedCarnetStatus(
 }
 
 /**
+ * Translation dictionary for insurance status (index = insurance value 0-3)
+ */
+const INSURANCE_STATUS_TRANSLATIONS: Record<SupportedLanguage, string[]> = {
+  en: ['Not required', 'Available at border', 'Available online', 'Other (see comment)'],
+  de: ['Nicht erforderlich', 'An der Grenze erhältlich', 'Online erhältlich', 'Sonstiges (siehe Kommentar)'],
+  es: ['No requerido', 'Disponible en la frontera', 'Disponible en línea', 'Otro (ver comentario)'],
+  fr: ['Non requis', 'Disponible à la frontière', 'Disponible en ligne', 'Autre (voir commentaire)'],
+  it: ['Non richiesto', 'Disponibile al confine', 'Disponibile online', 'Altro (vedi commento)'],
+  nl: ['Niet vereist', 'Verkrijgbaar aan de grens', 'Online verkrijgbaar', 'Overig (zie opmerking)'],
+  ru: ['Не требуется', 'Доступна на границе', 'Доступна онлайн', 'Другое (см. комментарий)']
+}
+
+/**
+ * Get translated insurance status. Returns null for null/undefined or
+ * unexpected values so the caller can hide the field.
+ */
+export function getTranslatedInsuranceStatus(
+  insurance: number | string | undefined | null,
+  language: SupportedLanguage = DEFAULT_LANGUAGE
+): string | null {
+  if (insurance === undefined || insurance === null || insurance === '') return null
+  const numValue = Number(insurance)
+  if (!Number.isInteger(numValue) || numValue < 0 || numValue > 3) return null
+  return (INSURANCE_STATUS_TRANSLATIONS[language] || INSURANCE_STATUS_TRANSLATIONS[DEFAULT_LANGUAGE])[numValue]
+}
+/**
  * Get translated overlanding status
  */
 export function getTranslatedOverlandingStatus(
@@ -577,6 +603,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Forbidden',
     'unknown': 'Unknown',
     'not_required': 'Not required',
+    'required': 'required',
     'required_in_some_situations': 'Required in some situations',
     'mandatory': 'Mandatory',
     'access_forbidden': 'Access forbidden',
@@ -660,6 +687,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Carnet Comment',
     'tip': 'Tip',
     'tip_label': 'TIP (temporary import permit)',
+    'road_rules_label': 'Specific road rules',
     'tip_comment': 'Tip Comment',
     'stay_duration': 'Stay Duration',
     'maximum_stay': 'Maximum stay',
@@ -695,6 +723,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Verboten',
     'unknown': 'Unbekannt',
     'not_required': 'Nicht erforderlich',
+    'required': 'erforderlich',
     'required_in_some_situations': 'In einigen Situationen erforderlich',
     'mandatory': 'Obligatorisch',
     'access_forbidden': 'Zugang verboten',
@@ -778,6 +807,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Carnet-Kommentar',
     'tip': 'Tipp',
     'tip_label': 'TIP (vorübergehende Einfuhrgenehmigung)',
+    'road_rules_label': 'Besondere Verkehrsregeln',
     'tip_comment': 'Tipp-Kommentar',
     'stay_duration': 'Aufenthaltsdauer',
     'maximum_stay': 'Maximale Aufenthaltsdauer',
@@ -813,6 +843,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Prohibido',
     'unknown': 'Desconocido',
     'not_required': 'No requerido',
+    'required': 'requerido',
     'required_in_some_situations': 'Requerido en algunas situaciones',
     'mandatory': 'Obligatorio',
     'access_forbidden': 'Acceso prohibido',
@@ -896,6 +927,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Comentario de Carnet',
     'tip': 'Consejo',
     'tip_label': 'TIP (permiso de importación temporal)',
+    'road_rules_label': 'Normas de tráfico específicas',
     'tip_comment': 'Comentario de Consejo',
     'stay_duration': 'Duración de Estancia',
     'maximum_stay': 'Estancia máxima',
@@ -931,6 +963,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Interdit',
     'unknown': 'Inconnu',
     'not_required': 'Non requis',
+    'required': 'requis',
     'required_in_some_situations': 'Requis dans certaines situations',
     'mandatory': 'Obligatoire',
     'access_forbidden': 'Accès interdit',
@@ -1014,6 +1047,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Commentaire Carnet',
     'tip': 'Conseil',
     'tip_label': 'TIP (permis d\'importation temporaire)',
+    'road_rules_label': 'Règles de circulation spécifiques',
     'tip_comment': 'Commentaire Conseil',
     'stay_duration': 'Durée de Séjour',
     'maximum_stay': 'Séjour maximum',
@@ -1049,6 +1083,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Vietato',
     'unknown': 'Sconosciuto',
     'not_required': 'Non richiesto',
+    'required': 'richiesto',
     'required_in_some_situations': 'Richiesto in alcune situazioni',
     'mandatory': 'Obbligatorio',
     'access_forbidden': 'Accesso vietato',
@@ -1132,6 +1167,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Commento Carnet',
     'tip': 'Suggerimento',
     'tip_label': 'TIP (permesso di importazione temporanea)',
+    'road_rules_label': 'Norme stradali specifiche',
     'tip_comment': 'Commento Suggerimento',
     'stay_duration': 'Durata del Soggiorno',
     'maximum_stay': 'Soggiorno massimo',
@@ -1167,6 +1203,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Verboden',
     'unknown': 'Onbekend',
     'not_required': 'Niet vereist',
+    'required': 'vereist',
     'required_in_some_situations': 'Vereist in sommige situaties',
     'mandatory': 'Verplicht',
     'access_forbidden': 'Toegang verboden',
@@ -1250,6 +1287,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Carnet Opmerking',
     'tip': 'Tip',
     'tip_label': 'TIP (tijdelijke invoervergunning)',
+    'road_rules_label': 'Specifieke verkeersregels',
     'tip_comment': 'Tip Opmerking',
     'stay_duration': 'Verblijfsduur',
     'maximum_stay': 'Maximaal verblijf',
@@ -1285,6 +1323,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'forbidden': 'Запрещено',
     'unknown': 'Неизвестно',
     'not_required': 'Не требуется',
+    'required': 'требуется',
     'required_in_some_situations': 'Требуется в некоторых ситуациях',
     'mandatory': 'Обязательно',
     'access_forbidden': 'Доступ запрещен',
@@ -1368,6 +1407,7 @@ const INTERFACE_TRANSLATIONS: Record<SupportedLanguage, Record<string, string>> 
     'carnet_comment': 'Комментарий к карне',
     'tip': 'Совет',
     'tip_label': 'TIP (разрешение на временный ввоз)',
+    'road_rules_label': 'Особые правила дорожного движения',
     'tip_comment': 'Комментарий к совету',
     'stay_duration': 'Продолжительность пребывания',
     'maximum_stay': 'Максимальное пребывание',
@@ -1492,6 +1532,15 @@ export function getTranslatedStayDuration(
   return getTranslatedField(countryData, 'stay_duration', 'stay_duration_translations', language)
 }
 
+/**
+ * Get translated specific road rules from country data
+ */
+export function getTranslatedRoadRules(
+  countryData: CountryData,
+  language: SupportedLanguage
+): string | null {
+  return getTranslatedField(countryData, 'road_rules', 'road_rules_translations', language)
+}
 /**
  * Get translated tip comment from country data
  */

@@ -1,4 +1,8 @@
 /** @type {import('next').NextConfig} */
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
 // Read base path from environment variable
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 

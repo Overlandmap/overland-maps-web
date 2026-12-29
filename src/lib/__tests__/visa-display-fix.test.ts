@@ -80,6 +80,21 @@ describe('Visa Display Logic', () => {
                              !countryWithInsurance.parameters?.insurance
     
     expect(hasNoTravelData5).toBe(false) // Should be false because insurance exists
+
+    // Test case 6: Country with ETA requirements - should NOT show "data coming soon"
+    const countryWithEta = {
+      parameters: {
+        eta: true,
+      }
+    }
+
+    const hasNoTravelData6 = (countryWithEta.parameters?.visa === undefined || countryWithEta.parameters?.visa === null) &&
+                             !countryWithEta.parameters?.visa_comment &&
+                             !countryWithEta.parameters?.eta &&
+                             !countryWithEta.parameters?.tip &&
+                             !countryWithEta.parameters?.insurance
+
+    expect(hasNoTravelData6).toBe(false) // ETA requirements are valid travel data
   })
   
   it('should handle visa value 0 as valid data (No visa required)', () => {

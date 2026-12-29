@@ -15,7 +15,7 @@ import {
 import { getBorderById, loadCountryData } from '../lib/data-loader'
 import { getBorderPostById } from '../lib/border-post-data'
 import { useLanguage } from '../contexts/LanguageContext'
-import { getTranslatedCountryName, getTranslatedBorderStatus, getBorderStatusColorClasses, getTranslatedCarnetStatus, getTranslatedOverlandingStatus, getTranslatedLabel, getTranslatedComment, getTranslatedVisaComment, getTranslatedInsuranceComment, getTranslatedTip, getTranslatedTipComment, getTranslatedStayDuration, getTranslatedVisaStatus, getTranslatedCarnetComment, getTranslatedInsuranceScheme, getTranslatedDisputed } from '../lib/i18n'
+import { getTranslatedCountryName, getTranslatedBorderStatus, getBorderStatusColorClasses, getTranslatedCarnetStatus, getTranslatedOverlandingStatus, getTranslatedLabel, getTranslatedComment, getTranslatedVisaComment, getTranslatedInsuranceComment, getTranslatedTip, getTranslatedTipComment, getTranslatedStayDuration, getTranslatedRoadRules, getTranslatedVisaStatus, getTranslatedCarnetComment, getTranslatedInsuranceScheme, getTranslatedInsuranceStatus, getTranslatedDisputed } from '../lib/i18n'
 import { hasFlagAvailable } from '../lib/flag-utils'
 import { processItineraryText, setupItineraryLinkHandlers } from '../lib/text-filters'
 import CountryFlag from './CountryFlag'
@@ -1106,23 +1106,39 @@ export default function DetailSidebar({
                     )
                   })()}
                   
+                  {/* Specific road rules (one bullet per paragraph) */}
+                  {(() => {
+                    const roadRules = getTranslatedRoadRules(countryData, language)
+                    const paragraphs = typeof roadRules === 'string'
+                      ? roadRules.split(/\r?\n+/).map(p => p.trim()).filter(Boolean)
+                      : []
+                    return paragraphs.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="text-gray-600 font-semibold">{getTranslatedLabel('road_rules_label', language)}:</span>
+                        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 shadow-inner">
+                          <ul className="list-disc pl-5 space-y-1 text-gray-800 text-sm leading-relaxed">
+                            {paragraphs.map((paragraph, index) => (
+                              <li key={index}><LinkifiedText text={paragraph} className="" /></li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )
+                  })()}
                   {/* Separator */}
-                  {(countryData.parameters?.insurance !== undefined || getTranslatedInsuranceComment(countryData, language) || countryData.parameters?.insurance_url) && (
+                  {(getTranslatedInsuranceStatus(countryData.parameters?.insurance, language as any) !== null || getTranslatedInsuranceComment(countryData, language) || countryData.parameters?.insurance_url) && (
                     <div className="border-t border-gray-200"></div>
                   )}
                   
                   {/* Insurance */}
-                  {countryData.parameters?.insurance !== undefined && (
+                  {getTranslatedInsuranceStatus(countryData.parameters?.insurance, language as any) !== null && (
                     <div className="flex justify-between">
                       <span className="text-gray-600 font-semibold">{getTranslatedLabel('insurance', language)}:</span>
                       <span className="font-normal">
-                        {countryData.parameters.insurance === 1 ? getTranslatedLabel('mandatory', language) : 
-                         countryData.parameters.insurance === 0 ? getTranslatedLabel('not_required', language) : 
-                         countryData.parameters.insurance}
+                        {getTranslatedInsuranceStatus(countryData.parameters?.insurance, language as any)}
                       </span>
                     </div>
                   )}
-                  
                   {/* Insurance Scheme (System) */}
                   {countryData.parameters?.insurance_scheme && (
                     <div className="flex justify-between">
